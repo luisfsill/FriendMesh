@@ -9,6 +9,7 @@ import { ChatBubble } from "@/components/chat-bubble";
 import { ChatComposer } from "@/components/chat-composer";
 import { ShakeView } from "@/components/shake-view";
 import { DANCE_MS, StickerDance } from "@/components/sticker-dance";
+import { shakeWater } from "@/components/water-backdrop";
 import { groupByDay, type Message, nudgeWaitMs, seenMessageId } from "@/domain/chat";
 import { playNudge } from "@/services/sound";
 import { useAccess } from "@/state/access";
@@ -154,11 +155,30 @@ function usePeer(id: string) {
   return { conversation, peer: conversation?.peer ?? overview?.friends.find((f) => f.id.toLowerCase() === id) };
 }
 
+/**
+ * Chamar atenção: the friend's live nudges (`nudges`) and mine sent from here sound and shake the whole screen, the
+ * header and the chat (ShakeView) and, on the web, the water behind them. Only live ones count, so history never sounds.
+ */
+function useShakes(nudges: number) {
+  const [sent, setSent] = useState(0);
+  const shakes = nudges + sent;
+  useEffect(() => {
+    if (shakes === 0) return;
+    playNudge();
+    shakeWater();
+  }, [shakes]);
+  return { shakes, sentNudge: () => setSent((n) => n + 1) };
+}
+
 /** Web: the header sits in the page and the fixed box starts below it, as when it was the stack header. */
-function WebHeader({ children }: { children: ReactNode }) {
+function WebHeader({ shakes, children }: { shakes: number; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   if (!web) return null;
-  return <View style={[styles.bar, { paddingTop: insets.top + WEB_TOP }]}>{children}</View>;
+  return (
+    <ShakeView trigger={shakes} style={[styles.bar, { paddingTop: insets.top + WEB_TOP }]}>
+      {children}
+    </ShakeView>
+  );
 }
 
 /** Web: the chat box below the header (the status bar plus one header row); native: the whole screen. */
@@ -178,10 +198,7 @@ export default function ChatScreen() {
   const keyboard = useKeyboardShown();
   useLockedPage();
 
-  // `nudges` only counts live nudges from the friend, so history never sounds.
-  useEffect(() => {
-    if (nudges > 0) playNudge();
-  }, [nudges]);
+  const { shakes, sentNudge } = useShakes(nudges);
 
   const rows = useMemo(() => rowsOf(messages), [messages]);
   const seen = me ? seenMessageId(messages, me, peerReadAt) : null;
@@ -198,7 +215,7 @@ export default function ChatScreen() {
   const composer = {
     onSendText: (text: string) => send("text", text),
     onSendSticker: (sticker: string) => send("sticker", sticker),
-    onNudge: () => send("nudge", ""),
+    onNudge: () => send("nudge", "").then(sentNudge),
     nudgeWaitMs: wait,
     disabled: !me,
     onTyping: setTyping,
@@ -208,9 +225,9 @@ export default function ChatScreen() {
   const header = <ChatHeader id={id} peer={peer} />;
   return (
     <View style={styles.root}>
-      <WebHeader>{header}</WebHeader>
+      <WebHeader shakes={shakes}>{header}</WebHeader>
       <View style={[styles.root, boxStyle(insets.top)]}>
-        <ShakeView trigger={nudges}>
+        <ShakeView trigger={shakes} style={styles.root}>
           {/* Android is edge to edge (the window does not resize), so it pads for the keyboard too. */}
           <KeyboardAvoidingView style={[styles.column, { paddingTop: columnTop(insets.top) }]} behavior="padding">
             {!web && header}

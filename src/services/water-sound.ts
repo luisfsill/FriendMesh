@@ -1,6 +1,5 @@
-import { Asset } from "expo-asset";
-
 import { log } from "./log";
+import { audioContext, decodeSound } from "./web-audio";
 
 /**
  * The tab bar's water (web only). Web Audio instead of expo-audio's <audio> element: iOS Safari ignores an <audio>
@@ -39,17 +38,13 @@ export function setDockSound(on: boolean): void {
 }
 let buffer: AudioBuffer | null = null;
 
-/** Creates the context and decodes the recording once; until it is decoded the water is silent. */
+/** Takes the shared context and decodes the recording once; until it is decoded the water is silent. */
 function context(): AudioContext | null {
-  if (ctx || typeof AudioContext === "undefined") return ctx;
-  const audio = new AudioContext();
+  if (ctx) return ctx;
+  const audio = audioContext();
+  if (!audio) return null;
   ctx = audio;
-  // iOS starts the context suspended and only resumes it inside a touch's end or a click.
-  const unlock = () => void audio.resume().catch(() => undefined);
-  for (const type of ["touchend", "pointerup", "click"]) window.addEventListener(type, unlock, { capture: true, passive: true });
-  fetch(Asset.fromModule(require("../../assets/sounds/water-slosh.mp3") as number).uri)
-    .then((r) => r.arrayBuffer())
-    .then((data) => audio.decodeAudioData(data))
+  decodeSound(audio, require("../../assets/sounds/water-slosh.mp3") as number)
     .then((decoded) => (buffer = decoded))
     .catch((error: unknown) => log.warn("could not load the water sound", error));
   return audio;

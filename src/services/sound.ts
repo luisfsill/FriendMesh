@@ -3,6 +3,7 @@ import { type AudioPlayer, createAudioPlayer } from "expo-audio";
 import type { TrickIndex } from "@/domain/tricks";
 
 import { log } from "./log";
+import { audioContext, decodeSound } from "./web-audio";
 
 // One player per sound for the whole app: each is short and replays from the start.
 const players = new Map<number, AudioPlayer>();
@@ -63,14 +64,53 @@ export function playDrop(): void {
   play(require("../../assets/sounds/drop.mp3") as number);
 }
 
+const NUDGE = require("../../assets/sounds/nudge.mp3") as number;
+const MESSAGE = require("../../assets/sounds/message.mp3") as number;
+const clips = new Map<number, Promise<AudioBuffer>>();
+
+function clip(audio: AudioContext, source: number): Promise<AudioBuffer> {
+  let decoded = clips.get(source);
+  if (!decoded) {
+    decoded = decodeSound(audio, source);
+    clips.set(source, decoded);
+  }
+  return decoded;
+}
+
+/**
+ * Web: through Web Audio (web-audio.ts), so it also sounds when it arrives with no touch, as a friend's message does;
+ * iOS stays silent for an <audio> element then. The native app uses its expo-audio player.
+ */
+function playArriving(source: number): void {
+  const audio = audioContext();
+  if (!audio) return void play(source);
+  if (!effectsOn) return;
+  void audio.resume().catch(() => undefined);
+  clip(audio, source)
+    .then((buffer) => {
+      const node = audio.createBufferSource();
+      node.buffer = buffer;
+      node.connect(audio.destination);
+      node.start();
+    })
+    .catch((error: unknown) => {
+      clips.delete(source);
+      log.warn("could not play a sound", error);
+    });
+}
+
+// Web: decoded ahead, so the first nudge already sounds with the shake.
+const early = typeof window !== "undefined" ? audioContext() : null;
+if (early) for (const source of [NUDGE, MESSAGE]) void clip(early, source).catch(() => clips.delete(source));
+
 /** Conversas: the shake of "chamar atenção" (recording sent by the owner, trimmed and leveled with ffmpeg). */
 export function playNudge(): void {
-  play(require("../../assets/sounds/nudge.mp3") as number);
+  playArriving(NUDGE);
 }
 
 /** Conversas: a friend's message while the app is open on another screen (recording sent by the owner). */
 export function playMessage(): void {
-  play(require("../../assets/sounds/message.mp3") as number);
+  playArriving(MESSAGE);
 }
 
 /**

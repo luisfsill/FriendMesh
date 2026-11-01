@@ -5,7 +5,7 @@
  * edges fade into the flat backdrop colour (`uBase`), which also paints the status bar and the strip the installed
  * iPhone app fills below the page, so there is no seam. Drawn opaque by fullscreen-gl.ts. Web only (WebGL).
  * Optional ripples (`uDrops`: x, y, start time, strength; strength 0 = off) spread from where the mouse touched the
- * water: they bend the caustics and leave a faint bright ring.
+ * water: they bend the caustics and leave a faint bright ring. `uShake` shifts the whole water (CSS px) for a nudge.
  * A shark (`uShark`) is a soft silhouette in the depth, moved by sea-life.ts: x, y, length signed by direction
  * (0 = none) and w = depth step (0 near to 9 far) × 10 + tail beat phase (0 to 2π).
  */
@@ -15,7 +15,7 @@ precision highp float;
 precision mediump float;
 #endif
 uniform vec2 uRes;uniform float uDpr;uniform float uT;uniform vec2 uC;uniform float uDark;uniform vec3 uBase;
-uniform vec4 uDrops[6];uniform vec4 uShark;
+uniform vec4 uDrops[6];uniform vec4 uShark;uniform vec2 uShake;
 float caus(vec2 p,float t){vec2 q=p;float c=0.;for(int i=0;i<3;i++){q+=vec2(sin(q.y*1.1+t),cos(q.x*1.3-t*.7))*.6;c+=1./(1.+16.*abs(sin(q.x)*sin(q.y)));}return c/3.;}
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
 float n1(float x){float i=floor(x);float f=fract(x);return mix(h1(i),h1(i+1.),f*f*(3.-2.*f));}
@@ -42,7 +42,7 @@ float swimmer(vec2 p,vec4 f,float blur,float near,float far){
  float dep=floor(f.w/10.)/9.;float w=blur*(1.+dep*3.)/L;float ph=mod(f.w,10.);
  return (1.-smoothstep(-w,w,shark(l,ph)))*mix(near,far,dep);}
 void main(){
- vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr;
+ vec2 p=vec2(gl_FragCoord.x,uRes.y*uDpr-gl_FragCoord.y)/uDpr-uShake;
  float y=clamp(p.y/uRes.y,0.,1.);
  vec2 off=vec2(0.);float ring=0.;
  for(int i=0;i<6;i++){vec4 d=uDrops[i];float age=uT-d.z;if(d.w<=0.||age<0.||age>3.)continue;
