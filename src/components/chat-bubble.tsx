@@ -15,6 +15,25 @@ interface Props {
   peerName?: string;
   /** Long press, e.g. to report the other person's message. */
   onLongPress?: () => void;
+  /** The message this one answers: who wrote it and one line of it. */
+  quote?: { name: string; text: string } | null;
+}
+
+/** The answered message, quoted above the body, as in WhatsApp. */
+function Quote({ name, text, ink, mine }: { name: string; text: string; ink: string; mine: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.quote, { borderColor: mine ? colors.onAccent : colors.accent, backgroundColor: mine ? "rgba(255,255,255,0.16)" : colors.glass }]}>
+      <AppText variant="caption" numberOfLines={1} style={[styles.bold, { color: ink }]}>
+        {name}
+      </AppText>
+      {text !== "" && (
+        <AppText variant="footnote" numberOfLines={2} style={{ color: ink, opacity: 0.85 }}>
+          {text}
+        </AppText>
+      )}
+    </View>
+  );
 }
 
 // Small, like a big emoji: the animated ones dance big over the chat first (StickerDance).
@@ -35,7 +54,7 @@ function NudgeLine({ mine, peerName, time }: { mine: boolean; peerName?: string;
 }
 
 /** One message: a bubble (mine on the right), a sticker without a bubble, or a nudge as a centered line. */
-export function ChatBubble({ message, mine, peerName, onLongPress }: Props) {
+export function ChatBubble({ message, mine, peerName, onLongPress, quote }: Props) {
   const { colors } = useTheme();
   const time = formatTime(minutesOfDay(new Date(message.createdAt)));
   if (message.kind === "nudge") return <NudgeLine mine={mine} peerName={peerName} time={time} />;
@@ -49,7 +68,8 @@ export function ChatBubble({ message, mine, peerName, onLongPress }: Props) {
         disabled={!onLongPress}
         accessibilityLabel={`${mine ? "Você" : "Mensagem"}, ${time}: ${spoken(message)}`}
         accessibilityHint={onLongPress ? "Toque longo para denunciar" : undefined}
-        style={[box, mine ? styles.mine : styles.theirs]}>
+        style={[box, mine ? styles.mine : styles.theirs, message.pending && styles.pending]}>
+        {quote && <Quote name={quote.name} text={quote.text} ink={ink} mine={mine && !sticker} />}
         {sticker ? (
           <StickerImage id={message.body} size={STICKER} />
         ) : (
@@ -76,4 +96,7 @@ const styles = StyleSheet.create({
   nudge: { paddingVertical: space.sm, alignItems: "center" },
   bold: { fontWeight: "600" },
   time: { opacity: 0.8 },
+  // Still on its way to the server.
+  pending: { opacity: 0.7 },
+  quote: { borderLeftWidth: 3, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: space.xs, marginBottom: space.xs },
 });

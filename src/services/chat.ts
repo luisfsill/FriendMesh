@@ -40,9 +40,10 @@ export async function loadMessages(peer: string, before?: string): Promise<Messa
   return (data as unknown[]).map(parseMessage).filter((m): m is Message => m !== null).reverse();
 }
 
-/** `quiet`: the friend has this conversation on screen, so the server sends no phone notice. */
-export async function sendMessage(peer: string, kind: MessageKind, body: string, quiet = false): Promise<Message> {
-  const message = parseMessage(await call("send_message", { to_user: uuid(peer), msg_kind: kind, msg_body: body, msg_quiet: quiet }));
+/** `quiet`: the friend has this conversation on screen, so the server sends no phone notice. `replyTo`: the message answered. */
+export async function sendMessage(peer: string, kind: MessageKind, body: string, quiet = false, replyTo: string | null = null): Promise<Message> {
+  const args = { to_user: uuid(peer), msg_kind: kind, msg_body: body, msg_quiet: quiet, msg_reply: replyTo && uuid(replyTo) };
+  const message = parseMessage(await call("send_message", args));
   if (!message) throw new Error("Não foi possível enviar a mensagem.");
   return message;
 }

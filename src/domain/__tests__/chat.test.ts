@@ -8,6 +8,7 @@ import {
   parseConversations,
   parseMessage,
   previewOf,
+  quoteOf,
   seenMessageId,
   textProblem,
   unreadTotal,
@@ -23,14 +24,20 @@ const msg = (o: Partial<Message> & { id: string }): Message => ({
   kind: "text",
   body: "oi",
   createdAt: "2026-10-29T14:00:00.000Z",
+  replyTo: null,
   ...o,
 });
 
 describe("parseMessage", () => {
   it("lê uma linha válida", () => {
     expect(parseMessage({ id: "1", sender: "a", recipient: "b", kind: "text", body: "oi", created_at: "2026-10-29T14:00:00Z" })).toEqual({
-      id: "1", sender: "a", recipient: "b", kind: "text", body: "oi", createdAt: "2026-10-29T14:00:00Z",
+      id: "1", sender: "a", recipient: "b", kind: "text", body: "oi", createdAt: "2026-10-29T14:00:00Z", replyTo: null,
     });
+  });
+  it("lê a mensagem respondida", () => {
+    const row = { id: "1", sender: "a", recipient: "b", kind: "text", body: "oi", created_at: "t" };
+    expect(parseMessage({ ...row, reply_to: "9" })?.replyTo).toBe("9");
+    expect(parseMessage({ ...row, reply_to: 9 })?.replyTo).toBeNull();
   });
   it("recusa kind desconhecido ou sem id", () => {
     const ok = { id: "1", sender: "a", recipient: "b", kind: "text", body: "oi", created_at: "x" };
@@ -117,6 +124,20 @@ describe("mergeMessages", () => {
     const b = msg({ id: "b", createdAt: "2026-10-29T09:00:00Z" });
     const out = mergeMessages([a], [b, a]);
     expect(out.map((m) => m.id)).toEqual(["b", "a"]);
+  });
+  it("a confirmada substitui a pendente igual (eco antes da resposta do envio)", () => {
+    const pending = msg({ id: "local:1", body: "oi", pending: true, createdAt: "2026-10-29T10:00:00Z" });
+    const other = msg({ id: "local:2", body: "tchau", pending: true, createdAt: "2026-10-29T10:00:01Z" });
+    const out = mergeMessages([pending, other], [msg({ id: "srv", body: "oi", createdAt: "2026-10-29T10:00:00.5Z" })]);
+    expect(out.map((m) => m.id)).toEqual(["srv", "local:2"]);
+  });
+});
+
+describe("quoteOf", () => {
+  it("uma linha por tipo", () => {
+    expect(quoteOf(msg({ id: "1", body: " oi\n  tudo " }))).toBe("oi tudo");
+    expect(quoteOf(msg({ id: "2", kind: "sticker", body: "x" }))).toBe("Figurinha");
+    expect(quoteOf(msg({ id: "3", kind: "nudge", body: "" }))).toBe("Chamou a atenção");
   });
 });
 

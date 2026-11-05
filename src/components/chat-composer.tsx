@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ComponentRef, type RefObject, useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, TextInput, type TextInputKeyPressEvent, type TextInputProps, View } from "react-native";
 
 import Svg, { Path } from "react-native-svg";
@@ -14,7 +14,7 @@ import { StickerPicker } from "./sticker-picker";
 const ENTER_SENDS = Platform.OS === "web" && typeof window !== "undefined" && window.matchMedia?.("(pointer: fine)").matches === true;
 
 interface Props {
-  /** Resolves when sent (the field clears); rejects to keep the text. */
+  /** The field clears as soon as it is tapped; rejects to put the text back. */
   onSendText: (text: string) => Promise<void>;
   onSendSticker: (id: string) => Promise<void>;
   onNudge: () => Promise<void>;
@@ -22,6 +22,9 @@ interface Props {
   nudgeWaitMs: number;
   disabled?: boolean;
   onTyping: (on: boolean) => void;
+  /** The message being answered (swiped right): who wrote it and one line of it. */
+  reply: { name: string; text: string } | null;
+  onCancelReply: () => void;
 }
 
 /** Counts down to the time the next nudge is allowed, a tick per second. */
@@ -61,13 +64,14 @@ function ToolButton({ label, icon, onPress, disabled, active }: { label: string;
 }
 
 /** The text field inside the pill; grows with the text from one line to about five. */
-function MessageField({ onFocused, ...input }: Pick<TextInputProps, "value" | "onChangeText" | "onKeyPress" | "editable"> & { onFocused: (on: boolean) => void }) {
+function MessageField({ onFocused, ref, ...input }: Pick<TextInputProps, "value" | "onChangeText" | "onKeyPress" | "editable"> & { onFocused: (on: boolean) => void; ref: RefObject<ComponentRef<typeof TextInput> | null> }) {
   const { colors } = useTheme();
   // Web does not grow a multiline field by itself; native does, within the min and max height.
   const [height, setHeight] = useState(MIN_INPUT);
   return (
     <TextInput
       {...input}
+      ref={ref}
       multiline
       onContentSizeChange={(e) => setHeight(Math.min(MAX_INPUT, Math.max(MIN_INPUT, e.nativeEvent.contentSize.height)))}
       onFocus={() => onFocused(true)}
@@ -109,9 +113,33 @@ function SendButton({ onPress, disabled }: { onPress: () => void; disabled: bool
 
 /** The message field like a direct message: one pill that grows with the text, the sticker and nudge buttons
  * inside it while empty, and the send button in their place once something is typed. */
-export function ChatComposer({ onSendText, onSendSticker, onNudge, nudgeWaitMs, disabled, onTyping }: Props) {
+/** The quoted message above the field, with a button to drop it. */
+function ReplyStrip({ name, text, onCancel }: { name: string; text: string; onCancel: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.reply, { backgroundColor: colors.glass, borderColor: colors.glassEdge }]}>
+      <View style={[styles.replyBar, { backgroundColor: colors.accent }]} />
+      <View style={styles.grow}>
+        <AppText variant="caption" color="accentText" numberOfLines={1} style={styles.bold}>
+          {name}
+        </AppText>
+        <AppText variant="footnote" color="secondaryLabel" numberOfLines={1}>
+          {text}
+        </AppText>
+      </View>
+      <ToolButton label="Cancelar resposta" icon={{ ios: "xmark", android: "close" }} onPress={onCancel} />
+    </View>
+  );
+}
+
+export function ChatComposer({ onSendText, onSendSticker, onNudge, nudgeWaitMs, disabled, onTyping, reply, onCancelReply }: Props) {
   const { colors } = useTheme();
   const [text, setText] = useState("");
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  // Answering a message: the keyboard comes up right away, as in WhatsApp.
+  useEffect(() => {
+    if (reply) field.current?.focus();
+  }, [reply]);
   const [sending, setSending] = useState(false);
   const [stickers, setStickers] = useState(false);
   // RF-5: a ref, not only state, so a second tap in the same frame already sees the first send.
@@ -149,21 +177,20 @@ export function ChatComposer({ onSendText, onSendSticker, onNudge, nudgeWaitMs, 
   };
   const sendText = () => {
     if (problem) return;
-    run(
-      () => onSendText(text),
-      () => {
-        setText("");
-        onTyping(false);
-      },
-    );
+    const sent = text;
+    // The field clears at once (the screen shows the message as pending); a refused send puts the text back.
+    setText("");
+    onTyping(false);
+    onSendText(sent).catch(() => setText((now) => (now === "" ? sent : now)));
   };
 
   const waitSeconds = Math.ceil(waitLeft / 1000);
   return (
     <View style={styles.wrap}>
       {stickers && <StickerPicker onPick={(id) => run(() => onSendSticker(id), () => setStickers(false))} disabled={locked} />}
+      {reply && <ReplyStrip name={reply.name} text={reply.text} onCancel={onCancelReply} />}
       <View style={[styles.pill, { backgroundColor: colors.glass, borderColor: focused ? colors.accent : colors.glassEdge }]}>
-        <MessageField value={text} onChangeText={change} onKeyPress={enterSends} onFocused={setFocused} editable={!disabled} />
+        <MessageField ref={field} value={text} onChangeText={change} onKeyPress={enterSends} onFocused={setFocused} editable={!disabled} />
         {text === "" ? (
           <>
             <ToolButton label={stickers ? "Fechar figurinhas" : "Figurinhas"} icon={{ ios: "face.smiling", android: "mood" }} onPress={() => setStickers((s) => !s)} disabled={disabled} active={stickers} />
@@ -200,4 +227,8 @@ const styles = StyleSheet.create({
   webInput: { outlineStyle: "none" } as object,
   // 56 × 36, the touch area padded to 44 pt by the pill around it.
   send: { width: 56, height: 36, marginVertical: 4, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  reply: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingLeft: space.md, paddingRight: space.xs, borderRadius: radius.md, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
+  replyBar: { position: "absolute", left: 0, top: 0, bottom: 0, width: 3 },
+  grow: { flex: 1, paddingVertical: space.xs },
+  bold: { fontWeight: "600" },
 });

@@ -37,6 +37,20 @@ begin
     raise exception 'send_message devolveu %', msg;
   end if;
 
+  -- Resposta: cita uma mensagem da mesma conversa; de outra conversa ou inexistente, falha.
+  item := public.send_message(b, 'text', 'resposta', false, (msg->>'id')::uuid);
+  if item->>'reply_to' <> msg->>'id' then raise exception 'send_message não guardou reply_to: %', item; end if;
+  begin
+    perform public.send_message(d, 'text', 'resposta', false, (msg->>'id')::uuid);
+    raise exception 'respondeu mensagem de outra conversa';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.send_message(b, 'text', 'resposta', false, gen_random_uuid());
+    raise exception 'respondeu mensagem inexistente';
+  exception when insufficient_privilege then null;
+  end;
+
   -- RF-4: 2000 caracteres passa (o emoji conta como 1); 2001 falha; só espaços falha; kind desconhecido falha.
   perform public.send_message(b, 'text', repeat('a', 1999) || '😀');
   begin
@@ -214,7 +228,7 @@ begin
   end;
 
   -- Permissões: anon não chama nada; as funções do app são de authenticated.
-  if has_function_privilege('anon', 'public.send_message(uuid, text, text, boolean)', 'execute') then
+  if has_function_privilege('anon', 'public.send_message(uuid, text, text, boolean, uuid)', 'execute') then
     raise exception 'anon não deveria executar send_message';
   end if;
   if has_function_privilege('authenticated', 'public.queue_social_push(uuid, text, text, text)', 'execute') then

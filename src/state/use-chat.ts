@@ -31,6 +31,8 @@ let inbox: { me: string; users: number; stop: () => void } | null = null;
 // The conversation on screen: its incoming messages are read right away, so they never count as unread.
 let openPeer: string | null = null;
 let reloads = 0;
+// Ids of messages shown before the server confirms them.
+let pendingSeq = 0;
 
 async function reload(): Promise<void> {
   const ticket = ++reloads;
@@ -229,9 +231,12 @@ export function useConversation(peer: string) {
 
   const peerViewing = () => typingChannel.current?.peerViewing() === true;
 
-  /** Rejects (and sets `error`) when the message was not sent, so the screen can keep the text. */
+  /**
+   * Text and stickers show at once as pending, then the confirmed row takes their place (or they go, when refused).
+   * Rejects (and sets `error`) when the message was not sent, so the screen can put the text back.
+   */
   const send = useCallback(
-    async (kind: MessageKind, body: string) => {
+    async (kind: MessageKind, body: string, replyTo: string | null = null) => {
       // Rejects (not a silent no-op) so the composer keeps the typed text.
       if (!me) {
         const waiting = "Ainda conectando. Tente de novo.";
@@ -248,13 +253,17 @@ export function useConversation(peer: string) {
         throw new Error(refused);
       }
       if (kind === "nudge") busy.current.nudge = true;
+      const local: Message | null =
+        kind === "nudge" ? null : { id: `local:${++pendingSeq}`, sender: me, recipient: peer, kind, body, createdAt: new Date().toISOString(), replyTo, pending: true };
+      if (local) setMessages((prev) => mergeMessages(prev, [local]));
       try {
-        const m = await sendMessage(peer, kind, body, peerViewing());
+        const m = await sendMessage(peer, kind, body, peerViewing(), replyTo);
         // RF-2: the Realtime echo of this message has the same id, so it merges into one.
-        setMessages((prev) => mergeMessages(prev, [m]));
+        setMessages((prev) => mergeMessages(local ? prev.filter((x) => x.id !== local.id) : prev, [m]));
         applyMessage(me, m);
         setError(null);
       } catch (e) {
+        if (local) setMessages((prev) => prev.filter((x) => x.id !== local.id));
         setError((e as Error).message);
         throw e;
       } finally {

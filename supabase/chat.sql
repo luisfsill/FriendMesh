@@ -25,6 +25,9 @@ create index if not exists messages_recipient on public.messages (recipient, cre
 
 alter table public.messages enable row level security;
 
+-- Resposta: a mensagem respondida (citada acima da resposta). Apagar a original deixa a resposta sem citação.
+alter table public.messages add column if not exists reply_to uuid references public.messages (id) on delete set null;
+
 -- Até quando cada conta leu a conversa com cada outra: dá o "visto" e as não lidas.
 create table if not exists public.chat_reads (
   user_id uuid not null references auth.users (id) on delete cascade,
@@ -121,8 +124,10 @@ create policy "read own chat reads" on public.chat_reads
 
 -- Envia texto (até 2000 caracteres), figurinha (id do pacote do app) ou "chamar atenção". Devolve a linha inserida.
 -- msg_quiet: o amigo está com a conversa aberta (presença no canal do par), então não precisa de aviso no celular.
+-- msg_reply: a mensagem respondida; tem de ser da mesma conversa (texto ou figurinha). Chamar atenção não responde.
 drop function if exists public.send_message(uuid, text, text);
-create or replace function public.send_message(to_user uuid, msg_kind text, msg_body text, msg_quiet boolean default false)
+drop function if exists public.send_message(uuid, text, text, boolean);
+create or replace function public.send_message(to_user uuid, msg_kind text, msg_body text, msg_quiet boolean default false, msg_reply uuid default null)
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
 declare
@@ -148,6 +153,14 @@ begin
   end if;
   if msg_kind = 'nudge' then
     b := '';
+    msg_reply := null;
+  end if;
+  if msg_reply is not null and not exists (
+    select 1 from public.messages r
+    where r.id = msg_reply and r.kind <> 'nudge'
+      and least(r.sender, r.recipient) = least(me, to_user) and greatest(r.sender, r.recipient) = greatest(me, to_user)
+  ) then
+    raise exception 'Mensagem respondida não encontrada.' using errcode = '42501';
   end if;
 
   -- Envios simultâneos do mesmo remetente fazem fila: o segundo toque rápido já vê o primeiro nos limites abaixo.
@@ -162,7 +175,7 @@ begin
     raise exception 'Espere um pouco para chamar a atenção de novo.' using errcode = '42501';
   end if;
 
-  insert into public.messages (sender, recipient, kind, body) values (me, to_user, msg_kind, b) returning * into m;
+  insert into public.messages (sender, recipient, kind, body, reply_to) values (me, to_user, msg_kind, b, msg_reply) returning * into m;
   if coalesce(msg_quiet, false) then
     return to_jsonb(m);
   end if;
@@ -298,7 +311,7 @@ declare f text;
 begin
   foreach f in array array[
     'chat_unblocked(uuid, uuid)', 'chat_topic_allowed(text)', 'online_topic_allowed(text, boolean)', 'set_my_chat_status(text)',
-    'send_message(uuid, text, text, boolean)', 'mark_read(uuid)', 'my_conversations()', 'report_message(uuid)'
+    'send_message(uuid, text, text, boolean, uuid)', 'mark_read(uuid)', 'my_conversations()', 'report_message(uuid)'
   ] loop
     execute format('revoke execute on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);

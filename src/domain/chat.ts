@@ -3,7 +3,18 @@ import { isRow, num, str } from "./friends";
 import { MONTHS, addDays, dayKey } from "./time";
 
 export type MessageKind = "text" | "sticker" | "nudge";
-export interface Message { id: string; sender: string; recipient: string; kind: MessageKind; body: string; createdAt: string }
+export interface Message {
+  id: string;
+  sender: string;
+  recipient: string;
+  kind: MessageKind;
+  body: string;
+  createdAt: string;
+  /** The message this one answers (quoted above it), if any. */
+  replyTo: string | null;
+  /** Shown as soon as it is sent, before the server confirms it (then replaced by the confirmed row). */
+  pending?: true;
+}
 export interface ChatPeer { id: string; name: string; username: string; level: number; avatarUrl: string | null }
 export interface Conversation { peer: ChatPeer; friends: boolean; last: Message | null; unread: number; peerReadAt: string | null }
 export interface DayGroup { day: string; label: string; messages: Message[] }
@@ -17,10 +28,10 @@ const ms = (iso: string) => new Date(iso).getTime();
 
 export function parseMessage(row: unknown): Message | null {
   if (!isRow(row)) return null;
-  const { id, sender, recipient, kind, body, created_at } = row;
+  const { id, sender, recipient, kind, body, created_at, reply_to } = row;
   if (!str(id) || !str(sender) || !str(recipient) || !str(created_at) || typeof body !== "string") return null;
   if (typeof kind !== "string" || !KINDS.includes(kind)) return null;
-  return { id, sender, recipient, kind: kind as MessageKind, body, createdAt: created_at };
+  return { id, sender, recipient, kind: kind as MessageKind, body, createdAt: created_at, replyTo: str(reply_to) ? reply_to : null };
 }
 
 function parsePeer(row: unknown): ChatPeer | null {
@@ -86,11 +97,28 @@ export function nudgeWaitMs(messages: readonly Message[], me: string, now: Date)
   return Math.max(0, NUDGE_COOLDOWN_MS - (now.getTime() - last));
 }
 
-/** Union by id (Realtime echo + send result + page reload), oldest first. */
+/**
+ * Union by id (Realtime echo + send result + page reload), oldest first. A confirmed message replaces one pending
+ * message with the same sender, kind and body: the Realtime echo can land before the send call answers.
+ */
 export function mergeMessages(current: readonly Message[], incoming: readonly Message[]): Message[] {
   const byId = new Map<string, Message>();
-  for (const m of [...current, ...incoming]) byId.set(m.id, m);
+  for (const m of current) byId.set(m.id, m);
+  for (const m of incoming) {
+    if (!m.pending) {
+      const echoed = [...byId.values()].find((p) => p.pending && p.sender === m.sender && p.kind === m.kind && p.body === m.body);
+      if (echoed) byId.delete(echoed.id);
+    }
+    byId.set(m.id, m);
+  }
   return [...byId.values()].sort((a, b) => ms(a.createdAt) - ms(b.createdAt));
+}
+
+/** One line of a quoted message, as the reply shows it above the answer. */
+export function quoteOf(m: Message): string {
+  if (m.kind === "sticker") return "Figurinha";
+  if (m.kind === "nudge") return "Chamou a atenção";
+  return m.body.replace(/\s+/g, " ").trim();
 }
 
 export function textProblem(text: string): string | null {

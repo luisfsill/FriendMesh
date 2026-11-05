@@ -8,6 +8,7 @@ const msg = (id: string, kind: Message["kind"], body: string, createdAt: string)
   kind,
   body,
   createdAt,
+  replyTo: null,
 });
 
 const history = [
