@@ -61,7 +61,7 @@ São apresentados como práticas de bem-estar. O app não faz afirmações médi
 ## Conversas
 
 - Chat 1:1 só entre amigos, liberado direto (sem plano à parte). Texto aceita tudo que o teclado oferece (até 2000 caracteres), mais 12 figurinhas animadas (emojis do Noto, do Google) com som: cada figurinha nova, enviada ou recebida, dança grande no meio da tela uma vez, com o som dela, e depois fica pequena na conversa. Quem recebe vê a dança ao abrir a conversa. O som segue a opção Efeitos sonoros.
-- Chamar atenção: a tela inteira treme (cabeçalho, conversa e, na web, a água do fundo, com ondas espalhando) e toca um som para quem envia e para quem recebe; quem recebe também sente a vibração. Um por vez a cada 30 s por conversa.
+- Chamar atenção: a tela inteira treme (cabeçalho, conversa e, na web, a água do fundo, com ondas espalhando) e toca um som para quem envia e para quem recebe; quem recebe também sente a vibração. Quem não estava com a conversa aberta recebe o aviso e vê a tela tremer ao abrir a conversa (uma vez, pela chamada mais nova). Um por vez a cada 30 s por conversa.
 - "Digitando…", "visto" e contagem de não lidas no selo da aba. Avisos de mensagem por Web Push no PWA, quando ativo.
 - Desfazer amizade deixa a conversa só para leitura. Bloquear a faz sumir para os dois, sem apagar as mensagens. Toque longo numa mensagem denuncia.
 - A lista mostra só as conversas já iniciadas; o "+" ao lado do título abre "Nova conversa", com os amigos e busca por nome ou @. A conversa abre em tela própria, sem a barra de abas: voltar, foto e nome (abre o perfil por cima) e um campo que cresce, com figurinhas e chamar atenção dentro dele enquanto vazio e o botão de enviar quando há texto. No PC, Enter envia.

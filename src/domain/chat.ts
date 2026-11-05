@@ -116,3 +116,12 @@ export function presenceOf(tracked: readonly { status?: unknown }[] | undefined)
   // Several devices: any one available wins over away.
   return tracked.some((t) => t.status === "online") ? "online" : tracked.some((t) => t.status === "away") ? "away" : "offline";
 }
+
+/** Chamar atenção: the friend's newest nudge after `seenAt` (when the last one shook this chat), or null. */
+export function nudgeToShake(messages: readonly Message[], peer: string, seenAt: string): Message | null {
+  let newest: Message | null = null;
+  for (const m of messages) {
+    if (m.kind === "nudge" && m.sender === peer && ms(m.createdAt) > ms(seenAt) && (!newest || ms(m.createdAt) > ms(newest.createdAt))) newest = m;
+  }
+  return newest;
+}

@@ -99,6 +99,7 @@ export function takeLoginCurtain(): boolean {
 }
 
 const STICKER_SEEN_KEY = "habitus:sticker-seen:v1";
+const NUDGE_SEEN_KEY = "habitus:nudge-seen:v1";
 const FEED_SEEN_KEY = "habitus:feed-seen:v1";
 
 async function seenMap(key: string): Promise<Record<string, string>> {
@@ -123,6 +124,25 @@ export async function saveStickerSeen(peer: string, at: string): Promise<void> {
     await AsyncStorage.setItem(STICKER_SEEN_KEY, JSON.stringify({ ...(await seenMap(STICKER_SEEN_KEY)), [peer]: at }));
   } catch (error) {
     log.warn("could not save danced stickers", error);
+  }
+}
+
+/** Conversas: when the friend's last nudge shook the chat with `peer`, or null if none has yet. */
+export async function loadNudgeSeen(peer: string): Promise<string | null> {
+  try {
+    const seen = (await seenMap(NUDGE_SEEN_KEY))[peer];
+    return typeof seen === "string" ? seen : null;
+  } catch (error) {
+    log.warn("could not read shaken nudges", error);
+    return null;
+  }
+}
+
+export async function saveNudgeSeen(peer: string, at: string): Promise<void> {
+  try {
+    await AsyncStorage.setItem(NUDGE_SEEN_KEY, JSON.stringify({ ...(await seenMap(NUDGE_SEEN_KEY)), [peer]: at }));
+  } catch (error) {
+    log.warn("could not save shaken nudges", error);
   }
 }
 

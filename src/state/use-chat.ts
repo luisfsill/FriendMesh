@@ -164,7 +164,8 @@ export function useConversation(peer: string) {
   const peerReadAt = list?.find((c) => c.peer.id === peer)?.peerReadAt ?? null;
   const [messages, setMessages] = useState<Message[]>([]);
   const [typing, setTypingState] = useState(false);
-  const [nudges, setNudges] = useState(0);
+  // The chat is the screen in front and the app is in the foreground.
+  const [onScreen, setOnScreen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const focused = useRef(false);
   const busy = useRef({ older: false, nudge: false, done: false });
@@ -192,7 +193,6 @@ export function useConversation(peer: string) {
       if (m.sender !== peer && m.recipient !== peer) return;
       setMessages((prev) => mergeMessages(prev, [m]));
       if (m.sender !== peer) return;
-      if (m.kind === "nudge" && focused.current && AppState.currentState === "active") setNudges((n) => n + 1);
       if (focused.current && AppState.currentState === "active") read();
     };
     events.add(off);
@@ -211,7 +211,11 @@ export function useConversation(peer: string) {
       openPeer = peer;
       read();
       // On screen and in the foreground: the friend's messages skip the phone notice (see sendMessage's `quiet`).
-      const viewing = () => typingChannel.current?.setViewing(focused.current && AppState.currentState === "active");
+      const viewing = () => {
+        const on = focused.current && AppState.currentState === "active";
+        setOnScreen(on);
+        typingChannel.current?.setViewing(on);
+      };
       viewing();
       const app = AppState.addEventListener("change", viewing);
       return () => {
@@ -287,5 +291,5 @@ export function useConversation(peer: string) {
     }
   }, []);
 
-  return { messages, peerReadAt, typing, nudges, error, send, loadOlder, setTyping, report };
+  return { messages, peerReadAt, typing, onScreen, error, send, loadOlder, setTyping, report };
 }

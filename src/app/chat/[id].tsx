@@ -15,6 +15,7 @@ import { playNudge } from "@/services/sound";
 import { useAccess } from "@/state/access";
 import { useConversation, useConversations } from "@/state/use-chat";
 import { useFriends } from "@/state/use-friends";
+import { useNudgeShake } from "@/state/use-nudge-shake";
 import { usePresence } from "@/state/use-online";
 import { useStickerDance } from "@/state/use-sticker-dance";
 import { confirm } from "@/state/use-sign-out";
@@ -156,12 +157,12 @@ function usePeer(id: string) {
 }
 
 /**
- * Chamar atenção: the friend's live nudges (`nudges`) and mine sent from here sound and shake the whole screen, the
- * header and the chat (ShakeView) and, on the web, the water behind them. Only live ones count, so history never sounds.
+ * Chamar atenção: the friend's nudge not shaken yet (live, or waiting since the chat was last open) and mine sent from
+ * here sound and shake the whole screen, the header and the chat (ShakeView) and, on the web, the water behind them.
  */
-function useShakes(nudges: number) {
+function useShakes(peer: string, messages: readonly Message[], onScreen: boolean) {
   const [sent, setSent] = useState(0);
-  const shakes = nudges + sent;
+  const shakes = useNudgeShake(peer, messages, onScreen) + sent;
   useEffect(() => {
     if (shakes === 0) return;
     playNudge();
@@ -191,14 +192,14 @@ export default function ChatScreen() {
   const me = useAccess().profile?.id ?? null;
   const { conversation, peer } = usePeer(id);
   const chat = useConversation(id);
-  const { messages, peerReadAt, typing, nudges, error, send, loadOlder, setTyping, report } = chat;
+  const { messages, peerReadAt, typing, onScreen, error, send, loadOlder, setTyping, report } = chat;
   const { dance, done } = useStickerDance(id, messages, DANCE_MS);
   const [notice, setNotice] = useState<string | null>(null);
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardShown();
   useLockedPage();
 
-  const { shakes, sentNudge } = useShakes(nudges);
+  const { shakes, sentNudge } = useShakes(id, messages, onScreen);
 
   const rows = useMemo(() => rowsOf(messages), [messages]);
   const seen = me ? seenMessageId(messages, me, peerReadAt) : null;
