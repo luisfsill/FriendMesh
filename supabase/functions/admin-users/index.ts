@@ -47,7 +47,10 @@ Deno.serve(async (req) => {
       const name = typeof body.name === "string" ? body.name.trim().slice(0, 80) : "";
       if (!name || !email.includes("@")) return reply({ error: "Informe nome e e-mail válidos." }, 400);
       const password = provisionalPassword();
-      const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { name } });
+      // O Kutuko é só por convite (convites.sql): a equipe gera um convite de uso único para a conta que está criando.
+      const invite = await admin.rpc("staff_invite");
+      if (invite.error) return reply({ error: "Não foi possível criar a conta." }, 400);
+      const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { name, invite: invite.data } });
       if (error) return reply({ error: error.message.includes("already") ? "Já existe uma conta com este e-mail." : "Não foi possível criar a conta." }, 400);
       return reply({ id: data.user.id, password });
     }

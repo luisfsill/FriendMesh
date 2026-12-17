@@ -28,13 +28,14 @@ Este documento diz o que o produto faz hoje. As decisões e os motivos estão no
 
 ## Regras que valem em tudo
 
+- Só entra quem é convidado. Na página **convidar**, cada membro gera links de uso único, que valem 7 dias, e manda pelo WhatsApp ou copia. Cada um tem até 5 links abertos (a equipe não tem limite). Quem entra pelo link já vira amigo de quem convidou.
 - Conta obrigatória, com e-mail confirmado por código de 6 dígitos.
 - Só para maiores de 18 anos.
 - Bloqueio vale nos dois sentidos e em todas as telas. O que a pessoa bloqueada deixou na página, nas fotos ou nos depoimentos de quem bloqueou some para todo mundo. Há duas exceções, nas comunidades: a mensagem anônima continua visível, porque sumir com ela revelaria o autor, e quem modera continua vendo quem o bloqueou.
 - Quem desliga "Aparecer na busca" some, para quem não é amigo, da busca, das sugestões e das listas.
 - Conta suspensa some para todos. O dono ainda entra para ver o aviso e excluir a conta.
 - Se o dono de uma comunidade sai do Kutuko, ela passa para o moderador mais antigo ou, sem moderador, para o membro mais antigo.
-- Planos e Pix continuam no código, mas o acesso está liberado para todos (`app_settings.free_access`).
+- Gratuito para todos. Não há planos nem cobrança.
 
 ## Antes de divulgar
 

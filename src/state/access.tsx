@@ -2,7 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import type { ImagePickerAsset } from "expo-image-picker";
 import { AppState } from "react-native";
 
-import { hasAccess as profileHasAccess, type Profile } from "@/domain/access";
+import type { Profile } from "@/domain/access";
 import { setPresetAvatar, uploadAvatar } from "@/services/avatar";
 import { log } from "@/services/log";
 import { setMyBirthDate } from "@/services/people";
@@ -95,7 +95,8 @@ export function AccessProvider({ userId, children }: { userId: string | null; ch
       profile,
       ready,
       offline,
-      hasAccess: profile !== null && profileHasAccess(profile, new Date(checkedAt)),
+      // O Kutuko é gratuito: toda conta com perfil usa a rede.
+      hasAccess: profile !== null,
       isAdmin: profile?.role === "admin",
       refresh,
       async setName(name) {

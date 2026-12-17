@@ -11,6 +11,7 @@ const sent = () => Platform.OS === "web" && (window as { __entradaEnviada?: bool
 
 export const takeEntry = () => ({ email: typed("entrada-email"), password: typed("entrada-senha"), sent: sent() && !document.documentElement.classList.contains("com-cadastro") });
 export const takeSignUp = () => ({
+  invite: typed("cadastro-convite"),
   name: typed("cadastro-nome"),
   birth: typed("cadastro-nascimento"),
   email: typed("cadastro-email"),

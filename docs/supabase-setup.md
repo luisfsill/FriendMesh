@@ -30,12 +30,12 @@ Para cada arquivo abaixo, nesta ordem: abra **SQL Editor → New query**, cole t
 3. [`social.sql`](../supabase/social.sql)
 4. [`chat.sql`](../supabase/chat.sql)
 5. [`push.sql`](../supabase/push.sql), só depois de trocar `SEU_PROJECT_REF` (passo 7)
-6. [`payments.sql`](../supabase/payments.sql)
-7. [`perfil.sql`](../supabase/perfil.sql)
-8. [`recados.sql`](../supabase/recados.sql)
-9. [`fotos.sql`](../supabase/fotos.sql)
-10. [`comunidades.sql`](../supabase/comunidades.sql)
-11. [`moderacao.sql`](../supabase/moderacao.sql)
+6. [`perfil.sql`](../supabase/perfil.sql)
+7. [`recados.sql`](../supabase/recados.sql)
+8. [`fotos.sql`](../supabase/fotos.sql)
+9. [`comunidades.sql`](../supabase/comunidades.sql)
+10. [`moderacao.sql`](../supabase/moderacao.sql)
+11. [`convites.sql`](../supabase/convites.sql), que deixa a criação de conta só por convite
 12. [`virada.sql`](../supabase/virada.sql), que liga a exigência de idade em todas as funções. Sem ele, conta sem data de nascimento ainda usa as amizades e as mensagens.
 
 Se aparecer erro dizendo que `extensions.unaccent` não existe, a extensão foi ligada em outro esquema: em **Database → Extensions**, desligue `unaccent` e rode o arquivo de novo.
@@ -138,35 +138,7 @@ Crie sua conta no app normalmente. Depois, no **SQL Editor**, rode (com o seu e-
 update public.profiles set role = 'admin', unlimited = true, searchable = false where email = 'seu_email@gmail.com';
 ```
 
-Feche e abra o app: **equipe** aparece no menu da esquerda da página inicial. Lá ficam as pessoas, as denúncias, os convites, os planos e os pagamentos. `searchable = false` deixa a conta fora da busca; ligue de novo em Configurações se quiser aparecer.
-
-## 9. Pix automático (PagBank)
-
-Só é preciso para o modo **Automático** de **equipe > pagamentos**. O modo **Manual** (Pix estático e comprovante pelo WhatsApp) funciona sem nada disto. Antes, rode `payments.sql` (passo 2).
-
-1. **Tokens do PagBank.** Gere um token de sandbox (no portal de desenvolvedores do PagBank) e um de produção (na sua conta PagBank).
-2. **Segredos.** No Supabase, abra **Edge Functions → Secrets** e crie:
-   - `PAGBANK_TOKEN_SANDBOX`: o token de sandbox;
-   - `PAGBANK_TOKEN_PRODUCTION`: o token de produção.
-
-   Os tokens ficam só aqui. Nunca vão para o código, o app, o `.env.local` nem o banco.
-3. **Publique as funções** pela linha de comando, porque as duas usam o arquivo compartilhado `supabase/functions/_shared/pagbank.ts`:
-
-   ```bash
-   npx supabase functions deploy pix-checkout --project-ref SEU_PROJECT_REF
-   npx supabase functions deploy pagbank-webhook --no-verify-jwt --project-ref SEU_PROJECT_REF
-   ```
-
-   `pagbank-webhook` fica sem verificação de JWT porque o PagBank chama sem login. Ela não confia no corpo do aviso: reconsulta o pedido no PagBank antes de liberar qualquer coisa.
-4. **Teste no sandbox.**
-   1. Em **equipe > pagamentos**, deixe **Ambiente do PagBank: Teste** e escolha **Automático**.
-   2. Teste com a conta de administrador: no ambiente Teste, só administradores recebem o QR do sandbox; os membros continuam pagando no Pix manual até o ambiente ser Produção. Toque em **Assinar** num plano, informe um CPF válido e confira se o QR aparece. Use um e-mail diferente do e-mail da conta PagBank: o PagBank pode recusar comprador e vendedor iguais.
-   3. Simule o pagamento do pedido (`ORDE_...`) como a documentação de sandbox do PagBank indicar. Em até 10 s depois do aviso, a tela mostra "Pagamento confirmado" e a conta ganha os dias do plano.
-   4. Se o aviso não chegar, toque em **Consultar no PagBank** no detalhe do pagamento. Os motivos de cada aviso ignorado ficam em **Edge Functions → pagbank-webhook → Logs**.
-   5. Para conferir a queda para o manual, apague `PAGBANK_TOKEN_SANDBOX` e toque em **Assinar** de novo: deve aparecer o Pix manual com o aviso. Depois, crie o segredo de novo.
-5. **Produção.** Com o sandbox funcionando, troque para **Ambiente do PagBank: Produção**. Faça uma compra real de valor baixo para conferir. Teste e Produção têm histórico e faturamento separados: os pagamentos de teste só aparecem com o ambiente Teste escolhido.
-
-Se algo der errado, volte para **Manual** em **equipe > pagamentos**: o app passa a usar o Pix estático na hora.
+Feche e abra o app: **equipe** aparece no menu da esquerda da página inicial. Lá ficam as pessoas e as denúncias. Para convidar alguém, use **convidar**, no mesmo menu. `searchable = false` deixa a conta fora da busca; ligue de novo em Configurações se quiser aparecer.
 
 ## A virada
 
@@ -184,7 +156,7 @@ Só o último passo apaga dados. Os passos 1 a 3 mantêm o app antigo funcionand
    Confira que `habitus-dados.sql` tem as linhas de `auth.users`. A cópia tem e-mails e senhas cifradas: trate como segredo.
 2. **Banco.** No **SQL Editor**, rode nesta ordem: `social.sql`, `chat.sql`, `perfil.sql`, `recados.sql`, `fotos.sql`, `comunidades.sql`, `moderacao.sql`.
 3. **E-mails.** Cole os dois modelos de [`supabase/email/`](../supabase/email) de novo, como no passo 3 acima.
-4. **App.** Publique a versão nova na Vercel. Se o Pix automático estiver ligado, publique também a função `pix-checkout`, que leva o nome novo na cobrança.
+4. **App.** Publique a versão nova na Vercel.
 5. **Abrir a rede.** Assim que o site novo estiver no ar, rode `virada.sql`. Até esse momento o app novo funciona, mas sem o mural antigo e sem exigir a data de nascimento nas mensagens e amizades. A mensagem final diz quantos depoimentos e recados foram copiados.
 6. **Conferir.** Entre com a sua conta, informe a data de nascimento e veja amigos, mensagens, recados e depoimentos.
 7. **Limpeza, dias depois.** Quando tiver certeza, rode `limpeza-habitos.sql`. Ele apaga **para sempre** o histórico de dicas, a água, os lembretes, o ranking e o mural antigo. Só a cópia do passo 1 traz de volta.

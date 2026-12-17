@@ -9,7 +9,7 @@ import { useSignOut, confirm } from "./use-sign-out";
 import { useAction } from "./use-remote";
 import { askReport } from "./use-report";
 
-export type PersonPage = "perfil" | "recados" | "fotos" | "videos" | "depoimentos" | "amigos" | "mensagens" | "paqueras" | "configuracoes" | "comunidades" | "fas";
+export type PersonPage = "perfil" | "recados" | "fotos" | "videos" | "depoimentos" | "amigos" | "mensagens" | "paqueras" | "convidar" | "configuracoes" | "comunidades" | "fas";
 
 /** Os dois menus da coluna da esquerda de uma pessoa, com o que cada item faz. */
 export function usePersonMenu(head: PersonHead | null, current: PersonPage | null, reload: () => Promise<void>): { actions: MenuItem[]; menu: MenuItem[]; error: string | null } {
@@ -40,6 +40,7 @@ export function usePersonMenu(head: PersonHead | null, current: PersonPage | nul
         ...pages,
         { label: "mensagens", icon: "mensagens", href: "/mensagens", on: current === "mensagens" },
         { label: "paqueras", icon: "paqueras", href: "/paqueras", on: current === "paqueras" },
+        { label: "convidar", icon: "mais_amigo", href: "/convidar", on: current === "convidar" },
         { label: "configurações", icon: "configuracoes", href: "/configuracoes", on: current === "configuracoes" },
         ...(isAdmin ? [{ label: "equipe", icon: "equipe" as const, href: "/admin" as const }] : []),
         { label: "sair", icon: "sair", onPress: () => void signOut() },

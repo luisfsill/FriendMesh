@@ -21,7 +21,10 @@ const PESSOAS = [
 
 async function conta([at, name, birth_date, details], i) {
   const email = `${at}@exemplo.local`;
-  const { error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { name, birth_date } });
+  // O Kutuko é só por convite: a chave de serviço gera um convite de uso único para cada conta de exemplo.
+  const invite = await admin.rpc("staff_invite");
+  if (invite.error) throw invite.error;
+  const { error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { name, birth_date, invite: invite.data } });
   if (error) throw error;
   const api = createClient(URL, PUBLISHABLE_KEY, { auth: { persistSession: false } });
   const login = await api.auth.signInWithPassword({ email, password: SENHA });
@@ -105,4 +108,5 @@ await bia.rpc("create_event", { cid: geladeira, event_title: "Encontrão da madr
 await duda.rpc("add_video", { youtube: "aqz-KE-bpKQ", video_title: "Curta de animação que eu amo" });
 await marina.rpc("add_video", { youtube: "aqz-KE-bpKQ", video_title: "Coelho gigante" });
 await bia.rpc("send_message", { to_user: marina.id, msg_kind: "text", msg_body: "tá aí?" });
+await marina.rpc("create_invite");
 console.log(`Pronto: entre com marina@exemplo.local (ou bia, rafa, teo, duda, leco, equipe) e a senha ${SENHA}.`);

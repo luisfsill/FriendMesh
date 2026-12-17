@@ -1,7 +1,7 @@
 import { Card } from "./card";
 import { SideMenu } from "./side-menu";
 
-export type AdminPage = "users" | "reports" | "invites" | "plans" | "payments";
+export type AdminPage = "users" | "reports";
 
 /** Menu das páginas da equipe. */
 export function AdminSide({ current }: { current: AdminPage }) {
@@ -11,9 +11,6 @@ export function AdminSide({ current }: { current: AdminPage }) {
         items={[
           { label: "pessoas", icon: "amigos", href: "/admin", on: current === "users" },
           { label: "denúncias", icon: "denunciar", href: "/admin/reports", on: current === "reports" },
-          { label: "convites", icon: "mensagens", href: "/admin/invites", on: current === "invites" },
-          { label: "planos", icon: "grupos", href: "/admin/plans", on: current === "plans" },
-          { label: "pagamentos", icon: "enquete", href: "/admin/payments", on: current === "payments" },
         ]}
       />
     </Card>

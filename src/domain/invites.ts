@@ -1,116 +1,87 @@
-/** Where the published web app lives; invite links point here. */
+import { isRow, list, str, text } from "./parse";
+
+/** Onde o site está publicado: o link de convite aponta para cá. */
 export const SITE_URL = "https://habitushub.vercel.app";
 
-/** Codes are 10 characters (see admin_create_invite). */
+/** Códigos têm 10 letras e números (new_invite_code em supabase/convites.sql). */
 export const INVITE_CODE_LENGTH = 10;
 
-/** License lengths the admin can give; null is unlimited. */
-export const INVITE_OPTIONS: readonly { days: number | null; label: string }[] = [
-  { days: 30, label: "30 dias" },
-  { days: 180, label: "6 meses" },
-  { days: 365, label: "1 ano" },
-  { days: null, label: "Ilimitado" },
-];
+export type InviteStatus = "open" | "used" | "expired";
 
-/** One account that redeemed a code (`invite_redemptions`). */
-export interface Redemption {
-  /** null when the account was deleted. */
-  userId: string | null;
-  usedAt: string;
-  /** Name and e-mail of that account, filled in by the admin list. */
-  user?: { name: string; email: string };
-}
-
-export interface Invite {
+/** Um convite que eu gerei. `person`: quem entrou por ele, se a conta ainda aparece. */
+export interface MyInvite {
   code: string;
-  /** null = unlimited. */
-  days: number | null;
-  /** How many accounts can redeem it. */
-  maxUses: number;
   createdAt: string;
-  /** Until when the code can be redeemed. */
   expiresAt: string;
-  redemptions: Redemption[];
+  status: InviteStatus;
+  usedAt: string | null;
+  person: { id: string; name: string; username: string | null } | null;
 }
 
-export type InviteStatus = "pending" | "used" | "expired";
-
-/** "12" → 12; empty, zero or anything but digits → null. For the admin's licenses and custom days fields. */
-export function positiveInt(text: string): number | null {
-  if (!/^\d+$/.test(text.trim())) return null;
-  const n = Number(text.trim());
-  return n > 0 ? n : null;
+/** A lista da página convidar e o limite de abertos (null: a equipe não tem limite). */
+export interface MyInvites {
+  limit: number | null;
+  items: MyInvite[];
 }
 
-/** One line of the admin history: the code still open (or expired unused), or one account that redeemed it. */
-export type InviteEntry = { invite: Invite; redemption?: Redemption };
-
-/** Each redemption gets its own line, so a shared code repeats once per person; newest first. */
-export function inviteEntries(invite: Invite, now: Date): InviteEntry[] {
-  const status = inviteStatus(invite, now);
-  const open = status === "pending" || (status === "expired" && invite.redemptions.length === 0);
-  const used = [...invite.redemptions].sort((a, b) => b.usedAt.localeCompare(a.usedAt)).map((redemption) => ({ invite, redemption }));
-  return open ? [{ invite }, ...used] : used;
+/** Letras e números, maiúsculos, do jeito que a pessoa colou ou digitou. */
+export function normalizeInviteCode(typed: string): string {
+  return typed.replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, INVITE_CODE_LENGTH);
 }
 
-/** " abcd-1234 " → "ABCD1234": what people type or paste becomes the stored code. */
-export function normalizeInviteCode(text: string): string {
-  return text.replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, INVITE_CODE_LENGTH);
+/** O código de um link colado (".../auth/criar?convite=ABC") ou o próprio código. */
+export function codeFromPaste(typed: string): string {
+  const fromLink = /[?&]convite=([^&#\s]+)/i.exec(typed);
+  return normalizeInviteCode(fromLink ? decodeURIComponent(fromLink[1]) : typed);
 }
 
-/** 30 → "30 dias", 180 → "6 meses", 365 → "1 ano", null → "acesso ilimitado". */
-export function licenseLabel(days: number | null): string {
-  if (days === null) return "acesso ilimitado";
-  if (days % 365 === 0) return days === 365 ? "1 ano" : `${days / 365} anos`;
-  if (days % 30 === 0 && days > 30) return `${days / 30} meses`;
-  return days === 1 ? "1 dia" : `${days} dias`;
+/** O link que a pessoa manda. `origin` é o endereço do site aberto agora (no app nativo, o site publicado). */
+export function inviteLink(code: string, origin = SITE_URL): string {
+  return `${origin.replace(/\/$/, "")}/auth/criar?convite=${code}`;
 }
 
 function brDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+  return new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit" });
 }
 
-/** The ready-to-paste message (WhatsApp, e-mail): the site link and the code, typed at sign-up or later in Configurações. */
-export function inviteMessage(invite: Pick<Invite, "code" | "days" | "expiresAt" | "maxUses">, origin = SITE_URL): string {
-  const gift = invite.days === null ? "acesso *ilimitado* e gratuito" : `*${licenseLabel(invite.days)}* de licença gratuita`;
+/** A mensagem pronta para o WhatsApp: escrita por quem convida, com o link e a validade. */
+export function inviteMessage(link: string, expiresAt: string): string {
   return [
-    "🌟 *Você foi convidado(a) para o Kutuko!*",
+    "Te chamei para o *Kutuko*: recados, depoimentos, fãs e comunidades, do jeito que as redes sociais eram. 🙂",
     "",
-    `🎁 Seu código dá ${gift}.`,
+    "Só entra quem é convidado. Crie a sua conta pelo meu link:",
+    link,
     "",
-    "Lembra de deixar recado na página dos amigos, pedir depoimento e entrar em comunidade só pelo nome? Está tudo lá: recados, depoimentos, fãs, álbuns de fotos e comunidades com fórum.",
-    "",
-    "*Como entrar:*",
-    `1️⃣ Abra ${origin} e toque em *Criar conta*.`,
-    "2️⃣ Toque em *Tenho um código de convite*.",
-    `3️⃣ Digite o código *${invite.code}* e termine o cadastro.`,
-    "Já tem conta? Resgate em *Configurações*, na parte *conta*.",
-    "",
-    `⏳ O código vale até ${brDate(invite.expiresAt)}${invite.maxUses === 1 ? ", para uma única conta" : ""}.`,
-    "",
-    "Me deixa um recado quando chegar! 🙂",
+    `O link vale até ${brDate(expiresAt)}, para uma pessoa. Quando entrar, a gente já aparece como amigos.`,
   ].join("\n");
 }
 
-/** Under the prize, after a code is redeemed. */
-export function giftMessage(days: number | null): string {
-  return days === null ? "Seu acesso agora é ilimitado." : `+${licenseLabel(days)} somados ao seu plano.`;
+/** "aberto · vale até 24/12", "usado em 18/12", "venceu em 10/12". */
+export function inviteLine(invite: MyInvite): string {
+  if (invite.status === "used") return `usado em ${brDate(invite.usedAt ?? invite.createdAt)}`;
+  if (invite.status === "expired") return `venceu em ${brDate(invite.expiresAt)}`;
+  return `aberto · vale até ${brDate(invite.expiresAt)}`;
 }
 
-/** "used" once every license is taken. */
-export function inviteStatus(invite: Invite, now: Date): InviteStatus {
-  if (invite.redemptions.length >= invite.maxUses) return "used";
-  return Date.parse(invite.expiresAt) > now.getTime() ? "pending" : "expired";
+export const openInvites = (items: readonly MyInvite[]): number => items.filter((i) => i.status === "open").length;
+
+const STATUSES: readonly string[] = ["open", "used", "expired"];
+
+function parseMyInvite(row: unknown): MyInvite | null {
+  if (!isRow(row) || !str(row.code) || !str(row.created_at) || !str(row.expires_at) || !STATUSES.includes(row.status as string)) return null;
+  const p = row.person;
+  return {
+    code: row.code,
+    createdAt: row.created_at,
+    expiresAt: row.expires_at,
+    status: row.status as InviteStatus,
+    usedAt: str(row.used_at) ? row.used_at : null,
+    person: isRow(p) && str(p.id) ? { id: p.id, name: text(p.name) || "Alguém", username: str(p.username) ? p.username : null } : null,
+  };
 }
 
-/** An `invites` row from Supabase (with its `invite_redemptions`), or null when it is not one. */
-export function parseInvite(row: unknown): Invite | null {
-  if (typeof row !== "object" || row === null) return null;
-  const { code, days, max_uses, created_at, expires_at, invite_redemptions } = row as Record<string, unknown>;
-  if (typeof code !== "string" || typeof created_at !== "string" || typeof expires_at !== "string") return null;
-  if (days !== null && (typeof days !== "number" || days < 1)) return null;
-  const redemptions = (Array.isArray(invite_redemptions) ? (invite_redemptions as Record<string, unknown>[]) : [])
-    .filter((r) => typeof r.used_at === "string")
-    .map((r) => ({ userId: typeof r.user_id === "string" ? r.user_id : null, usedAt: r.used_at as string }));
-  return { code, days, maxUses: typeof max_uses === "number" && max_uses > 0 ? max_uses : 1, createdAt: created_at, expiresAt: expires_at, redemptions };
+/** A resposta de my_invites, ou null quando não é uma. */
+export function parseMyInvites(value: unknown): MyInvites | null {
+  if (!isRow(value)) return null;
+  return { limit: typeof value.limit === "number" ? value.limit : null, items: list(value.items, parseMyInvite) };
 }

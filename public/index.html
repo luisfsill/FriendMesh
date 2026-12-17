@@ -132,6 +132,7 @@
       #entrada label { display: block; font-size: 13px; line-height: 18px; color: #5a626c; margin-bottom: 10px; }
       #entrada input { display: block; width: 100%; min-height: 44px; margin-top: 4px; border: 1px solid #9db2cf; border-radius: 3px; padding: 4px 8px; font: 16px/21px Verdana, Tahoma, sans-serif; color: #333; background: #fff; }
       #entrada button { display: block; width: 100%; min-height: 44px; border: 1px solid #355c90; border-radius: 4px; background: #2f62a0; color: #fff; font: 700 15px/20px Verdana, Tahoma, sans-serif; cursor: pointer; }
+      #entrada .nota { margin: 0 0 10px; font-size: 13px; line-height: 18px; color: #5a626c; }
       #entrada .aceite { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 10px; }
       #entrada .aceite input { flex: none; width: 16px; min-height: 16px; height: 16px; margin: 0; accent-color: #2f62a0; }
       #entrada .centro { text-align: center; margin: 4px 0 0; }
@@ -182,6 +183,8 @@
           <div class="cadastrar">
             <form class="caixa" novalidate>
               <h1>Crie a sua conta</h1>
+              <p class="nota">O Kutuko é só por convite. Cole aqui o link que você recebeu de um amigo.</p>
+              <label>Link ou código do convite<input id="cadastro-convite" data-campo="Link ou código do convite" type="text" autocapitalize="none" autocomplete="off" /></label>
               <label>Nome<input id="cadastro-nome" data-campo="Nome" type="text" autocomplete="name" autocapitalize="words" maxlength="80" /></label>
               <label>Data de nascimento<input id="cadastro-nascimento" data-campo="Data de nascimento" type="text" inputmode="numeric" placeholder="dia/mês/ano" maxlength="10" /></label>
               <label>E-mail<input id="cadastro-email" data-campo="E-mail" type="email" autocomplete="email" autocapitalize="none" /></label>

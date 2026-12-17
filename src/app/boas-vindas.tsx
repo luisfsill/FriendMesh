@@ -36,10 +36,10 @@ function BirthStep() {
   };
   return (
     <EntryFrame title="Quando você nasceu?">
-      <AppText variant="body">{`O Habitus agora é o Kutuko, uma rede social só para maiores de ${ADULT} anos. Sua conta e seus amigos continuam aqui. Sua idade não aparece para ninguém, a não ser que você queira.`}</AppText>
+      <AppText variant="body">{`O Kutuko é só para maiores de ${ADULT} anos. Sua idade não aparece para ninguém, a não ser que você queira.`}</AppText>
       <AuthField label="Data de nascimento" value={typed} onChangeText={(t) => setTyped(maskDate(t))} placeholder="dia/mês/ano" inputMode="numeric" maxLength={10} />
       <AppText variant="footnote" color="secondaryLabel">
-        {"Ao continuar, você aceita os novos "}
+        {"Ao continuar, você aceita os "}
         <TextLink href="/legal/terms" variant="footnote">
           Termos de uso
         </TextLink>

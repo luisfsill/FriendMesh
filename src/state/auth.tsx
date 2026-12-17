@@ -107,6 +107,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             password,
             options: { data: { name: name.trim(), birth_date: birthDate, invite, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() } },
           });
+          // 500 no cadastro: o banco recusou a conta, e o motivo é o convite (convites.sql).
+          if (error?.status === 500) return { ok: false, message: "Não foi possível usar este convite: ele pode ter sido usado ou cancelado agora há pouco. Peça um link novo." };
           if (error) return { ok: false, message: authErrorMessage(error) };
           // With e-mail confirmation on, an existing address comes back as a user with no identities.
           if (data.user?.identities?.length === 0) return { ok: false, message: authErrorMessage({ code: "user_already_exists" }) };

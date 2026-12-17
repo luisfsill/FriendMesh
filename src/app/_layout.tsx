@@ -22,16 +22,15 @@ void SplashScreen.preventAutoHideAsync();
 const navigationTheme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, primary: colors.accent, background: colors.background, card: colors.surface, text: colors.label } };
 
 /** Em que parte do app a pessoa pode estar agora. Sem isto, o Expo Router abriria a primeira rota em ordem alfabética. */
-function useHome(): { home: "/auth" | "/boas-vindas" | "/renovar" | "/"; ready: boolean; offline: boolean } {
+function useHome(): { home: "/auth" | "/boas-vindas" | "/"; ready: boolean; offline: boolean } {
   const { session, recovering } = useAuth();
-  const { profile, ready, offline, hasAccess } = useAccess();
+  const { profile, ready, offline } = useAccess();
   // No meio da troca de senha a sessão é temporária: só as telas de conta.
   const signedIn = session !== null && !recovering;
   if (!signedIn) return { home: "/auth", ready: true, offline: false };
   if (!ready || offline || !profile) return { home: "/", ready, offline };
   const blocked = profile.suspended || !profile.birthDate || !isAdult(profile.birthDate, new Date());
   if (blocked) return { home: "/boas-vindas", ready, offline };
-  if (!hasAccess) return { home: "/renovar", ready, offline };
   return { home: profile.username === null ? "/boas-vindas" : "/", ready, offline };
 }
 
@@ -80,10 +79,6 @@ function RootStack() {
         </Stack.Protected>
         <Stack.Protected guard={home === "/"} redirectTo={home}>
           <Stack.Screen name="(rede)" />
-        </Stack.Protected>
-        {/* Sem plano é a única tela; com plano, abre por cima. */}
-        <Stack.Protected guard={home === "/renovar" || home === "/"} redirectTo={home}>
-          <Stack.Screen name="renovar" options={{ animation: "fade", gestureEnabled: home === "/" }} />
         </Stack.Protected>
         <Stack.Screen name="legal" />
       </Stack>

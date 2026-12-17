@@ -21,7 +21,7 @@ interface Props {
   left?: ReactNode;
 }
 
-/** Página simples: um cartão principal com título. Usada por configurações, administração, planos e textos legais. */
+/** Página simples: um cartão principal com título. Usada por configurações, administração e textos legais. */
 export function Screen({ title, subtitle, children, footer, accessory, back, left }: Props) {
   return (
     <Page title={title} left={left}>

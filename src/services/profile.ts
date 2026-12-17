@@ -1,4 +1,4 @@
-import { type Plan, type Profile, parsePlan, parseProfile } from "@/domain/access";
+import { type Profile, parseProfile } from "@/domain/access";
 import { authErrorMessage } from "@/domain/auth-rules";
 
 import { requireSupabase } from "./supabase";
@@ -30,23 +30,10 @@ export async function updateMyName(name: string): Promise<void> {
   if (error) throw serviceError(error);
 }
 
-export async function fetchPlans(): Promise<Plan[]> {
-  const { data, error } = await requireSupabase().from("plans").select("*").order("sort");
-  if (error) throw serviceError(error);
-  return (data as unknown[]).map(parsePlan).filter((p): p is Plan => p !== null);
-}
-
-/** Redeems an invite code for the signed-in account; resolves to its license days (null = unlimited). */
-export async function redeemInvite(code: string): Promise<number | null> {
-  const result = await requireSupabase().rpc("redeem_invite", { invite_code: code });
-  if (result.error) throw serviceError(result.error);
-  return (result.data as { days: number | null }).days ?? null;
-}
-
-/** License days of a usable invite (null = unlimited), or undefined when the code is not valid. */
-export async function checkInvite(code: string): Promise<number | null | undefined> {
+/** Quem convidou (primeiro nome, ou null para convite da equipe), ou undefined quando o código não vale. */
+export async function checkInvite(code: string): Promise<{ from: string | null } | undefined> {
   const result = await requireSupabase().rpc("check_invite", { invite_code: code });
   if (result.error) throw serviceError(result.error);
-  const data = result.data as unknown;
-  return data === null ? undefined : ((data as { days: number | null }).days ?? null);
+  const data = result.data as { from?: unknown } | null;
+  return data === null ? undefined : { from: typeof data.from === "string" ? data.from : null };
 }

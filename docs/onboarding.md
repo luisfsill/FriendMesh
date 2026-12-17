@@ -9,6 +9,7 @@
 | Quero mudar... | Arquivo |
 |---|---|
 | Quem pode ver quem | `visible_to` em `supabase/social.sql` |
+| Regras do convite (limite, validade, amizade) | `supabase/convites.sql` e `src/domain/invites.ts` |
 | O que o perfil ou o início mostram | `profile_page` e `home_page` em `supabase/perfil.sql`, e o leitor em `src/domain/pages.ts` |
 | Campos do perfil | `src/domain/profile-fields.ts` |
 | Frases da sorte | `src/domain/luck.ts` |

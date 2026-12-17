@@ -10,24 +10,14 @@ import { Screen } from "@/components/screen";
 import { Section } from "@/components/section";
 import { StatColumns } from "@/components/stat-columns";
 import { ToggleSwitch } from "@/components/toggle-switch";
-import { accessStatus, displayName, endOfDaySaoPaulo, extendAccess, parseBrDate, type Profile, statusLabel } from "@/domain/access";
+import { displayName, parseBrDate, type Profile } from "@/domain/access";
 import { isValidEmail } from "@/domain/auth-rules";
-import { deleteUser, listProfiles, resetPassword, setAccess, setRole, updateEmail, updateName } from "@/services/admin";
+import { deleteUser, listProfiles, resetPassword, setRole, updateEmail, updateName } from "@/services/admin";
 import { fixBirthDate, suspendUser } from "@/services/moderation";
 import { useAuth } from "@/state/auth";
 import { openWhatsApp } from "@/state/open-whatsapp";
 import { confirm } from "@/state/use-sign-out";
-import { HIT, type Palette, radius, space, type, useTheme } from "@/theme";
-
-const GRANTS = [30, 90, 365] as const;
-
-const STATUS_COLOR: Record<ReturnType<typeof accessStatus>, keyof Palette> = {
-  admin: "label",
-  unlimited: "accentText",
-  active: "successText",
-  trial: "warm",
-  expired: "danger",
-};
+import { HIT, space, type, useTheme } from "@/theme";
 
 function newPassword(p: Profile, report: (message: string) => void) {
   resetPassword(p.id)
@@ -74,65 +64,6 @@ function FieldRow({ label, onApply, ...input }: { label: string; onApply?: () =>
   );
 }
 
-/** Grants, custom days or date, unlimited switch and removal for one account. */
-function AccessSection({ p, now, run, report }: { p: Profile; now: Date; run: (action: () => Promise<unknown>, done: string) => Promise<void>; report: (message: string) => void }) {
-  const { colors } = useTheme();
-  const [days, setDays] = useState("");
-  const [until, setUntil] = useState("");
-  const access = (next: { until: string | null; unlimited: boolean }, done: string) => run(() => setAccess(p.id, { ...next, plan: "paid" }), done);
-  const grant = (n: number) => void access({ until: extendAccess(p.accessUntil, n, now), unlimited: false }, `+${n} dias adicionados.`);
-  const addDays = () => {
-    const n = Number.parseInt(days, 10);
-    if (!Number.isFinite(n) || n < 1) return report("Digite um número de dias (1 ou mais).");
-    grant(n);
-    setDays("");
-  };
-  const setDate = () => {
-    const day = parseBrDate(until);
-    if (!day) return report("Use o formato DD/MM/AAAA, por exemplo 31/12/2026.");
-    void access({ until: endOfDaySaoPaulo(day), unlimited: false }, `Válido até ${until.trim()}.`);
-    setUntil("");
-  };
-
-  return (
-    <Section title="Acesso">
-      <View style={styles.grants}>
-        {GRANTS.map((n) => (
-          <Pressable
-            key={n}
-            onPress={() => grant(n)}
-            accessibilityRole="button"
-            accessibilityLabel={`Liberar mais ${n} dias`}
-            style={({ pressed }) => [styles.chip, { backgroundColor: colors.accentSoft, opacity: pressed ? 0.6 : 1 }]}>
-            <AppText variant="subheadline" color="accentText" style={styles.bold}>
-              +{n} dias
-            </AppText>
-          </Pressable>
-        ))}
-      </View>
-      <View>
-        <FieldRow label="Somar dias" value={days} onChangeText={setDays} onApply={addDays} keyboardType="number-pad" placeholder="ex.: 15" />
-        <FieldRow label="Válido até" value={until} onChangeText={setUntil} onApply={setDate} placeholder="DD/MM/AAAA" />
-      </View>
-      <View style={styles.row}>
-        <AppText variant="body">Acesso ilimitado</AppText>
-        <ToggleSwitch
-          value={p.unlimited}
-          onValueChange={(on) => void access({ until: p.accessUntil, unlimited: on }, on ? "Acesso ilimitado." : "Ilimitado desligado.")}
-          accessibilityLabel="Acesso ilimitado"
-        />
-      </View>
-      <ActionRow
-        label="Remover acesso"
-        icon={{ ios: "nosign", android: "block" }}
-        destructive
-        onPress={() => void run(() => setAccess(p.id, { until: now.toISOString(), unlimited: false, plan: p.plan }), "Acesso removido.")}
-      />
-      <AppText variant="footnote" color="secondaryLabel">Os dias somam à validade atual. Uma data nova substitui a validade.</AppText>
-    </Section>
-  );
-}
-
 /** Rede social: idade informada, correção (uma vez) e suspensão. */
 function NetworkSection({ p, run, report }: { p: Profile; run: (action: () => Promise<unknown>, done: string) => Promise<void>; report: (message: string) => void }) {
   const [born, setBorn] = useState("");
@@ -158,7 +89,7 @@ function NetworkSection({ p, run, report }: { p: Profile; run: (action: () => Pr
   );
 }
 
-/** Everything about one account: status at a glance, access, details, role and account actions. */
+/** Everything about one account: status at a glance, details, role, birth date, suspension and account actions. */
 export default function AdminUserScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
@@ -204,7 +135,6 @@ export default function AdminUserScreen() {
     );
   }
 
-  const now = new Date();
   const saveName = () => {
     if (name.trim() && name.trim() !== p.name) void run(() => updateName(p.id, name.trim()), "Nome salvo.");
   };
@@ -218,9 +148,9 @@ export default function AdminUserScreen() {
     <Screen title={displayName(p)} subtitle={`Conta criada em ${formatDate(p.createdAt)}`} left={<AdminSide current="users" />}>
       <StatColumns
         stats={[
-          { value: statusLabel(p, now), label: "status", color: STATUS_COLOR[accessStatus(p, now)] },
-          { value: p.unlimited ? "∞" : formatDate(p.accessUntil), label: "válido até" },
-          { value: p.role === "admin" ? "Admin" : "Usuário", label: "cargo" },
+          { value: p.suspended ? "Suspensa" : "Ativa", label: "situação", color: p.suspended ? "danger" : "successText" },
+          { value: p.birthDate ? p.birthDate.split("-").reverse().join("/") : "—", label: "nascimento" },
+          { value: p.role === "admin" ? "Equipe" : "Usuário", label: "cargo" },
         ]}
       />
       {status && (
@@ -228,8 +158,6 @@ export default function AdminUserScreen() {
           {status}
         </AppText>
       )}
-
-      <AccessSection p={p} now={now} run={run} report={setStatus} />
 
       <Section title="Dados">
         <View>
@@ -270,7 +198,5 @@ export default function AdminUserScreen() {
 const styles = StyleSheet.create({
   row: { minHeight: HIT, flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.md },
   input: { flex: 1, textAlign: "right", minHeight: HIT },
-  grants: { flexDirection: "row", gap: space.sm },
-  chip: { flex: 1, minHeight: 40, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
   bold: { fontWeight: "600" },
 });

@@ -1,11 +1,9 @@
-import { router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/app-text";
 import { Card } from "@/components/card";
 import { Checkbox } from "@/components/checkbox";
-import { GiftCodeModal } from "@/components/gift-code-modal";
 import { Empty, ErrorLine } from "@/components/load";
 import { MyPage } from "@/components/my-page";
 import { PersonRow } from "@/components/person-row";
@@ -14,7 +12,6 @@ import { TextLink } from "@/components/text-link";
 import type { MyDetails } from "@/domain/pages";
 import { askNotices, noticePermission } from "@/services/notices";
 import { myBlocks, myDetails, saveMyPrivacy } from "@/services/people";
-import { redeemInvite } from "@/services/profile";
 import { unblockUser } from "@/services/social";
 import { useAccess } from "@/state/access";
 import { useAuth } from "@/state/auth";
@@ -107,8 +104,6 @@ function BlockedCard() {
 
 function AccountCard() {
   const { session, deleteAccount } = useAuth();
-  const { profile, refresh } = useAccess();
-  const [gift, setGift] = useState(false);
   const action = useAction();
   const remove = () =>
     confirm("Excluir a conta?", "Perfil, recados, depoimentos, fotos e mensagens são apagados. Suas comunidades passam para outra pessoa. Não há como desfazer.", "Continuar", () =>
@@ -122,20 +117,6 @@ function AccountCard() {
   return (
     <Card title="conta">
       <AppText variant="body">{`E-mail: ${session?.user.email ?? ""}`}</AppText>
-      {!profile?.freeAccess && (
-        <View style={styles.row}>
-          <SmallButton label="ver planos" onPress={() => router.push("/renovar")} />
-          <SmallButton label="resgatar código de convite" onPress={() => setGift(true)} />
-        </View>
-      )}
-      <GiftCodeModal
-        visible={gift}
-        onRedeem={redeemInvite}
-        onClose={() => {
-          setGift(false);
-          void refresh();
-        }}
-      />
       <View style={styles.row}>
         <SmallButton label="excluir minha conta" danger loading={action.busy} onPress={remove} />
       </View>

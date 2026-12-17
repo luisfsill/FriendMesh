@@ -36,6 +36,7 @@ export const TERMS: LegalDocument = {
     {
       title: "3. Sua conta",
       paragraphs: [
+        "O Kutuko é só por convite: para criar a conta, você precisa de um link de quem já está aqui. Quem entra pelo seu link vira seu amigo, e você pode cancelar um link que ainda não foi usado.",
         "Você precisa de um e-mail válido e de uma senha. Mantenha a senha em segredo: você responde pelo que for feito com a sua conta.",
         "Escolha um @ único e use um nome que não se passe por outra pessoa nem pela equipe do Kutuko.",
         "Você pode excluir a conta a qualquer momento em Configurações.",
@@ -74,10 +75,8 @@ export const TERMS: LegalDocument = {
       paragraphs: ["Fazemos o possível para o Kutuko funcionar sempre, mas ele pode ficar fora do ar ou mudar. Guarde uma cópia das fotos que são importantes para você."],
     },
     {
-      title: "9. Planos pagos",
-      paragraphs: [
-        "Hoje o Kutuko é gratuito. Se no futuro houver recursos pagos, preço e condições serão mostrados antes de qualquer cobrança, e nada será cobrado sem a sua confirmação.",
-      ],
+      title: "9. Gratuito",
+      paragraphs: ["O Kutuko é gratuito para todos. Nada é cobrado de quem usa."],
     },
     {
       title: "10. Mudanças e contato",
@@ -110,8 +109,8 @@ export const PRIVACY: LegalDocument = {
         "Da conta: e-mail, senha (guardada de forma protegida; nem nós conseguimos lê-la), nome, @ e data de nascimento.",
         "Do perfil: a foto e os campos que você preencher. Todos são opcionais.",
         "Do uso: recados, depoimentos, mensagens, fotos, vídeos, comentários, amizades, grupos, votos, paqueras, comunidades, visitas a perfis e denúncias.",
+        "Do convite: quem convidou você e os links que você gerou, com quem entrou por eles.",
         "Do aceite: a data e a versão destes documentos quando você os aceitou.",
-        "Se você pagar pelo Pix automático, o seu CPF, guardado só para gerar a cobrança no PagBank.",
       ],
     },
     {

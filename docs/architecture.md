@@ -29,16 +29,16 @@ Toda regra vive em funções Postgres `security definer` com `search_path` vazio
 | Arquivo | O que tem |
 |---|---|
 | `schema.sql` | Exclusão da própria conta |
-| `admin.sql` | Perfis, planos, convites e funções do painel |
+| `admin.sql` | Perfis, convites e funções do painel (as tabelas de planos ficaram sem uso) |
 | `social.sql` | `@`, amizades, bloqueios, visibilidade, idade e suspensão |
 | `chat.sql` | Mensagens, visto, "digitando" e status |
 | `push.sql` | Fila de avisos e agendador |
-| `payments.sql` | Pix manual e automático |
 | `perfil.sql` | Perfil, privacidade, fãs, avaliações, visitas, grupos, paqueras e início |
 | `recados.sql` | Recados e depoimentos |
 | `fotos.sql` | Álbuns, fotos, marcações, comentários e vídeos |
 | `comunidades.sql` | Comunidades, fórum, enquetes e eventos |
 | `moderacao.sql` | Busca, denúncias e ferramentas da equipe |
+| `convites.sql` | Convite obrigatório para criar conta, links dos membros e amizade automática |
 | `virada.sql` | Liga `network_open` e copia o mural antigo |
 | `limpeza-habitos.sql` | Apaga os dados do app de hábitos. Irreversível |
 | `wall.sql`, `legado-habitos.sql` | Só documentam o que existe no banco antigo |
@@ -72,12 +72,20 @@ Buckets públicos `avatars`, `wall` (fotos de recados) e `photos`, em `<id da co
 - **Ícones de interface.** `assets/fonts/icons.ttf` é um recorte dos Material Symbols. Ícone novo: `node scripts/build-icon-font.mjs` (precisa de `pip install fonttools`). O teste `icon-glyphs.test.ts` acusa quando falta.
 - **Avisos.** Web Push: o banco grava em `push_queue` e a função `push-send` entrega. Pedido de amizade, recado, depoimento, paquera e mensagem geram aviso.
 
-## Acesso, planos e pagamentos
+## Convites
 
-- `AccessProvider` (`src/state/access.tsx`) lê o próprio perfil ao abrir e ao voltar ao primeiro plano, e guarda uma cópia local. Sem cópia e sem rede, mostra "Sem conexão".
-- Com `app_settings.free_access` ligado, todas as contas têm acesso e as telas de plano ficam escondidas.
-- Edge Functions em Deno: `admin-users` (criar usuário, trocar e-mail, gerar senha), `push-send`, `pix-checkout` e `pagbank-webhook`. A chave `service_role` só existe no Supabase.
-- `pagbank-webhook` não confia no corpo do aviso: consulta o pedido no PagBank com o nosso token e só então chama `grant_payment`, que não paga duas vezes.
+- Só entra quem tem convite. A regra mora em `handle_new_user` (`supabase/convites.sql`), o gatilho que cria o perfil: quando a conta chega pelo Auth (`session_user = 'supabase_auth_admin'`), sem convite válido a conta não nasce. SQL direto no banco (cópias, testes) não passa por ali.
+- O convite vem no cadastro em `raw_user_meta_data.invite`. `claim_invite` trava a linha (`for update`), então dois cadastros com o mesmo link não entram os dois. Convite de quem foi suspenso deixa de valer.
+- Quem entrou por convite de um membro já vira amigo dele. Se a lista de quem convidou estiver lotada, a conta nasce sem a amizade.
+- A equipe não tem limite de links. Para criar usuário pelo painel, `admin-users` pede um convite de uso único a `staff_invite()`, que só a chave de serviço chama. Os dados de exemplo fazem o mesmo.
+- Os convites de licença antigos (sem `created_by`) continuam valendo até vencer.
+
+## Acesso
+
+- O Kutuko é gratuito. `AccessProvider` (`src/state/access.tsx`) lê o próprio perfil ao abrir e ao voltar ao primeiro plano, e guarda uma cópia local. Sem cópia e sem rede, mostra "Sem conexão".
+- No servidor, `has_access()` continua existindo, sempre verdadeiro porque `app_settings.free_access` está ligado. Não há tela para desligar.
+- Edge Functions em Deno: `admin-users` (criar usuário, trocar e-mail, gerar senha) e `push-send`. A chave `service_role` só existe no Supabase.
+- Os pagamentos saíram do código em 17/12/2026. O banco de produção ainda guarda as tabelas `payments`, `billing_info`, `app_config` e `plans`, e as funções `pix-checkout` e `pagbank-webhook` seguem publicadas até alguém removê-las.
 
 ## Notas de plataforma
 

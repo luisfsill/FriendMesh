@@ -7,9 +7,8 @@ import { Checkbox } from "@/components/checkbox";
 import { EntryFrame } from "@/components/entry-frame";
 import { PasswordMeter } from "@/components/password-meter";
 import { PrimaryButton } from "@/components/primary-button";
-import { TextAction, TextLink } from "@/components/text-link";
+import { TextLink } from "@/components/text-link";
 import { isValidEmail, passwordChecks } from "@/domain/auth-rules";
-import { licenseLabel } from "@/domain/invites";
 import { ADULT, isAdult, maskDate, parseBirthDate } from "@/domain/person";
 import { removeEntry, takeSignUp } from "@/services/entry-html";
 import { useAuth } from "@/state/auth";
@@ -31,12 +30,12 @@ function problemOf(form: Form, now: Date): { field: Field; message: string } | n
 
 export default function SignUpScreen() {
   const auth = useAuth();
-  // O link de convite de um administrador traz ?convite=CÓDIGO.
+  // O Kutuko é só por convite: o link do amigo traz ?convite=CÓDIGO. Sem ele, a pessoa cola o link ou o código.
   const { convite } = useLocalSearchParams<{ convite?: string }>();
-  const invite = useInvite(convite);
-  const [inviteOpen, setInviteOpen] = useState(false);
   // O que a pessoa já digitou no cadastro em HTML (public/index.html), antes de o app carregar.
-  const [{ sent, ...typed }] = useState(takeSignUp);
+  const [{ sent, invite: typedInvite, ...typed }] = useState(takeSignUp);
+  const invite = useInvite(convite ?? typedInvite);
+  const fromLink = Boolean(convite);
   const [form, setForm] = useState<Form>({ ...typed, birth: maskDate(typed.birth) });
   const [error, setError] = useState<{ field: Field; message: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -50,11 +49,14 @@ export default function SignUpScreen() {
 
   const submit = async () => {
     const now = new Date();
-    const invalid = problemOf(form, now) ?? (invite.code && !invite.valid ? { field: "invite" as const, message: invite.error ?? "Confira o código do convite." } : null);
+    const inviteProblem = invite.valid
+      ? null
+      : { field: "invite" as const, message: invite.error ?? (invite.checking ? "Conferindo o convite. Tente de novo em instantes." : "Cole o link do convite que você recebeu de um amigo.") };
+    const invalid = inviteProblem ?? problemOf(form, now);
     if (invalid) return fail(invalid);
     setBusy(true);
     setError(null);
-    const result = await auth.signUp({ name: form.name, email: form.email, password: form.password, birthDate: parseBirthDate(form.birth, now) ?? "", invite: invite.code || undefined });
+    const result = await auth.signUp({ name: form.name, email: form.email, password: form.password, birthDate: parseBirthDate(form.birth, now) ?? "", invite: invite.code });
     setBusy(false);
     if (result.ok) router.push({ pathname: "/auth/code", params: { email: form.email.trim() } });
     else fail({ field: "form", message: result.message });
@@ -77,23 +79,25 @@ export default function SignUpScreen() {
           </TextLink>
         </AppText>
       }>
+      {invite.valid ? (
+        <AppText variant="subheadline" color="successText" accessibilityLiveRegion="polite">
+          {invite.from ? `Convite de ${invite.from}. Vocês já entram como amigos.` : "Convite da equipe do Kutuko."}
+        </AppText>
+      ) : (
+        <>
+          {!fromLink && (
+            <AppText variant="footnote" color="secondaryLabel">
+              O Kutuko é só por convite. Cole aqui o link que você recebeu de um amigo.
+            </AppText>
+          )}
+          <AuthField label="Link ou código do convite" value={invite.code} onChangeText={invite.setCode} error={errorOf("invite") ?? invite.error} />
+        </>
+      )}
       <AuthField label="Nome" value={form.name} onChangeText={(name) => set({ name: name.slice(0, 80) })} autoComplete="name" autoCapitalize="words" textContentType="name" error={errorOf("name")} />
       <AuthField label="Data de nascimento" value={form.birth} onChangeText={(birth) => set({ birth: maskDate(birth) })} placeholder="dia/mês/ano" inputMode="numeric" maxLength={10} error={errorOf("birth")} />
       <AuthField label="E-mail" value={form.email} onChangeText={(email) => set({ email })} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" error={errorOf("email")} />
       <AuthField label="Senha" value={form.password} onChangeText={(password) => set({ password })} secure autoComplete="new-password" textContentType="newPassword" error={errorOf("password")} />
       {form.password.length > 0 && <PasswordMeter password={form.password} />}
-      {invite.code || inviteOpen ? (
-        <>
-          <AuthField label="Código do convite" value={invite.code} onChangeText={invite.setCode} autoCapitalize="characters" error={errorOf("invite") ?? invite.error} />
-          {invite.valid && (
-            <AppText variant="footnote" color="successText" accessibilityLiveRegion="polite">
-              {`Convite válido: ${invite.days === null ? "acesso ilimitado" : licenseLabel(invite.days ?? 0)} grátis.`}
-            </AppText>
-          )}
-        </>
-      ) : (
-        <TextAction label="Tenho um código de convite" variant="footnote" onPress={() => setInviteOpen(true)} />
-      )}
       <Checkbox checked={form.accepted} onToggle={() => set({ accepted: !form.accepted })} label="Li e aceito os Termos de uso e a Política de privacidade">
         <AppText variant="footnote">
           {"Li e aceito os "}

@@ -87,7 +87,7 @@ As versões nativas ainda não foram testadas depois da mudança para rede socia
 ## Estrutura
 
 ```
-src/app         telas (Expo Router): auth, boas-vindas, legal, renovar e (rede)/*
+src/app         telas (Expo Router): auth, boas-vindas, legal e (rede)/*
 src/components  componentes visuais
 src/domain      regras puras e testadas
 src/services    chamadas ao Supabase, armazenamento local, sons e push

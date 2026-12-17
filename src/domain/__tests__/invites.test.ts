@@ -1,68 +1,44 @@
-import { type Invite, inviteEntries, inviteMessage, inviteStatus, licenseLabel, normalizeInviteCode, parseInvite, positiveInt, giftMessage } from "../invites";
+import { codeFromPaste, inviteLine, inviteLink, inviteMessage, type MyInvite, normalizeInviteCode, openInvites, parseMyInvites } from "../invites";
 
-const now = new Date("2026-10-27T12:00:00Z");
-const row = { code: "AB12CD34EF", days: 180, max_uses: 1, created_at: "2026-10-27T12:00:00Z", expires_at: "2026-11-03T12:00:00Z", invite_redemptions: [] };
-const invite: Invite = { code: "AB12CD34EF", days: 180, createdAt: "2026-10-27T12:00:00Z", expiresAt: "2026-11-03T12:00:00Z", maxUses: 1, redemptions: [] };
-const used = (usedAt: string, userId: string | null = "u1") => ({ userId, usedAt });
+const open: MyInvite = { code: "AB2CD3EF4G", createdAt: "2026-12-17T12:00:00Z", expiresAt: "2026-12-24T12:00:00Z", status: "open", usedAt: null, person: null };
 
-describe("invites", () => {
-  it("normalizes what people type or paste", () => {
-    expect(normalizeInviteCode(" ab12-cd34 ef ")).toBe("AB12CD34EF");
+describe("convites", () => {
+  it("lê o código digitado ou de um link colado", () => {
+    expect(normalizeInviteCode(" ab2c-d3ef 4g ")).toBe("AB2CD3EF4G");
+    expect(codeFromPaste("https://habitushub.vercel.app/auth/criar?convite=ab2cd3ef4g")).toBe("AB2CD3EF4G");
+    expect(codeFromPaste("olha: https://x.app/auth/criar?foo=1&convite=AB2CD3EF4G&y=2")).toBe("AB2CD3EF4G");
+    expect(codeFromPaste("AB2CD3EF4G")).toBe("AB2CD3EF4G");
   });
 
-  it("names each license length", () => {
-    expect([30, 180, 365, null].map(licenseLabel)).toEqual(["30 dias", "6 meses", "1 ano", "acesso ilimitado"]);
-    expect(licenseLabel(730)).toBe("2 anos");
-    expect(licenseLabel(45)).toBe("45 dias");
+  it("monta o link e a mensagem do WhatsApp", () => {
+    const link = inviteLink("AB2CD3EF4G", "http://localhost:8081/");
+    expect(link).toBe("http://localhost:8081/auth/criar?convite=AB2CD3EF4G");
+    expect(inviteLink("AB2CD3EF4G")).toBe("https://habitushub.vercel.app/auth/criar?convite=AB2CD3EF4G");
+    const text = inviteMessage(link, open.expiresAt);
+    expect(text).toContain(link);
+    expect(text).toContain("vale até 24/12, para uma pessoa");
+    expect(text).not.toMatch(/habitus|hábito/i);
   });
 
-  it("writes the message with license, site link, redeem steps, code and deadline", () => {
-    const text = inviteMessage(invite);
-    expect(text).toContain("*6 meses* de licença gratuita");
-    expect(text).toContain("Abra https://habitushub.vercel.app e toque em *Criar conta*.");
-    expect(text).not.toContain("convite=");
-    expect(text).toContain("*AB12CD34EF*");
-    expect(text).toContain("*Tenho um código de convite*");
-    expect(text).toContain("vale até 03/11/2026, para uma única conta.");
-    expect(inviteMessage({ ...invite, maxUses: 10 })).toContain("vale até 03/11/2026.");
-    expect(inviteMessage({ ...invite, days: null })).toContain("acesso *ilimitado* e gratuito");
+  it("descreve cada situação", () => {
+    expect(inviteLine(open)).toBe("aberto · vale até 24/12");
+    expect(inviteLine({ ...open, status: "used", usedAt: "2026-12-18T15:00:00Z" })).toBe("usado em 18/12");
+    expect(inviteLine({ ...open, status: "expired" })).toBe("venceu em 24/12");
   });
 
-  it("tells pending, used and expired apart", () => {
-    expect(inviteStatus(invite, now)).toBe("pending");
-    expect(inviteStatus({ ...invite, redemptions: [used("2026-10-28T10:00:00Z")] }, now)).toBe("used");
-    expect(inviteStatus({ ...invite, maxUses: 2, redemptions: [used("2026-10-28T10:00:00Z")] }, now)).toBe("pending");
-    expect(inviteStatus(invite, new Date("2026-11-04T00:00:00Z"))).toBe("expired");
-  });
-
-  it("tells what a redeemed code gave", () => {
-    expect(giftMessage(30)).toBe("+30 dias somados ao seu plano.");
-    expect(giftMessage(null)).toBe("Seu acesso agora é ilimitado.");
-  });
-
-  it("parses rows and rejects damaged ones", () => {
-    expect(parseInvite(row)).toEqual(invite);
-    expect(parseInvite({ ...row, days: null })?.days).toBeNull();
-    expect(parseInvite({ ...row, days: 0 })).toBeNull();
-    expect(parseInvite({ ...row, code: 1 })).toBeNull();
-    expect(parseInvite({ ...row, max_uses: 10, invite_redemptions: [{ user_id: "u1", used_at: "2026-10-28T10:00:00Z" }, { user_id: null, used_at: "2026-10-28T11:00:00Z" }] })).toEqual({
-      ...invite,
-      maxUses: 10,
-      redemptions: [used("2026-10-28T10:00:00Z"), used("2026-10-28T11:00:00Z", null)],
+  it("lê a resposta do servidor e conta os abertos", () => {
+    const data = parseMyInvites({
+      limit: 5,
+      items: [
+        { code: "AB2CD3EF4G", created_at: "2026-12-17T12:00:00Z", expires_at: "2026-12-24T12:00:00Z", status: "open", used_at: null, person: null },
+        { code: "ZZ2CD3EF4G", created_at: "2026-12-16T12:00:00Z", expires_at: "2026-12-23T12:00:00Z", status: "used", used_at: "2026-12-17T10:00:00Z", person: { id: "u2", name: "Nova", username: null } },
+        { code: "", status: "open" },
+      ],
     });
-  });
-
-  it("reads the licenses and custom days fields", () => {
-    expect(["12", " 3 ", "0", "", "2.5", "-1", "abc"].map(positiveInt)).toEqual([12, 3, null, null, null, null, null]);
-  });
-
-  it("lists one history line per person who redeemed, after the open code", () => {
-    const shared = { ...invite, maxUses: 10, redemptions: [used("2026-10-27T13:00:00Z", "a"), used("2026-10-27T15:00:00Z", "b")] };
-    expect(inviteEntries(shared, now).map((e) => e.redemption?.userId ?? "open")).toEqual(["open", "b", "a"]);
-    const full = { ...shared, maxUses: 2 };
-    expect(inviteEntries(full, now).map((e) => e.redemption?.userId)).toEqual(["b", "a"]);
-    const late = new Date("2026-11-04T00:00:00Z");
-    expect(inviteEntries(shared, late)).toHaveLength(2);
-    expect(inviteEntries(invite, late)).toEqual([{ invite }]);
+    expect(data?.items).toHaveLength(2);
+    expect(data?.items[1].person).toEqual({ id: "u2", name: "Nova", username: null });
+    expect(openInvites(data?.items ?? [])).toBe(1);
+    expect(parseMyInvites({ limit: null, items: [] })?.limit).toBeNull();
+    expect(parseMyInvites(null)).toBeNull();
   });
 });

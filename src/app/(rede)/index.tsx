@@ -1,4 +1,4 @@
-import { type Href, router } from "expo-router";
+import type { Href } from "expo-router";
 import { Fragment } from "react";
 import { StyleSheet, View } from "react-native";
 
@@ -14,7 +14,6 @@ import { RatingsRow } from "@/components/ratings";
 import { Stripe } from "@/components/rows";
 import { Stat, StatLine } from "@/components/stat-line";
 import { TextLink } from "@/components/text-link";
-import { TrialBanner } from "@/components/trial-banner";
 import { luckOf } from "@/domain/luck";
 import type { HomePage } from "@/domain/pages";
 import { updateLine } from "@/domain/updates";
@@ -173,7 +172,6 @@ export default function HomeScreen() {
   ];
   return (
     <PersonPage title="Início" head={data.head} current={null} reload={reload} right={right}>
-      <TrialBanner profile={profile} now={new Date()} onSeePlans={() => router.push("/renovar")} />
       <Welcome data={data} />
       {data.testimonials.length > 0 && (
         <Card title="depoimentos" count={counts.testimonials} more={{ label: "ver todos", href: `/depoimentos/${me}` }}>

@@ -5,9 +5,9 @@ import { readFileSync } from "node:fs";
 
 const CONTAINER = "supabase_db_habitus";
 const ORDER = [
-  "schema", "admin", "social", "chat", "push", "payments", "perfil", "recados", "fotos", "comunidades", "moderacao", "virada",
+  "schema", "admin", "social", "chat", "push", "perfil", "recados", "fotos", "comunidades", "moderacao", "convites", "virada",
 ];
-const TESTS = ["perfil", "recados", "fotos", "comunidades", "moderacao", "virada", "chat"];
+const TESTS = ["perfil", "recados", "fotos", "comunidades", "moderacao", "convites", "virada", "chat"];
 
 const read0 = (name) => readFileSync(new URL(`../supabase/${name}.sql`, import.meta.url), "utf8");
 
