@@ -1,12 +1,11 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet } from "react-native";
-import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/app-text";
 import { AuthField } from "@/components/auth-field";
-import { AuthShell } from "@/components/auth-shell";
 import { CodeInput } from "@/components/code-input";
+import { EntryFrame } from "@/components/entry-frame";
 import { PasswordMeter } from "@/components/password-meter";
 import { PrimaryButton } from "@/components/primary-button";
 import { isValidEmail, passwordChecks } from "@/domain/auth-rules";
@@ -73,11 +72,11 @@ export default function ForgotScreen() {
 
 
   return (
-    <AuthShell
-      title={<AppText variant="largeTitle" style={styles.title}>{COPY[step].title}</AppText>}
-      subtitle={<AppText variant="callout" color="secondaryLabel">{COPY[step].subtitle}</AppText>}
-      footer={<PrimaryButton variant="plain" label="Voltar para entrar" onPress={() => router.back()} />}>
-      <Animated.View key={step} entering={FadeIn.duration(250)} exiting={FadeOut.duration(150)} style={styles.step}>
+    <EntryFrame title={COPY[step].title} aside={<PrimaryButton variant="plain" label="Voltar para entrar" onPress={() => router.back()} />}>
+      <AppText variant="body" align="center">
+        {COPY[step].subtitle}
+      </AppText>
+      <View key={step} style={styles.step}>
         {step === "email" && (
           <AuthField label="E-mail" value={email} onChangeText={setEmail} keyboardType="email-address" autoComplete="email" textContentType="emailAddress" onSubmitEditing={sendCode} />
         )}
@@ -91,14 +90,14 @@ export default function ForgotScreen() {
           </>
         )}
         {error && (
-          <AppText variant="footnote" align="center" style={styles.error} accessibilityLiveRegion="polite">
+          <AppText variant="footnote" align="center" color="danger" accessibilityLiveRegion="polite">
             {error}
           </AppText>
         )}
-        {step === "email" && <PrimaryButton label="Enviar código" onPress={sendCode} loading={busy} shake={shake} glow />}
+        {step === "email" && <PrimaryButton label="Enviar código" onPress={sendCode} loading={busy} shake={shake} />}
         {step === "code" && (
           <>
-            <PrimaryButton label="Confirmar" onPress={() => void run(() => auth.verifyReset(email, code), "password")} disabled={code.length < 6} loading={busy} shake={shake} glow />
+            <PrimaryButton label="Confirmar" onPress={() => void run(() => auth.verifyReset(email, code), "password")} disabled={code.length < 6} loading={busy} shake={shake} />
             <PrimaryButton
               variant="plain"
               label={left > 0 ? `Reenviar código em ${left}s` : "Reenviar código"}
@@ -110,14 +109,12 @@ export default function ForgotScreen() {
             />
           </>
         )}
-        {step === "password" && <PrimaryButton label="Salvar e entrar" onPress={savePassword} loading={busy} shake={shake} glow />}
-      </Animated.View>
-    </AuthShell>
+        {step === "password" && <PrimaryButton label="Salvar e entrar" onPress={savePassword} loading={busy} shake={shake} />}
+      </View>
+    </EntryFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { color: "#FFFFFF", fontWeight: "800" },
   step: { gap: space.md },
-  error: { color: "#F87171" },
 });

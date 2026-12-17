@@ -36,7 +36,7 @@ export function PlanCard({ plan, selected, onSelect, saving = 0 }: Props) {
         <View style={styles.titleRow}>
           <AppText variant="headline">{plan.name}</AppText>
           {plan.highlight && (
-            <View style={[styles.badge, { backgroundColor: colors.success }]}>
+            <View style={[styles.badge, { backgroundColor: colors.successText }]}>
               <AppText variant="caption" style={styles.badgeText}>
                 Mais vantajoso
               </AppText>
@@ -59,6 +59,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: 2 },
   titleRow: { flexDirection: "row", alignItems: "center", gap: space.sm, flexWrap: "wrap" },
   badge: { paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill },
-  badgeText: { color: "#04342C", fontWeight: "700" },
+  badgeText: { color: "#FFFFFF", fontWeight: "700" },
   price: { fontVariant: ["tabular-nums"] },
 });

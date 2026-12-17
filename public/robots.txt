@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /$
+Allow: /auth/criar
+Allow: /legal/
+Disallow: /perfil/
+Disallow: /recados/
+Disallow: /foto
+
+Sitemap: https://habitushub.vercel.app/sitemap.xml

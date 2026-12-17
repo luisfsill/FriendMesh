@@ -1,65 +1,36 @@
 import type { ReactNode } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import { beltFor } from "@/domain/gamification";
-import { HIT, radius, space, useTheme } from "@/theme";
+import type { Person } from "@/domain/person";
+import { space } from "@/theme";
 
 import { AppText } from "./app-text";
 import { Avatar } from "./avatar";
-import { Icon } from "./icon";
+import { PersonName } from "./post-row";
+import { Stripe } from "./rows";
 
-/** The belt of a level as a small colored pill ("Faixa Azul"). */
-export function BeltChip({ level }: { level: number }) {
-  const belt = beltFor(level);
+/** Uma pessoa em lista: foto, nome, uma linha de detalhe e botões. */
+export function PersonRow({ person, index, detail, online, children }: { person: Person; index: number; detail?: string; online?: boolean; children?: ReactNode }) {
   return (
-    <View style={[styles.chip, { backgroundColor: belt.color }]}>
-      <AppText variant="caption" style={[styles.chipText, { color: belt.ink }]} maxFontSizeMultiplier={1.4}>
-        {belt.name}
-      </AppText>
-    </View>
-  );
-}
-
-interface Props {
-  person: { name: string; username: string; level: number; avatarUrl?: string | null };
-  onPress: () => void;
-  /** Buttons under the row, e.g. Aceitar and Recusar. */
-  children?: ReactNode;
-}
-
-/** Someone in a list: name, @ and belt; tapping opens the profile. */
-export function PersonRow({ person, onPress, children }: Props) {
-  const { colors } = useTheme();
-  const belt = beltFor(person.level).name;
-  return (
-    <View style={styles.wrap}>
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="link"
-        accessibilityLabel={`${person.name}, @${person.username}, ${belt}. Abrir perfil`}
-        style={({ pressed }) => [styles.row, { opacity: pressed ? 0.6 : 1 }]}>
-        <Avatar url={person.avatarUrl ?? null} size={40} />
-        <View style={styles.who}>
-          <AppText variant="headline" numberOfLines={1}>
-            {person.name}
-          </AppText>
-          <AppText variant="footnote" color="secondaryLabel" numberOfLines={1}>
-            @{person.username}
-          </AppText>
+    <Stripe index={index}>
+      <Avatar url={person.avatarUrl} size={48} />
+      <View style={styles.main}>
+        <View style={styles.name}>
+          <PersonName person={person} />
+          {online && <View style={styles.dot} accessibilityLabel="online" />}
         </View>
-        <BeltChip level={person.level} />
-        <Icon ios="chevron.right" android="chevron_right" size={16} color={colors.secondaryLabel} />
-      </Pressable>
-      {children ? <View style={styles.actions}>{children}</View> : null}
-    </View>
+        <AppText variant="footnote" color="secondaryLabel">
+          {detail ?? `@${person.username}`}
+        </AppText>
+        {children && <View style={styles.actions}>{children}</View>}
+      </View>
+    </Stripe>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.sm },
-  row: { minHeight: HIT, flexDirection: "row", alignItems: "center", gap: space.md },
-  who: { flex: 1, gap: 2 },
-  actions: { flexDirection: "row", gap: space.sm },
-  chip: { paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill },
-  chipText: { fontWeight: "700" },
+  main: { flex: 1, minWidth: 0, gap: 2 },
+  name: { flexDirection: "row", alignItems: "center", gap: 6 },
+  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#2EA043" },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingTop: 3 },
 });

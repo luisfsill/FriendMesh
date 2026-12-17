@@ -1,4 +1,4 @@
-// Habitus: cria a cobrança Pix do PagBank para "Assinar <plano>" no modo automático.
+// Kutuko: cria a cobrança Pix do PagBank para "Assinar <plano>" no modo automático.
 // Roda no Supabase (Deno). A chave service_role e os tokens do PagBank vêm do ambiente da função, nunca do app.
 // Respostas: { mode: "manual" | "needs_cpf" | "fallback" } ou { mode: "automatic", paymentId, qrText, expiresAt }.
 // Nunca devolve a resposta do PagBank nem o CPF.
@@ -80,7 +80,7 @@ Deno.serve(async (req) => {
       env: row.env,
       referenceId: pid,
       customer: { name: profile.name || profile.email, email: buyerEmail(profile.email, row.env), taxId },
-      item: { name: `Habitus ${plan.name}`, cents: row.amount_cents },
+      item: { name: `Kutuko ${plan.name}`, cents: row.amount_cents },
       expiresAt: saoPauloTime(expires),
       notificationUrl: `${url}/functions/v1/pagbank-webhook`,
     });

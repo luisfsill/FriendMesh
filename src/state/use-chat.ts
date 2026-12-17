@@ -4,15 +4,15 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { AppState, Platform } from "react-native";
 
 import { type Conversation, type Message, type MessageKind, mergeMessages, nudgeWaitMs, PAGE_SIZE, previewOf, textProblem, unreadTotal } from "@/domain/chat";
-import { joinTyping, listConversations, loadMessages, markRead, reportMessage, sendMessage, subscribeInbox } from "@/services/chat";
+import { joinTyping, listConversations, loadMessages, markRead, sendMessage, subscribeInbox } from "@/services/chat";
 import { log } from "@/services/log";
-import { showMessageNotice } from "@/services/notifications";
+import { showMessageNotice } from "@/services/notices";
 import { playMessage, playNudge } from "@/services/sound";
 import { useAccess } from "@/state/access";
 
 type InboxEvent = { type: "new"; message: Message } | { type: "reconnect" };
 
-// The conversation list, shared so the tab bar badge follows what the Conversas tab shows.
+// The conversation list, shared so the top bar badge follows what the Mensagens page shows.
 let shared: Conversation[] | null = null;
 const listeners = new Set<() => void>();
 const events = new Set<(e: InboxEvent) => void>();
@@ -69,7 +69,7 @@ function notifyIfAway(me: string, m: Message) {
   // The app plays its own MSN-style sound, so the notice itself stays silent.
   if (m.kind === "nudge") playNudge();
   else playMessage();
-  showMessageNotice(`social:msg:${m.sender}`, name, previewOf(m, me), `/chat/${m.sender}`).catch((e: unknown) => log.warn("could not show message notice", e));
+  showMessageNotice(`social:msg:${m.sender}`, name, previewOf(m, me), `/mensagens/${m.sender}`).catch((e: unknown) => log.warn("could not show message notice", e));
 }
 
 function setRead(peer: string, change: Partial<Conversation>) {
@@ -290,15 +290,5 @@ export function useConversation(peer: string) {
 
   const setTyping = useCallback((on: boolean) => typingChannel.current?.setTyping(on), []);
 
-  const report = useCallback(async (id: string) => {
-    try {
-      await reportMessage(id);
-      setError(null);
-    } catch (e) {
-      setError((e as Error).message);
-      throw e;
-    }
-  }, []);
-
-  return { messages, peerReadAt, typing, onScreen, error, send, loadOlder, setTyping, report };
+  return { messages, peerReadAt, typing, onScreen, error, send, loadOlder, setTyping };
 }

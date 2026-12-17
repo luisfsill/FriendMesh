@@ -11,7 +11,7 @@ const TRAVEL = W - 2 * INSET - HANDLE;
 const EASE = { duration: 300, easing: Easing.inOut(Easing.ease) };
 
 const OFF = "#dddddd";
-const ON = "#05c46b";
+const ON = "#2E8B3D";
 
 interface Props {
   value: boolean;
@@ -24,7 +24,7 @@ export function ToggleSwitch({ value, onValueChange, accessibilityLabel }: Props
   const progress = useDerivedValue(() => withTiming(value ? 1 : 0, EASE));
   const track = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(progress.get(), [0, 1], [OFF, ON]),
-    boxShadow: progress.get() > 0.5 ? "inset 0 0 0 2px #04b360" : "inset 0 0 0 2px #cccccc",
+    boxShadow: progress.get() > 0.5 ? "inset 0 0 0 1px #23702F" : "inset 0 0 0 1px #7B8794",
   }));
   const handle = useAnimatedStyle(() => ({ transform: [{ translateX: progress.get() * TRAVEL }] }));
 

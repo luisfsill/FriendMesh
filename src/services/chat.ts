@@ -52,10 +52,6 @@ export async function markRead(peer: string): Promise<void> {
   await call("mark_read", { peer: uuid(peer) });
 }
 
-export async function reportMessage(id: string): Promise<void> {
-  await call("report_message", { msg: uuid(id) });
-}
-
 // realtime-js hands back a channel still listed under the same topic, even one being removed:
 // a quick leave and re-join would bind to the closing channel. Re-joins wait for the removal.
 const removals = new Map<string, Promise<unknown>>();

@@ -70,26 +70,25 @@ function brDate(iso: string): string {
   return new Date(iso).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
 }
 
-/** The ready-to-paste message (WhatsApp, e-mail): the site link, then the code to redeem in the app once the account exists. */
+/** The ready-to-paste message (WhatsApp, e-mail): the site link and the code, typed at sign-up or later in Configurações. */
 export function inviteMessage(invite: Pick<Invite, "code" | "days" | "expiresAt" | "maxUses">, origin = SITE_URL): string {
   const gift = invite.days === null ? "acesso *ilimitado* e gratuito" : `*${licenseLabel(invite.days)}* de licença gratuita`;
   return [
-    "✨ *Você ganhou um presente no Habitus!* ✨",
+    "🌟 *Você foi convidado(a) para o Kutuko!*",
     "",
-    `🎁 Seu código de presente dá ${gift} para usar o app.`,
+    `🎁 Seu código dá ${gift}.`,
     "",
-    "💧 *Gota a gota, um hábito se forma.* Não com uma virada de chave, mas com pequenos gestos repetidos todos os dias, na hora certa.",
+    "Lembra de deixar recado na página dos amigos, pedir depoimento e entrar em comunidade só pelo nome? Está tudo lá: recados, depoimentos, fãs, álbuns de fotos e comunidades com fórum.",
     "",
-    "🌿 O problema é que a gente esquece: a rotina engole o dia e a boa intenção fica para amanhã. O Habitus espalha 6 dicas de bem-estar pelo seu dia e te avisa de cada uma no momento certo, até virar hábito. Quais são? 🤫 Só quem entra descobre.",
-    "",
-    "*Como resgatar:*",
-    `1️⃣ Abra ${origin}, instale o app e crie sua conta.`,
-    "2️⃣ No app, toque na sua foto no canto de cima e depois em *Gift Code*.",
-    `3️⃣ Digite o código *${invite.code}* e toque em *Resgatar código*.`,
+    "*Como entrar:*",
+    `1️⃣ Abra ${origin} e toque em *Criar conta*.`,
+    "2️⃣ Toque em *Tenho um código de convite*.",
+    `3️⃣ Digite o código *${invite.code}* e termine o cadastro.`,
+    "Já tem conta? Resgate em *Configurações*, na parte *conta*.",
     "",
     `⏳ O código vale até ${brDate(invite.expiresAt)}${invite.maxUses === 1 ? ", para uma única conta" : ""}.`,
     "",
-    "Te espero lá! 💧",
+    "Me deixa um recado quando chegar! 🙂",
   ].join("\n");
 }
 

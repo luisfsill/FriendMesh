@@ -1,4 +1,4 @@
--- Habitus: amigos (@usuário, busca, pedidos de amizade e ranking da semana).
+-- Kutuko: amigos (@usuário, busca, pedidos de amizade, bloqueio e quem pode ver quem).
 -- Rode DEPOIS de admin.sql (push.sql é opcional): cole tudo no SQL Editor do Supabase e clique em Run.
 -- Pode rodar de novo sem problema.
 -- As funções abaixo são o único caminho para uma conta ler dados de outra. Nenhuma devolve e-mail.
@@ -11,6 +11,17 @@ create extension if not exists unaccent with schema extensions;
 alter table public.profiles add column if not exists username text;
 alter table public.profiles add column if not exists searchable boolean not null default true;
 create unique index if not exists profiles_username_key on public.profiles (lower(username));
+
+-- Idade, verificação e suspensão. A rede é só para maiores de 18. age_verified_at fica vazio até existir uma
+-- verificação de verdade: a data declarada pela pessoa não basta para a Lei 15.211/2025.
+alter table public.profiles add column if not exists birth_date date;
+alter table public.profiles add column if not exists birth_fixed boolean not null default false;
+alter table public.profiles add column if not exists age_verified_at timestamptz;
+alter table public.profiles add column if not exists suspended_at timestamptz;
+alter table public.profiles add column if not exists last_seen_at timestamptz;
+
+-- Ligada por virada.sql, junto com a publicação do app novo: até lá, conta sem data de nascimento funciona como antes.
+alter table public.app_settings add column if not exists network_open boolean not null default false;
 
 -- Foto do perfil ----------------------------------------------------------------
 -- O arquivo fica no bucket público "avatars", em <id da conta>/<nome aleatório>.jpg: o link só é conhecido por quem
@@ -32,38 +43,6 @@ create policy "avatars own folder insert" on storage.objects for insert to authe
 drop policy if exists "avatars own folder delete" on storage.objects;
 create policy "avatars own folder delete" on storage.objects for delete to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = (select auth.uid())::text);
-
--- Estatísticas públicas -------------------------------------------------------
--- Uma linha por conta, gravada pelo próprio app a cada sincronização.
--- shortcut: o XP vem do aparelho e pode ser inflado pela API; vale só no ranking entre amigos. O ranking global recalcula no servidor (ranking.sql) e ignora week_xp.
-
-create table if not exists public.public_stats (
-  user_id uuid primary key default auth.uid() references auth.users (id) on delete cascade,
-  xp int not null default 0,
-  level int not null default 1,
-  streak int not null default 0,
-  badges text[] not null default '{}',
-  week_start date,
-  week_xp int not null default 0,
-  updated_at timestamptz not null default now()
-);
-
-alter table public.public_stats enable row level security;
-
--- O upsert do app (insert ... on conflict do update) exige poder ler a linha existente: só a própria.
-drop policy if exists "read own stats" on public.public_stats;
-create policy "read own stats" on public.public_stats
-  for select to authenticated using ((select auth.uid()) = user_id);
-
-drop policy if exists "insert own stats" on public.public_stats;
-create policy "insert own stats" on public.public_stats
-  for insert to authenticated with check ((select auth.uid()) = user_id and (select public.has_access()));
-
-drop policy if exists "update own stats" on public.public_stats;
-create policy "update own stats" on public.public_stats
-  for update to authenticated
-  using ((select auth.uid()) = user_id)
-  with check ((select auth.uid()) = user_id and (select public.has_access()));
 
 -- Amizades, bloqueios e registro de pedidos --------------------------------------
 -- Sem insert/update/delete direto: só as funções abaixo mudam estas tabelas.
@@ -127,7 +106,7 @@ as $$
     when u is null or char_length(u) < 3 or char_length(u) > 20 then 'O @ precisa ter de 3 a 20 caracteres.'
     when u !~ '^[a-z0-9._]+$' or u ~ '^\.|\.$|\.\.' then
       'Use só letras minúsculas sem acento, números, ponto e sublinhado, sem ponto no começo, no fim ou repetido.'
-    when not admin and (n like '%habitus%' or n in (
+    when not admin and (n like '%kutuko%' or n like '%habitus%' or n in (
       'admin', 'administrador', 'suporte', 'support', 'moderador', 'staff',
       'equipe', 'oficial', 'official', 'root', 'sistema', 'fundador'
     )) then 'Esse @ é reservado. Escolha outro.'
@@ -152,35 +131,108 @@ as $$
   );
 $$;
 
--- Invisível: escondida, admin vista por quem não é admin, ou conta que não existe.
-create or replace function public.invisible_to(target uuid, viewer uuid)
-returns boolean language sql stable security definer set search_path = ''
+-- As regras de visibilidade rodam centenas de vezes por página: em plpgsql o plano fica guardado na conexão, e em sql ele
+-- seria refeito a cada chamada (0,5 ms por pessoa).
+create or replace function public.network_open()
+returns boolean language plpgsql stable security definer set search_path = ''
 as $$
-  select coalesce((
-    select not t.searchable
-      or (t.role = 'admin' and not exists (select 1 from public.profiles v where v.id = viewer and v.role = 'admin'))
-    from public.profiles t where t.id = target
-  ), true);
+begin
+  return coalesce((select network_open from public.app_settings), false);
+end;
+$$;
+
+-- Dia de hoje no Brasil (UTC-3, sem horário de verão desde 2019).
+create or replace function public.today_br()
+returns date language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  return (now() at time zone 'America/Sao_Paulo')::date;
+end;
+$$;
+
+create or replace function public.is_minor(born date)
+returns boolean language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  return born is not null and born > public.today_br() - interval '18 years';
+end;
+$$;
+
+-- Some para todos: suspensa, menor de 18 ou inexistente.
+create or replace function public.hidden_account(target uuid)
+returns boolean language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  return coalesce((select p.suspended_at is not null or public.is_minor(p.birth_date) from public.profiles p where p.id = target), true);
+end;
 $$;
 
 create or replace function public.blocked_between(a uuid, b uuid)
-returns boolean language sql stable security definer set search_path = ''
+returns boolean language plpgsql stable security definer set search_path = ''
 as $$
-  select exists (
+begin
+  return exists (
     select 1 from public.blocks
     where (blocker = a and blocked = b) or (blocker = b and blocked = a)
   );
+end;
 $$;
 
 -- 'none', 'outgoing' (eu pedi), 'incoming' (pediram para mim) ou 'friends'.
 create or replace function public.relation_of(viewer uuid, target uuid)
-returns text language sql stable security definer set search_path = ''
+returns text language plpgsql stable security definer set search_path = ''
 as $$
-  select coalesce((
+begin
+  return coalesce((
     select case when f.status = 'accepted' then 'friends' when f.requester = viewer then 'outgoing' else 'incoming' end
     from public.friendships f
     where (f.requester = viewer and f.addressee = target) or (f.requester = target and f.addressee = viewer)
   ), 'none');
+end;
+$$;
+
+-- Invisível para quem não tem nenhum vínculo: fora da busca, sem data de nascimento informada ou, antes da virada,
+-- administrador. Com amizade ou pedido entre os dois, aparece.
+create or replace function public.invisible_to(target uuid, viewer uuid)
+returns boolean language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  return coalesce((
+    select public.hidden_account(t.id) or (
+      t.id is distinct from viewer and public.relation_of(viewer, t.id) = 'none' and (
+        not t.searchable
+        or (public.network_open() and t.birth_date is null)
+        or (not public.network_open() and t.role = 'admin'
+          and not exists (select 1 from public.profiles v where v.id = viewer and v.role = 'admin'))
+      )
+    )
+    from public.profiles t where t.id = target
+  ), true);
+end;
+$$;
+
+-- A regra única de quem pode abrir o perfil, os recados, as fotos e o resto de alguém.
+create or replace function public.visible_to(target uuid, viewer uuid)
+returns boolean language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  return exists (select 1 from public.profiles where id = target and username is not null)
+    and (target = viewer or (not public.blocked_between(target, viewer) and not public.invisible_to(target, viewer)));
+end;
+$$;
+
+-- shortcut: nível, sequência e medalhas do app de hábitos, que o app publicado antes da virada ainda exige para mostrar
+-- uma pessoa; apagar stats_of e os campos dela quando ninguém mais usar a versão antiga.
+create or replace function public.stats_of(uid uuid)
+returns jsonb language plpgsql stable security definer set search_path = ''
+as $$
+declare found_stats jsonb;
+begin
+  if to_regclass('public.public_stats') is not null then
+    execute 'select to_jsonb(s) from public.public_stats s where s.user_id = $1' into found_stats using uid;
+  end if;
+  return coalesce(found_stats, '{"level": 1, "streak": 0, "badges": [], "week_start": null, "week_xp": 0}');
+end;
 $$;
 
 -- O que uma conta pode ver de outra (PublicUser). Nunca inclui e-mail, plano ou validade.
@@ -188,11 +240,10 @@ create or replace function public.public_user(viewer uuid, target uuid)
 returns jsonb language sql stable security definer set search_path = ''
 as $$
   select jsonb_build_object(
-    'id', p.id, 'name', p.name, 'username', p.username, 'level', coalesce(s.level, 1),
+    'id', p.id, 'name', p.name, 'username', p.username, 'level', public.stats_of(p.id) -> 'level',
     'is_admin', p.role = 'admin', 'relation', public.relation_of(viewer, p.id), 'avatar_url', p.avatar_url
   )
-  from public.profiles p left join public.public_stats s on s.user_id = p.id
-  where p.id = target;
+  from public.profiles p where p.id = target;
 $$;
 
 create or replace function public.require_access()
@@ -200,7 +251,15 @@ returns void language plpgsql stable security definer set search_path = ''
 as $$
 begin
   if not public.has_access() then
-    raise exception 'Renove seu plano para usar Amigos.' using errcode = '42501';
+    raise exception 'Renove seu plano para usar o Kutuko.' using errcode = '42501';
+  end if;
+  if exists (select 1 from public.profiles where id = auth.uid() and suspended_at is not null) then
+    raise exception 'Sua conta está suspensa. Fale com a equipe do Kutuko.' using errcode = '42501';
+  end if;
+  if public.network_open() and exists (
+    select 1 from public.profiles where id = auth.uid() and (birth_date is null or public.is_minor(birth_date))
+  ) then
+    raise exception 'O Kutuko é só para maiores de 18 anos, com a data de nascimento informada.' using errcode = '42501';
   end if;
 end;
 $$;
@@ -209,7 +268,7 @@ $$;
 -- plpgsql só resolve push_queue ao executar: sem push.sql (Web Push opcional), não avisa e não falha.
 -- A versão antiga, sem url, sai antes: com as duas, uma chamada de 3 argumentos ficaria ambígua.
 drop function if exists public.queue_social_push(uuid, text, text);
-create or replace function public.queue_social_push(target uuid, kind text, message text, url text default '/profile')
+create or replace function public.queue_social_push(target uuid, kind text, message text, url text default '/')
 returns void language plpgsql security definer set search_path = ''
 as $$
 begin
@@ -217,7 +276,7 @@ begin
     return;
   end if;
   insert into public.push_queue (user_id, id, send_at, title, body, url)
-  select target, 'social:' || kind || ':' || p.id, now(), 'Habitus',
+  select target, 'social:' || kind || ':' || p.id, now(), 'Kutuko',
     replace(message, '{nome}', coalesce(nullif(trim(p.name), ''), '@' || p.username, 'Alguém')), queue_social_push.url
   from public.profiles p where p.id = auth.uid()
   on conflict (user_id, id) do update
@@ -312,24 +371,19 @@ as $$
 declare
   me uuid := auth.uid();
   rel text := public.relation_of(me, uid);
-  result jsonb;
 begin
   perform public.require_access();
-  if public.blocked_between(me, uid) or (uid <> me and public.invisible_to(uid, me) and rel = 'none')
-    or not exists (select 1 from public.profiles where id = uid and username is not null) then
+  if not public.visible_to(uid, me) then
     raise exception 'Perfil não encontrado.' using errcode = '42501';
   end if;
-  select public.public_user(me, uid) || jsonb_build_object(
-    'streak', case when rel = 'friends' then coalesce(s.streak, 0) end,
-    'badges', case when rel = 'friends' then coalesce(to_jsonb(s.badges), '[]'::jsonb) end,
+  return public.public_user(me, uid) || jsonb_build_object(
+    'streak', case when rel = 'friends' then public.stats_of(uid) -> 'streak' end,
+    'badges', case when rel = 'friends' then public.stats_of(uid) -> 'badges' end,
     'can_request', rel = 'none' and uid <> me and not exists (
       select 1 from public.friend_request_log
       where requester = me and addressee = uid and declined_at > now() - interval '30 days'
     )
-  )
-  into result
-  from (select 1) one left join public.public_stats s on s.user_id = uid;
-  return result;
+  );
 end;
 $$;
 
@@ -348,14 +402,15 @@ begin
   if not exists (select 1 from public.profiles where id = me and username is not null) then
     raise exception 'Escolha seu @ antes de pedir amizade.' using errcode = '42501';
   end if;
-  if public.blocked_between(me, uid) or not exists (select 1 from public.profiles where id = uid and username is not null) then
+  if public.blocked_between(me, uid) or public.hidden_account(uid)
+    or not exists (select 1 from public.profiles where id = uid and username is not null) then
     raise exception 'Perfil não encontrado.' using errcode = '42501';
   end if;
   rel := public.relation_of(me, uid);
   -- Já havia pedido dele para mim: vira amizade, mesmo se ele for invisível para mim.
   if rel = 'incoming' then
     update public.friendships set status = 'accepted' where requester = uid and addressee = me;
-    perform public.queue_social_push(uid, 'accepted', '{nome} aceitou seu pedido de amizade');
+    perform public.queue_social_push(uid, 'accepted', '{nome} aceitou seu pedido de amizade', '/perfil/' || me::text);
     return 'accepted';
   end if;
   if rel <> 'none' then
@@ -380,7 +435,7 @@ begin
     -- Pedido cruzado ao mesmo tempo: se o dele chegou primeiro, vira amizade.
     if public.relation_of(me, uid) = 'incoming' then
       update public.friendships set status = 'accepted' where requester = uid and addressee = me;
-      perform public.queue_social_push(uid, 'accepted', '{nome} aceitou seu pedido de amizade');
+      perform public.queue_social_push(uid, 'accepted', '{nome} aceitou seu pedido de amizade', '/perfil/' || me::text);
       return 'accepted';
     end if;
     raise exception 'Vocês já são amigos ou já há um pedido entre vocês.' using errcode = '42501';
@@ -392,7 +447,7 @@ begin
   insert into public.friend_request_log (requester, addressee, pushed_at)
   values (me, uid, case when push then now() end);
   if push then
-    perform public.queue_social_push(uid, 'request', '{nome} quer ser seu amigo no Habitus');
+    perform public.queue_social_push(uid, 'request', '{nome} quer ser seu amigo no Kutuko', '/amigos/' || uid::text);
   end if;
   return 'sent';
 end;
@@ -409,7 +464,7 @@ begin
     if not found then
       raise exception 'Pedido não encontrado.' using errcode = '42501';
     end if;
-    perform public.queue_social_push(uid, 'accepted', '{nome} aceitou seu pedido de amizade');
+    perform public.queue_social_push(uid, 'accepted', '{nome} aceitou seu pedido de amizade', '/perfil/' || me::text);
   else
     -- Recusa em silêncio: quem pediu só vê "Tente de novo mais tarde" por 30 dias.
     delete from public.friendships where requester = uid and addressee = me and status = 'pending';
@@ -477,7 +532,7 @@ as $$
 begin
   perform public.require_access();
   if url is not null and url !~ '^preset:[a-z0-9-]{1,32}$'
-    and url !~ ('^https://[^/]+/storage/v1/object/public/avatars/' || auth.uid()::text || '/[A-Za-z0-9_-]+\.jpg$') then
+    and url !~ ('^https?://[^/]+/storage/v1/object/public/avatars/' || auth.uid()::text || '/[A-Za-z0-9_-]+\.jpg$') then
     raise exception 'Foto inválida.' using errcode = '22023';
   end if;
   update public.profiles set avatar_url = url where id = auth.uid();
@@ -494,22 +549,21 @@ begin
   return jsonb_build_object(
     'friends', coalesce((
       select jsonb_agg(jsonb_build_object(
-        'id', p.id, 'name', p.name, 'username', p.username, 'level', coalesce(s.level, 1),
+        'id', p.id, 'name', p.name, 'username', p.username, 'level', public.stats_of(p.id) -> 'level',
         'is_admin', p.role = 'admin', 'active', public.user_has_access(p.id),
-        'week_start', s.week_start, 'week_xp', coalesce(s.week_xp, 0), 'avatar_url', p.avatar_url
+        'week_start', public.stats_of(p.id) -> 'week_start', 'week_xp', public.stats_of(p.id) -> 'week_xp', 'avatar_url', p.avatar_url
       ) order by p.name)
       from public.friendships f
       join public.profiles p on p.id = case when f.requester = me then f.addressee else f.requester end
-      left join public.public_stats s on s.user_id = p.id
-      where f.status = 'accepted' and me in (f.requester, f.addressee)
+      where f.status = 'accepted' and not public.hidden_account(p.id) and me in (f.requester, f.addressee)
     ), '[]'::jsonb),
     'incoming', coalesce((
       select jsonb_agg(public.public_user(me, f.requester) order by f.created_at desc)
-      from public.friendships f where f.status = 'pending' and f.addressee = me
+      from public.friendships f where f.status = 'pending' and f.addressee = me and not public.hidden_account(f.requester)
     ), '[]'::jsonb),
     'outgoing', coalesce((
       select jsonb_agg(public.public_user(me, f.addressee) order by f.created_at desc)
-      from public.friendships f where f.status = 'pending' and f.requester = me
+      from public.friendships f where f.status = 'pending' and f.requester = me and not public.hidden_account(f.addressee)
     ), '[]'::jsonb)
   );
 end;
@@ -524,7 +578,8 @@ begin
   foreach f in array array[
     'username_problem(text, boolean)', 'fold(text)', 'user_has_access(uuid)', 'invisible_to(uuid, uuid)',
     'blocked_between(uuid, uuid)', 'relation_of(uuid, uuid)', 'public_user(uuid, uuid)', 'require_access()',
-    'queue_social_push(uuid, text, text, text)'
+    'queue_social_push(uuid, text, text, text)', 'network_open()', 'today_br()', 'is_minor(date)', 'hidden_account(uuid)',
+    'visible_to(uuid, uuid)', 'stats_of(uuid)'
   ] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated', f);
   end loop;

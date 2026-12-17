@@ -1,4 +1,4 @@
-// Habitus: ações do painel que exigem a API de administração do Supabase.
+// Kutuko: ações do painel que exigem a API de administração do Supabase.
 // Roda no Supabase (Deno). A chave service_role vem do ambiente da função, nunca do app.
 import { createClient } from "npm:@supabase/supabase-js@2";
 

@@ -23,7 +23,7 @@ interface Props {
 function Quote({ name, text, ink, mine }: { name: string; text: string; ink: string; mine: boolean }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.quote, { borderColor: mine ? colors.onAccent : colors.accent, backgroundColor: mine ? "rgba(255,255,255,0.16)" : colors.glass }]}>
+    <View style={[styles.quote, { borderColor: mine ? colors.onAccent : colors.accent, backgroundColor: mine ? "rgba(255,255,255,0.16)" : colors.surface }]}>
       <AppText variant="caption" numberOfLines={1} style={[styles.bold, { color: ink }]}>
         {name}
       </AppText>
@@ -60,7 +60,7 @@ export function ChatBubble({ message, mine, peerName, onLongPress, quote }: Prop
   if (message.kind === "nudge") return <NudgeLine mine={mine} peerName={peerName} time={time} />;
   const sticker = message.kind === "sticker";
   const ink = mine && !sticker ? colors.onAccent : colors.label;
-  const box = sticker ? null : [styles.bubble, { backgroundColor: mine ? colors.accent : colors.surfaceGlass, borderColor: colors.glassEdge }];
+  const box = sticker ? null : [styles.bubble, { backgroundColor: mine ? colors.accent : colors.surface, borderColor: colors.edge }];
   return (
     <View style={[styles.line, mine ? styles.right : styles.left]}>
       <Pressable

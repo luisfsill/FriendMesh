@@ -19,6 +19,12 @@ export async function fetchMyProfile(userId: string): Promise<Profile> {
   return profile;
 }
 
+/** A conta foi excluída (por exemplo, pela equipe) enquanto estava aberta aqui. Sem rede, a resposta é não. */
+export async function accountGone(): Promise<boolean> {
+  const { error } = await requireSupabase().auth.getUser();
+  return error?.code === "user_not_found";
+}
+
 export async function updateMyName(name: string): Promise<void> {
   const { error } = await requireSupabase().rpc("update_my_name", { new_name: name });
   if (error) throw serviceError(error);

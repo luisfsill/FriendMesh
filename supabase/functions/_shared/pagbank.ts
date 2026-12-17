@@ -1,4 +1,4 @@
-// Habitus: chamadas à API de Pedidos do PagBank, usadas por pix-checkout e pagbank-webhook.
+// Kutuko: chamadas à API de Pedidos do PagBank, usadas por pix-checkout e pagbank-webhook.
 // O token vem só dos segredos da função (PAGBANK_TOKEN_SANDBOX / PAGBANK_TOKEN_PRODUCTION). Nunca logue nem devolva.
 
 export type PagbankEnv = "sandbox" | "production";

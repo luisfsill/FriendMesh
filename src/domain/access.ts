@@ -1,3 +1,5 @@
+import { photoUrl } from "./parse";
+
 export type Role = "user" | "admin";
 /** The chat status the person picked (MSN-like); "invisible" shows as offline to friends. */
 export type ChatStatus = "online" | "away" | "invisible";
@@ -23,6 +25,9 @@ export interface Profile {
   /** The app is open to everyone for now (admin switch); only read with the viewer's own profile. */
   freeAccess: boolean;
   chatStatus: ChatStatus;
+  /** "AAAA-MM-DD"; null enquanto a pessoa não informa. */
+  birthDate: string | null;
+  suspended: boolean;
 }
 
 export interface Plan {
@@ -99,7 +104,7 @@ export function matchesSearch(p: Profile, query: string): boolean {
 
 /** The WhatsApp message after a Pix payment: who paid, which plan and the order code, to send the receipt with. */
 export function renewWhatsAppUrl(name: string, email: string, plan: Pick<Plan, "name" | "priceCents">, order: string): string {
-  const text = `Olá! Sou ${name} (${email}). Paguei o Habitus no plano ${plan.name} (${formatPrice(plan.priceCents)}) pelo Pix, pedido ${order}. Segue o comprovante.`;
+  const text = `Olá! Sou ${name} (${email}). Paguei o Kutuko no plano ${plan.name} (${formatPrice(plan.priceCents)}) pelo Pix, pedido ${order}. Segue o comprovante.`;
   return `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
 
@@ -110,7 +115,7 @@ export function whatsAppAppUrl(waMe: string): string {
 
 /** The WhatsApp message to ask for help with a payment, with its code. */
 export function helpWhatsAppUrl(name: string, email: string, code: string): string {
-  const text = `Olá! Sou ${name} (${email}). Preciso de ajuda com o pagamento do Habitus, pedido ${code}.`;
+  const text = `Olá! Sou ${name} (${email}). Preciso de ajuda com o pagamento do Kutuko, pedido ${code}.`;
   return `https://wa.me/${OWNER_WHATSAPP}?text=${encodeURIComponent(text)}`;
 }
 
@@ -120,12 +125,12 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /** A profile photo: an https link or a default avatar (`preset:<id>`); anything else (or missing, before the column exists) means none. */
 export const photoLink = (v: unknown): string | null =>
-  typeof v === "string" && (v.startsWith("https://") || /^preset:[a-z0-9-]{1,32}$/.test(v)) ? v : null;
+  typeof v === "string" && /^preset:[a-z0-9-]{1,32}$/.test(v) ? v : photoUrl(v);
 
 /** A `profiles` row from Supabase, or null when it is not one. */
 export function parseProfile(row: unknown): Profile | null {
   if (!isRecord(row)) return null;
-  const { id, name, email, role, plan, access_until, unlimited, created_at, username, searchable, avatar_url, free_access, chat_status } = row;
+  const { id, name, email, role, plan, access_until, unlimited, created_at, username, searchable, avatar_url, free_access, chat_status, birth_date, suspended_at } = row;
   if (typeof id !== "string" || typeof email !== "string" || typeof created_at !== "string") return null;
   if (role !== "user" && role !== "admin") return null;
   if (plan !== "trial" && plan !== "paid") return null;
@@ -143,6 +148,8 @@ export function parseProfile(row: unknown): Profile | null {
     avatarUrl: photoLink(avatar_url),
     freeAccess: free_access === true,
     chatStatus: chat_status === "away" || chat_status === "invisible" ? chat_status : "online",
+    birthDate: typeof birth_date === "string" ? birth_date : null,
+    suspended: typeof suspended_at === "string",
   };
 }
 
@@ -172,6 +179,8 @@ export function parseCachedProfile(value: unknown): Profile | null {
     avatar_url: value.avatarUrl,
     free_access: value.freeAccess,
     chat_status: value.chatStatus,
+    birth_date: value.birthDate,
+    suspended_at: value.suspended === true ? "yes" : null,
   });
 }
 

@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { Alert, Platform } from "react-native";
 
 import { useAuth } from "./auth";
-import { useCurtain } from "./transition";
 
 export interface ConfirmAsk {
   title: string;
@@ -39,28 +38,6 @@ export function useConfirmHost(): [ConfirmAsk | null, () => void] {
   return [ask, () => setAsk(null)];
 }
 
-/** Signs out, asking first when unsent changes would be lost. */
 export function useSignOut(): () => Promise<void> {
-  const { signOut } = useAuth();
-  const curtain = useCurtain();
-  return async () => {
-    // The curtain goes up before the sync, so the wait is covered too.
-    curtain.begin("out");
-    const result = await signOut().catch((error: unknown) => {
-      curtain.cancel();
-      throw error;
-    });
-    if (result === "unsynced") {
-      curtain.cancel();
-      confirm(
-        "Sair sem enviar?",
-        "Algumas mudanças ainda não foram enviadas e serão perdidas. Sair mesmo assim?",
-        "Sair",
-        () => {
-          curtain.begin("out");
-          void signOut({ force: true });
-        },
-      );
-    }
-  };
+  return useAuth().signOut;
 }

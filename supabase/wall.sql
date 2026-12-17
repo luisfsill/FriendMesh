@@ -71,7 +71,7 @@ begin
     raise exception 'Escreva até 1000 caracteres ou escolha uma foto.' using errcode = '42501';
   end if;
   if post_image is not null
-    and post_image !~ ('^https://[^/]+/storage/v1/object/public/wall/' || me::text || '/[A-Za-z0-9_-]+\.jpg$') then
+    and post_image !~ ('^https?://[^/]+/storage/v1/object/public/wall/' || me::text || '/[A-Za-z0-9_-]+\.jpg$') then
     raise exception 'Foto inválida.' using errcode = '22023';
   end if;
   if target is null or (target <> me and (public.relation_of(me, target) <> 'friends' or public.blocked_between(me, target))) then

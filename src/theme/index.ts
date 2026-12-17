@@ -1,137 +1,119 @@
-import { createContext, useContext } from "react";
-import { Platform, type TextStyle, useColorScheme, useWindowDimensions, type ViewStyle } from "react-native";
+import { Platform, type TextStyle, useWindowDimensions, type ViewStyle } from "react-native";
 
 /**
- * "Water glass": clear water blues with frosted glass surfaces. Text colours meet WCAG AA (4.5:1) on the page
- * backdrop and on glass over it; white text keeps 4.5:1 on `accent` and on the water buttons (`waterTop` to
- * `waterDeep`) in both themes. `success`/`warm` fills are paired with darker text variants where they carry text on light surfaces.
+ * Visual das redes sociais de 2007: cartões brancos sobre azul-claro, barra azul no topo, linhas listradas e letra pequena.
+ * Só existe o tema claro. Todo texto tem contraste de 4,5:1 (WCAG AA) com o fundo em que aparece.
  */
-const light = {
-  background: "#E3F1F8",
-  surface: "#F4FAFD",
-  surfaceGlass: "rgba(244,250,253,0.72)",
-  /** Frosted glass over the water: cards, fields, the footer bar. Paired with a blur behind it. */
-  glass: "rgba(255,255,255,0.5)",
-  /** Bright rim along the top edge of glass, where the light catches it. */
-  glassRim: "rgba(255,255,255,0.9)",
-  /** Thin outline around glass, so it reads on pale water. */
-  glassEdge: "rgba(12,84,130,0.14)",
-  fill: "rgba(3,105,161,0.08)",
-  label: "#0B1B2B",
-  secondaryLabel: "#3E5566",
-  separator: "rgba(12,84,130,0.16)",
-  accent: "#0369A1",
+export const colors = {
+  /** Fundo de todas as páginas de dentro e da entrada. */
+  background: "#D8E4F4",
+  entry: "#D4DDED",
+  /** Barra do topo, de cima para baixo. */
+  barTop: "#4F7BB6",
+  barDeep: "#426DA6",
+  barEdge: "#355C90",
+  /** Cartões, campos e janelas. */
+  surface: "#FFFFFF",
+  /** Linhas alternadas do perfil e das listas. */
+  zebra: "#DEEBF9",
+  fill: "#ECF6FC",
+  /** Quadrinhos de amigos e comunidades. */
+  cell: "#F0F2F5",
+  separator: "#D3DFEE",
+  /** Aba inativa e contorno de campo. */
+  edge: "#9DB2CF",
+  footer: "#B9CBE7",
+  footerText: "#174B73",
+  label: "#333333",
+  secondaryLabel: "#5A626C",
+  accent: "#2F62A0",
   onAccent: "#FFFFFF",
-  accentSoft: "rgba(3,105,161,0.12)",
-  accentText: "#075985",
-  /** Water inside the primary button, top to bottom (white text >= 4.5:1 on both). */
-  waterTop: "#0A7CC0",
-  waterDeep: "#035482",
-  success: "#059669",
-  successText: "#047857",
-  successSoft: "rgba(5,150,105,0.14)",
-  warm: "#9A4A07",
-  danger: "#C62828",
-  /** Fill behind white text or icons on destructive buttons (swipe delete); 6.5:1 with white in both themes. */
-  destructive: "#B91C1C",
-  ringTrack: "rgba(3,105,161,0.14)",
-  /** Off track of a switch: >=3:1 against the glass card (WCAG 1.4.11). */
+  accentSoft: "#DEEBF9",
+  /** Links. */
+  accentText: "#1F6296",
+  /** A marca: o primeiro na logo e em detalhes, o segundo em texto. */
+  pink: "#E6258C",
+  pinkText: "#B8136F",
+  success: "#2E8B3D",
+  successText: "#23702F",
+  successSoft: "#E3F4E4",
+  warm: "#7A5200",
+  warmSoft: "#FFF6D6",
+  danger: "#B3261E",
+  destructive: "#B3261E",
   switchOff: "#7B8794",
-  shadow: "#0A3A5F",
-};
+} as const;
 
-const dark: typeof light = {
-  background: "#041526",
-  surface: "#0B2238",
-  surfaceGlass: "rgba(11,34,56,0.72)",
-  glass: "rgba(120,190,255,0.08)",
-  glassRim: "rgba(255,255,255,0.24)",
-  glassEdge: "rgba(125,211,252,0.16)",
-  fill: "rgba(125,211,252,0.12)",
-  label: "#EEF7FF",
-  secondaryLabel: "#9FB6C8",
-  separator: "rgba(125,211,252,0.18)",
-  accent: "#0277B5",
-  onAccent: "#FFFFFF",
-  accentSoft: "rgba(56,189,248,0.16)",
-  accentText: "#7DD3FC",
-  waterTop: "#0A7CC0",
-  waterDeep: "#023E63",
-  success: "#34D399",
-  successText: "#34D399",
-  successSoft: "rgba(52,211,153,0.18)",
-  warm: "#FBBF24",
-  danger: "#F87171",
-  destructive: "#B91C1C",
-  ringTrack: "rgba(56,189,248,0.2)",
-  switchOff: "#5B6B7A",
-  shadow: "#000000",
-};
+export type Palette = { readonly [K in keyof typeof colors]: string };
 
-/** Width of the app column on wide (desktop/tablet) screens: pages, headers, pinned bars and sheets keep to it. */
-export const MAX_WIDTH = 1120;
+export function useTheme(): { colors: Palette } {
+  return THEME;
+}
+const THEME = { colors };
 
-/** Pinned action bars (Concluir, Começar, Salvar) stay this wide in the column: a 1120 pt button reads as a banner. */
-export const ACTION_WIDTH = 480;
+/** Largura do miolo em telas grandes e os dois pontos de quebra: coluna única, duas colunas, três colunas. */
+export const MAX_WIDTH = 1000;
+const TABLET = 640;
+const DESKTOP = 960;
 
-/**
- * Room beside the app column (0 on a phone). Pinned overlays and header buttons inset by it to stay on the column:
- * an absolute box with `left`/`right` and `maxWidth` sticks to the left edge instead of centring.
- */
-export function useColumnGutter(): number {
+export type Layout = "phone" | "tablet" | "desktop";
+
+export function useLayout(): Layout {
   const { width } = useWindowDimensions();
-  return Math.max(0, (width - MAX_WIDTH) / 2);
+  return width >= DESKTOP ? "desktop" : width >= TABLET ? "tablet" : "phone";
 }
 
-/** Overlays pin to the viewport: on the web the document scrolls, so `absolute` would scroll away with the page. */
+/** Letra pequena de computador ou a maior, de toque. */
+export const useWide = (): boolean => useLayout() !== "phone";
+
+/** Sobreposições presas à janela: na web quem rola é o documento, então `absolute` rolaria junto com a página. */
 export const pinned: ViewStyle = { position: Platform.OS === "web" ? ("fixed" as "absolute") : "absolute" };
 
-export type Palette = typeof light;
-export const palettes = { light, dark };
+export const family = Platform.select({ web: "Verdana, Tahoma, 'DejaVu Sans', sans-serif", default: undefined });
 
-/**
- * Flat backdrop colour: the status bar, the body and the strip the installed iPhone app fills below the page.
- * The pages themselves sit on water (`WaterBackdrop`), which fades into this colour at its top and bottom.
- */
-export const backdrops: Record<"light" | "dark", ViewStyle> = {
-  light: { backgroundColor: light.background },
-  dark: { backgroundColor: dark.background },
-};
+const text = (fontSize: number, lineHeight: number, fontWeight: TextStyle["fontWeight"] = "400"): TextStyle => ({ fontFamily: family, fontSize, lineHeight, fontWeight });
 
-/**
- * Background of navigator screens. Web: clear, so the one water canvas the root layout pins behind the app shows
- * through every screen. Native: flat, and each `Screen` paints its own water.
- */
-export const stackBackdrop = (scheme: "light" | "dark"): ViewStyle => (Platform.OS === "web" ? { backgroundColor: "transparent" } : backdrops[scheme]);
-
-export const ThemePreferenceContext = createContext<"auto" | "light" | "dark">("auto");
-
-export function useTheme(): { colors: Palette; scheme: "light" | "dark" } {
-  const preference = useContext(ThemePreferenceContext);
-  const system = useColorScheme() === "dark" ? "dark" : "light";
-  const scheme = preference === "auto" ? system : preference;
-  return { colors: palettes[scheme], scheme };
-}
-
-const family = Platform.select({ ios: "System", default: undefined });
-
-/** iOS text styles (points). RN scales them with the system font size. */
+/** Celular: tamanhos de toque. */
 export const type = {
-  largeTitle: { fontFamily: family, fontSize: 34, lineHeight: 41, fontWeight: "700" },
-  title1: { fontFamily: family, fontSize: 28, lineHeight: 34, fontWeight: "700" },
-  title2: { fontFamily: family, fontSize: 22, lineHeight: 28, fontWeight: "700" },
-  title3: { fontFamily: family, fontSize: 20, lineHeight: 25, fontWeight: "600" },
-  headline: { fontFamily: family, fontSize: 17, lineHeight: 22, fontWeight: "600" },
-  body: { fontFamily: family, fontSize: 17, lineHeight: 22, fontWeight: "400" },
-  callout: { fontFamily: family, fontSize: 16, lineHeight: 21, fontWeight: "400" },
-  subheadline: { fontFamily: family, fontSize: 15, lineHeight: 20, fontWeight: "400" },
-  footnote: { fontFamily: family, fontSize: 13, lineHeight: 18, fontWeight: "400" },
-  caption: { fontFamily: family, fontSize: 12, lineHeight: 16, fontWeight: "500" },
+  largeTitle: text(22, 28),
+  title1: text(20, 26),
+  title2: text(18, 24),
+  title3: text(16, 22, "700"),
+  headline: text(15, 20, "700"),
+  body: text(15, 21),
+  callout: text(15, 21),
+  subheadline: text(14, 19),
+  footnote: text(13, 18),
+  caption: text(12, 16),
 } satisfies Record<string, TextStyle>;
 
 export type TextVariant = keyof typeof type;
 
-export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
-export const radius = { sm: 10, md: 14, lg: 22, pill: 999 } as const;
-/** Minimum touch target (HIG). */
+/** Tablet e computador: a letra miúda da época. */
+export const typeWide: Record<TextVariant, TextStyle> = {
+  largeTitle: text(20, 26),
+  title1: text(18, 24),
+  title2: text(16, 22),
+  title3: text(14, 19, "700"),
+  headline: text(12, 17, "700"),
+  body: text(12, 17),
+  callout: text(12, 17),
+  subheadline: text(12, 17),
+  footnote: text(11, 16),
+  caption: text(11, 15),
+};
+
+export const useType = (): Record<TextVariant, TextStyle> => (useWide() ? typeWide : type);
+
+/** Campos de texto: no celular, 16 px; com menos que isso o Safari do iPhone aproxima a página ao tocar. */
+export const useInputType = (): TextStyle => (useWide() ? text(12, 17) : text(16, 21));
+
+export const space = { xs: 4, sm: 8, md: 10, lg: 14, xl: 18, xxl: 28 } as const;
+export const radius = { sm: 3, md: 4, lg: 6, pill: 999 } as const;
+/** O canto superior direito do cartão principal. */
+export const BIG_CORNER = 40;
+/** Alvo mínimo de toque. */
 export const HIT = 44;
+
+/** A sombra de 1 px dos cartões. */
+export const cardShadow: ViewStyle = { boxShadow: "0 1px 2px rgba(50,90,140,0.28)" };

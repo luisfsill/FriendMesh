@@ -59,7 +59,7 @@ export function StatusMenuModal({ visible, current, busy, onPick, onClose }: Pro
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, alignItems: "center", justifyContent: "center", padding: space.lg, backgroundColor: "rgba(1,8,16,0.72)" },
+  backdrop: { flex: 1, alignItems: "center", justifyContent: "center", padding: space.lg, backgroundColor: "rgba(20,45,85,0.45)" },
   card: { width: "100%", maxWidth: 380, padding: space.lg, gap: space.sm },
   option: { minHeight: HIT, flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.xs },
   dot: { width: 14, height: 14, borderRadius: radius.pill },

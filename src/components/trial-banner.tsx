@@ -6,7 +6,7 @@ import { space } from "@/theme";
 import { AppText } from "./app-text";
 import { PrimaryButton } from "./primary-button";
 
-/** Shown on Hoje in the last 3 days of the free trial. */
+/** Shown on the home page in the last 3 days of the free trial. */
 export function TrialBanner({ profile, now, onSeePlans }: { profile: Profile | null; now: Date; onSeePlans: () => void }) {
   if (!profile || accessStatus(profile, now) !== "trial") return null;
   const left = daysLeft(profile, now);
@@ -17,7 +17,7 @@ export function TrialBanner({ profile, now, onSeePlans }: { profile: Profile | n
         <AppText variant="subheadline" style={styles.flex}>
           {left === 1 ? "Falta 1 dia" : `Faltam ${left} dias`} do seu teste grátis.
         </AppText>
-        <PrimaryButton label="Ver planos" variant="tinted" onPress={onSeePlans} />
+        <PrimaryButton label="Ver planos" variant="tinted" size="small" onPress={onSeePlans} />
       </View>
     </View>
   );

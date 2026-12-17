@@ -1,14 +1,10 @@
 {
   "fill" : {
-    "automatic-gradient" : "extended-srgb:0.03922,0.48627,0.75294,1.00000"
+    "automatic-gradient" : "extended-srgb:1.00000,1.00000,1.00000,1.00000"
   },
   "groups" : [
     {
       "layers" : [
-        {
-          "image-name" : "drop.svg",
-          "name" : "drop"
-        },
         {
           "image-name" : "ring.svg",
           "name" : "ring"

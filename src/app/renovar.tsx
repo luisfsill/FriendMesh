@@ -21,9 +21,9 @@ import { useAccess } from "@/state/access";
 import { useAuth } from "@/state/auth";
 import { openWhatsApp } from "@/state/open-whatsapp";
 import { type PixStep as Step, usePixCheckout } from "@/state/pix-checkout";
-import { space, ThemePreferenceContext, useTheme } from "@/theme";
+import { space, useTheme } from "@/theme";
 
-const BENEFITS = ["As 6 dicas com lembretes no seu horário", "Água, lembretes e histórico", "Amigos e ranking da semana"];
+const BENEFITS = ["Recados, depoimentos e fãs", "Comunidades com fórum, enquetes e eventos", "Álbuns de fotos e mensagens com os amigos"];
 const MONTHS = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
 
 function ask(title: string, message: string, yes: string, onYes: () => void) {
@@ -150,8 +150,8 @@ function RenewFooter({ plan, step, onPay, onReceipt, onHelp, onCpf, onChange }: 
   if (step === "manual" || step === "auto" || step === "cpf") {
     return (
       <View style={styles.footer}>
-        {step === "manual" && <PrimaryButton label="Já paguei, enviar comprovante" icon={{ ios: "bubble.left.and.bubble.right", android: "chat" }} onPress={onReceipt} glow />}
-        {step === "cpf" && <PrimaryButton label="Gerar Pix" icon={{ ios: "creditcard", android: "payments" }} onPress={onCpf} glow />}
+        {step === "manual" && <PrimaryButton label="Já paguei, enviar comprovante" icon={{ ios: "bubble.left.and.bubble.right", android: "chat" }} onPress={onReceipt} />}
+        {step === "cpf" && <PrimaryButton label="Gerar Pix" icon={{ ios: "creditcard", android: "payments" }} onPress={onCpf} />}
         {step === "auto" && <PrimaryButton label="Falar com a gente" variant="tinted" icon={{ ios: "bubble.left.and.bubble.right", android: "chat" }} onPress={onHelp} />}
         <PrimaryButton label="Trocar plano" variant="plain" onPress={onChange} />
       </View>
@@ -164,7 +164,7 @@ function RenewFooter({ plan, step, onPay, onReceipt, onHelp, onCpf, onChange }: 
       onPress={onPay}
       disabled={!plan || step === "loading"}
       loading={step === "loading"}
-      glow
+     
     />
   );
 }
@@ -186,14 +186,14 @@ function usePaidReceipt(flow: ReturnType<typeof usePixCheckout>, plan: Plan | un
     if (paid) void refresh();
   }, [paid, refresh]);
   // Paid some other way while this screen was the only route (manual Pix released by the admin): go to the app,
-  // there is nothing to go back to. After an automatic Pix the receipt stays until "Voltar ao Habitus".
+  // there is nothing to go back to. After an automatic Pix the receipt stays until "Voltar ao Kutuko".
   useEffect(() => {
     if (hasAccess && !router.canGoBack() && !paid) router.replace("/");
   }, [hasAccess, paid]);
   return paid && plan && flow.auto ? <PaidScreen plan={plan} paymentId={flow.auto.paymentId} /> : null;
 }
 
-/** After an automatic Pix: the receipt, "Recibo" to share it and "Voltar ao Habitus". */
+/** After an automatic Pix: the receipt, "Recibo" to share it and "Voltar ao Kutuko". */
 function PaidScreen({ plan, paymentId }: { plan: Plan; paymentId: string }) {
   const { profile } = useAccess();
   const [paidAt] = useState(() => new Date().toISOString());
@@ -201,7 +201,7 @@ function PaidScreen({ plan, paymentId }: { plan: Plan; paymentId: string }) {
   const validUntil = until ? `${until.getDate()} de ${MONTHS[until.getMonth()]}` : null;
   const orderCode = paymentId.slice(0, 8).toUpperCase();
   const receipt = [
-    "Habitus · recibo",
+    "Kutuko · recibo",
     `Plano ${plan.name} (${plan.days} dias)${validUntil ? `, até ${validUntil}` : ""}`,
     `Pago com Pix · ${formatPrice(plan.priceCents)}`,
     `Data: ${formatPaymentTime(paidAt)}`,
@@ -214,7 +214,7 @@ function PaidScreen({ plan, paymentId }: { plan: Plan; paymentId: string }) {
         <PrimaryButton label="Recibo" variant="tinted" icon={{ ios: "square.and.arrow.up", android: "description" }} onPress={share} />
       </View>
       <View style={styles.wide}>
-        <PrimaryButton label="Voltar ao Habitus" onPress={() => router.replace("/")} glow />
+        <PrimaryButton label="Voltar ao Kutuko" onPress={() => router.replace("/")} />
       </View>
     </View>
   );
@@ -226,7 +226,7 @@ function PaidScreen({ plan, paymentId }: { plan: Plan; paymentId: string }) {
 }
 
 /** Plans and renewal by Pix. With access it sits on top of the app; once access ends it is the only screen. */
-function RenewScreen() {
+export default function RenewScreen() {
   const { colors } = useTheme();
   const { profile, hasAccess, refresh } = useAccess();
   const { signOut, deleteAccount } = useAuth();
@@ -266,11 +266,10 @@ function RenewScreen() {
     else if (!profileHasAccess(fresh, new Date())) setMessage("Ainda não encontramos o pagamento. Assim que ele for confirmado, toque aqui de novo.");
   };
 
-  // Without access the server refuses the upload anyway; unsent changes are lost either way.
-  const leave = () => void signOut({ force: true });
+  const leave = () => void signOut();
 
   const remove = () =>
-    ask("Excluir conta", "Excluir sua conta e todo o seu progresso? Não dá para desfazer.", "Excluir", () =>
+    ask("Excluir conta", "Excluir sua conta, seus recados e suas fotos? Não há como desfazer.", "Excluir", () =>
       ask("Excluir conta", "Tem certeza? A conta será excluída agora.", "Excluir", () => {
         void deleteAccount().then((r) => setMessage(r.ok ? null : r.message));
       }),
@@ -311,14 +310,6 @@ function RenewScreen() {
       )}
       {!hasAccess && <Locked onRecheck={() => void recheck()} checking={checking} onLeave={leave} onRemove={remove} />}
     </Screen>
-  );
-}
-
-export default function RenewRoute() {
-  return (
-    <ThemePreferenceContext.Provider value="dark">
-      <RenewScreen />
-    </ThemePreferenceContext.Provider>
   );
 }
 

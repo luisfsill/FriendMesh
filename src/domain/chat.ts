@@ -1,5 +1,5 @@
 import { normalizeSearch, photoLink } from "./access";
-import { isRow, num, str } from "./friends";
+import { isRow, num, str } from "./parse";
 import { MONTHS, addDays, dayKey } from "./time";
 
 export type MessageKind = "text" | "sticker" | "nudge";
@@ -15,7 +15,7 @@ export interface Message {
   /** Shown as soon as it is sent, before the server confirms it (then replaced by the confirmed row). */
   pending?: true;
 }
-export interface ChatPeer { id: string; name: string; username: string; level: number; avatarUrl: string | null }
+export interface ChatPeer { id: string; name: string; username: string; avatarUrl: string | null }
 export interface Conversation { peer: ChatPeer; friends: boolean; last: Message | null; unread: number; peerReadAt: string | null }
 export interface DayGroup { day: string; label: string; messages: Message[] }
 
@@ -36,9 +36,9 @@ export function parseMessage(row: unknown): Message | null {
 
 function parsePeer(row: unknown): ChatPeer | null {
   if (!isRow(row)) return null;
-  const { id, name, username, level, avatar_url } = row;
-  if (!str(id) || typeof name !== "string" || !str(username) || !num(level)) return null;
-  return { id, name, username, level, avatarUrl: photoLink(avatar_url) };
+  const { id, name, username, avatar_url } = row;
+  if (!str(id) || typeof name !== "string" || !str(username)) return null;
+  return { id, name, username, avatarUrl: photoLink(avatar_url) };
 }
 
 function parseConversation(row: unknown): Conversation | null {

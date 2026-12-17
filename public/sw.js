@@ -1,8 +1,8 @@
-// Habitus service worker: fast loads, offline fallback, server push reminders and notification taps.
+// Kutuko service worker: fast loads, offline fallback, server push notices and notification taps.
 // Bundles and assets have a content hash in their path, so a cached copy is always right: cache-first.
 // Pages stay network-first, so a new deploy is picked up on the next load; a slow network falls back to the cache.
-// v2: drops copies saved by v1 when a deploy answered an old bundle with the HTML page.
-const CACHE = "habitus-v2";
+// v3: drops the copies of the old habits app.
+const CACHE = "habitus-v3";
 // Export output only (dev serves /assets/?unstable_path=… without a hash in the name).
 const HASHED = /^\/_expo\/static\/|\.[0-9a-f]{32}\.\w+$/;
 const PAGE_TIMEOUT_MS = 3000;
@@ -47,7 +47,7 @@ self.addEventListener("fetch", (event) => {
   );
 });
 
-// Reminders sent by the server (Supabase function push-send) while the app is closed.
+// Notices sent by the server (Supabase function push-send) while the app is closed.
 // iOS requires every push to show a notification.
 self.addEventListener("push", (event) => {
   let data = {};
@@ -57,7 +57,7 @@ self.addEventListener("push", (event) => {
     data = { body: event.data ? event.data.text() : "" };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "Habitus", {
+    self.registration.showNotification(data.title || "Kutuko", {
       body: data.body || "",
       icon: "/icon-192.png",
       tag: data.tag,
@@ -68,7 +68,7 @@ self.addEventListener("push", (event) => {
   );
 });
 
-// Tapping a reminder opens (or focuses) the app on the trick's screen.
+// Tapping a notice opens (or focuses) the app on its page.
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
   const url = (event.notification.data && event.notification.data.url) || "/";

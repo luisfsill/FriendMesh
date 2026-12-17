@@ -1,5 +1,5 @@
 import { photoLink } from "./access";
-import { isRow, num, str } from "./friends";
+import { isRow, num, str } from "./parse";
 import { addDays, dayKey } from "./time";
 
 export type PaymentStatus = "pending" | "paid" | "expired" | "failed" | "canceled";

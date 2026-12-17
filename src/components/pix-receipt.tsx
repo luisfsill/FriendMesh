@@ -37,7 +37,7 @@ function DaysRing({ days }: { days: number }) {
   return (
     <View style={styles.ring}>
       <Svg width={SIZE} height={SIZE} style={StyleSheet.absoluteFill}>
-        <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={colors.ringTrack} strokeWidth={STROKE} fill="none" />
+        <Circle cx={SIZE / 2} cy={SIZE / 2} r={R} stroke={colors.separator} strokeWidth={STROKE} fill="none" />
         <AnimatedCircle
           cx={SIZE / 2}
           cy={SIZE / 2}

@@ -1,4 +1,4 @@
-// Habitus: aviso de pagamento do PagBank (notification_urls do pedido) e "Consultar no PagBank" do Admin.
+// Kutuko: aviso de pagamento do PagBank (notification_urls do pedido) e "Consultar no PagBank" do Admin.
 // Roda no Supabase (Deno), publicada com --no-verify-jwt: o PagBank chama sem login.
 // O corpo serve só para achar o pagamento (reference_id ou id do pedido). Quem decide se foi pago é o pedido
 // reconsultado no PagBank com o token do ambiente da própria linha; o corpo nunca libera nada.

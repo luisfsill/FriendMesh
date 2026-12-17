@@ -1,5 +1,4 @@
 import * as Haptics from "expo-haptics";
-import LottieView, { type AnimationObject } from "lottie-react-native";
 import { useEffect } from "react";
 import { Modal, Platform, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
@@ -17,12 +16,11 @@ interface Props {
   onClose: () => void;
 }
 
-// The present with sparkles ("Register User", LottieFiles, Lottie Simple License); the text comes in as it opens.
-const ANIMATION = require("../../assets/animations/gift.json") as AnimationObject;
-const OPEN_MS = 1200;
-const SIZE = 280;
+/** The text comes in a moment after the present. */
+const OPEN_MS = 300;
+const SIZE = 160;
 
-/** "Parabéns pelo seu presente": full screen over everything, the gift opens with fireworks, then the prize. */
+/** "Parabéns pelo seu presente": full screen over everything, the gift, then the prize. */
 export function GiftOpening({ days, onClose }: Props) {
   const { colors } = useTheme();
   const reduce = useReducedMotion();
@@ -39,14 +37,9 @@ export function GiftOpening({ days, onClose }: Props) {
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onClose}>
       <View style={[styles.root, { backgroundColor: colors.background }]} accessibilityViewIsModal>
-        {/* Loops: its last frame is empty. With "reduce motion", a still gift instead. */}
-        {reduce ? (
-          <View style={[styles.animation, styles.still]}>
-            <Icon ios="gift.fill" android="redeem" size={120} color={colors.accent} />
-          </View>
-        ) : (
-          <LottieView source={ANIMATION} autoPlay loop style={styles.animation} webStyle={styles.animation} />
-        )}
+        <View style={[styles.animation, styles.still]}>
+          <Icon ios="gift.fill" android="redeem" size={120} color={colors.pink} />
+        </View>
         <Animated.View style={[styles.copy, textStyle]} accessibilityLiveRegion="polite">
           <AppText variant="title1" align="center">
             Parabéns!
@@ -61,7 +54,7 @@ export function GiftOpening({ days, onClose }: Props) {
             {giftMessage(days)}
           </AppText>
           <View style={styles.button}>
-            <PrimaryButton label="Aproveitar" glow onPress={onClose} />
+            <PrimaryButton label="Aproveitar" onPress={onClose} />
           </View>
         </Animated.View>
       </View>

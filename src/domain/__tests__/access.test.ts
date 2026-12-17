@@ -25,7 +25,7 @@ const hour = 3_600_000;
 const day = 24 * hour;
 
 function profile(patch: Partial<Profile>): Profile {
-  return { id: "u1", name: "João Silva", email: "joao.silva@email.com", role: "user", plan: "trial", accessUntil: null, unlimited: false, createdAt: now.toISOString(), username: null, searchable: true, avatarUrl: null, freeAccess: false, chatStatus: "online", ...patch };
+  return { id: "u1", name: "João Silva", email: "joao.silva@email.com", role: "user", plan: "trial", accessUntil: null, unlimited: false, createdAt: now.toISOString(), username: null, searchable: true, avatarUrl: null, freeAccess: false, chatStatus: "online", birthDate: null, suspended: false, ...patch };
 }
 const at = (ms: number) => new Date(now.getTime() + ms).toISOString();
 
@@ -109,7 +109,7 @@ describe("renewWhatsAppUrl", () => {
     const url = renewWhatsAppUrl("Maria", "maria@x.com", { name: "Anual", priceCents: 7990 }, "HABK7Q2ZP");
     expect(url.startsWith("https://wa.me/5537999216351?text=")).toBe(true);
     expect(decodeURIComponent(url.split("text=")[1])).toBe(
-      "Olá! Sou Maria (maria@x.com). Paguei o Habitus no plano Anual (R$ 79,90) pelo Pix, pedido HABK7Q2ZP. Segue o comprovante.",
+      "Olá! Sou Maria (maria@x.com). Paguei o Kutuko no plano Anual (R$ 79,90) pelo Pix, pedido HABK7Q2ZP. Segue o comprovante.",
     );
   });
 });
@@ -118,7 +118,7 @@ describe("helpWhatsAppUrl", () => {
   it("opens the owner's WhatsApp asking for help with the payment code", () => {
     const url = helpWhatsAppUrl("Maria", "maria@x.com", "AB12CD34");
     expect(url.startsWith("https://wa.me/5537999216351?text=")).toBe(true);
-    expect(decodeURIComponent(url.split("text=")[1])).toBe("Olá! Sou Maria (maria@x.com). Preciso de ajuda com o pagamento do Habitus, pedido AB12CD34.");
+    expect(decodeURIComponent(url.split("text=")[1])).toBe("Olá! Sou Maria (maria@x.com). Preciso de ajuda com o pagamento do Kutuko, pedido AB12CD34.");
   });
 });
 
@@ -132,7 +132,7 @@ describe("whatsAppAppUrl", () => {
 describe("parsing rows", () => {
   it("reads a profile row and rejects bad roles", () => {
     const row = { id: "u1", name: "A", email: "a@x.com", role: "admin", plan: "paid", access_until: null, unlimited: true, created_at: "2026-10-25T00:00:00Z" };
-    expect(parseProfile(row)).toEqual({ id: "u1", name: "A", email: "a@x.com", role: "admin", plan: "paid", accessUntil: null, unlimited: true, createdAt: "2026-10-25T00:00:00Z", username: undefined, searchable: true, avatarUrl: null, freeAccess: false, chatStatus: "online" });
+    expect(parseProfile(row)).toEqual({ id: "u1", name: "A", email: "a@x.com", role: "admin", plan: "paid", accessUntil: null, unlimited: true, createdAt: "2026-10-25T00:00:00Z", username: undefined, searchable: true, avatarUrl: null, freeAccess: false, chatStatus: "online", birthDate: null, suspended: false });
     expect(parseProfile({ ...row, username: null })?.username).toBeNull();
     expect(parseProfile({ ...row, username: "ana", searchable: false })).toMatchObject({ username: "ana", searchable: false });
     expect(parseProfile({ ...row, chat_status: "away" })?.chatStatus).toBe("away");

@@ -1,6 +1,6 @@
 import { StyleSheet, TextInput, View } from "react-native";
 
-import { HIT, radius, space, type, useTheme } from "@/theme";
+import { HIT, radius, space, useInputType, useTheme, useWide } from "@/theme";
 
 import { AppText } from "./app-text";
 
@@ -29,8 +29,10 @@ export function UsernameField({ value, onChange, status, label }: Props) {
   const ok = status === "available";
   const note = noteFor(status);
   const error = note && !ok && status !== "checking";
-  // Same glass as TextField, so both fields match side by side.
-  const glass = { backgroundColor: colors.glass, borderColor: error ? colors.danger : colors.glassEdge, boxShadow: `inset 0 1px 0 ${colors.glassRim}` };
+  const type = useInputType();
+  const height = { minHeight: useWide() ? 28 : HIT };
+  // O mesmo contorno do TextField, para os dois campos combinarem lado a lado.
+  const box = { backgroundColor: colors.surface, borderColor: error ? colors.danger : colors.edge };
   return (
     <View style={styles.root}>
       {label && (
@@ -38,7 +40,7 @@ export function UsernameField({ value, onChange, status, label }: Props) {
           {label}
         </AppText>
       )}
-      <View style={[styles.box, glass]}>
+      <View style={[styles.box, height, box]}>
         <AppText variant="body" color="secondaryLabel">
           @
         </AppText>
@@ -51,7 +53,7 @@ export function UsernameField({ value, onChange, status, label }: Props) {
           autoCorrect={false}
           maxLength={20}
           accessibilityLabel={label ?? "Seu @"}
-          style={[type.body, styles.input, { color: colors.label }]}
+          style={[type, styles.input, height, { color: colors.label }]}
         />
       </View>
       {note && (
@@ -66,14 +68,13 @@ export function UsernameField({ value, onChange, status, label }: Props) {
 const styles = StyleSheet.create({
   root: { gap: space.xs },
   box: {
-    minHeight: HIT,
     flexDirection: "row",
     alignItems: "center",
     gap: space.xs,
-    paddingHorizontal: space.md,
-    borderRadius: radius.md,
+    paddingHorizontal: space.sm,
+    borderRadius: radius.sm,
     borderWidth: 1,
   },
-  input: { flex: 1, minHeight: HIT, outlineStyle: "none" } as object,
+  input: { flex: 1, outlineStyle: "none" } as object,
   note: { marginLeft: space.xs },
 });

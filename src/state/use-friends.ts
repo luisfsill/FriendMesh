@@ -1,11 +1,9 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
-import type { FriendsOverview, PublicUser } from "@/domain/friends";
-import { normalizeQuery } from "@/domain/username";
+import type { FriendsOverview } from "@/domain/friends";
 import { log } from "@/services/log";
-import { myFriends, searchUsers } from "@/services/social";
-
+import { myFriends } from "@/services/social";
 
 // The last overview read, shared so the tab bar badge follows what the Amigos tab shows.
 let shared: FriendsOverview | null = null;
@@ -64,31 +62,4 @@ export function useFriends() {
   );
 
   return { overview, loading, error, reload };
-}
-
-/** People matching the typed name or @, 300 ms after typing stops; only the latest answer is shown. */
-export function useUserSearch(enabled: boolean) {
-  const [text, setText] = useState("");
-  const [attempt, setAttempt] = useState(0);
-  // Each answer carries the search it answers, so a slow, older reply never fills the list.
-  const [answer, setAnswer] = useState<{ key: string; results?: PublicUser[]; error?: string } | null>(null);
-  const q = normalizeQuery(text);
-  const key = `${attempt}:${q}`;
-
-  useEffect(() => {
-    if (!enabled || q === "") return;
-    let current = true;
-    const timer = setTimeout(() => {
-      searchUsers(q)
-        .then((results) => current && setAnswer({ key, results }))
-        .catch((e: Error) => current && setAnswer({ key, error: e.message }));
-    }, 300);
-    return () => {
-      current = false;
-      clearTimeout(timer);
-    };
-  }, [q, key, enabled]);
-
-  const mine = answer?.key === key ? answer : null;
-  return { text, setText, query: q, results: mine?.results ?? null, error: mine?.error ?? null, retry: () => setAttempt((n) => n + 1) };
 }

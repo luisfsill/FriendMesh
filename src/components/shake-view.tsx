@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from "react-native-reanimated";
 
-/** The sideways jolts of a shake (points), one every `SHAKE_STEP_MS`; the web's water shakes in step (water-backdrop.web.tsx). */
+/** The sideways jolts of a shake (points), one every `SHAKE_STEP_MS`. */
 export const SHAKE_PX: readonly number[] = [8, -8, 8, -8, 6, -6, 4, -4];
 export const SHAKE_STEP_MS = 50;
 

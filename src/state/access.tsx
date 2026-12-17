@@ -5,9 +5,12 @@ import { AppState } from "react-native";
 import { hasAccess as profileHasAccess, type Profile } from "@/domain/access";
 import { setPresetAvatar, uploadAvatar } from "@/services/avatar";
 import { log } from "@/services/log";
+import { setMyBirthDate } from "@/services/people";
 import { setMySearchable, setMyUsername } from "@/services/social";
-import { fetchMyProfile, updateMyName } from "@/services/profile";
+import { accountGone, fetchMyProfile, updateMyName } from "@/services/profile";
 import { loadProfileCache, saveProfileCache } from "@/services/storage";
+
+import { useAuth } from "./auth";
 
 interface AccessValue {
   /** Null when signed out, or offline on a device that never saw this account's profile. */
@@ -21,6 +24,8 @@ interface AccessValue {
   refresh: () => Promise<Profile | null>;
   setName: (name: string) => Promise<void>;
   setUsername: (username: string) => Promise<void>;
+  /** "AAAA-MM-DD"; a pessoa informa uma vez só. */
+  setBirthDate: (born: string) => Promise<void>;
   setSearchable: (on: boolean) => Promise<void>;
   /** A new photo from the picker, a default avatar (`preset:<id>`), or null to go back to the person icon. */
   setAvatar: (choice: ImagePickerAsset | string | null) => Promise<void>;
@@ -33,6 +38,7 @@ export function AccessProvider({ userId, children }: { userId: string | null; ch
   const [profile, setProfile] = useState<Profile | null>(null);
   const [ready, setReady] = useState(userId === null);
   const [offline, setOffline] = useState(false);
+  const { signOut } = useAuth();
   const known = useRef(false);
   // Bumped on every refresh, so an expiry is noticed even offline (the profile itself does not change).
   const [checkedAt, setCheckedAt] = useState(() => Date.now());
@@ -48,13 +54,17 @@ export function AccessProvider({ userId, children }: { userId: string | null; ch
       return fresh;
     } catch (error) {
       log.warn("could not read profile", error);
+      if (await accountGone()) {
+        await signOut();
+        return null;
+      }
       // With a saved copy the app keeps working; without one it cannot know the plan.
       setOffline(!known.current);
       return null;
     } finally {
       setCheckedAt(Date.now());
     }
-  }, [userId]);
+  }, [userId, signOut]);
 
   useEffect(() => {
     if (!userId) return;
@@ -94,6 +104,10 @@ export function AccessProvider({ userId, children }: { userId: string | null; ch
       },
       async setUsername(username) {
         await setMyUsername(username);
+        await refresh();
+      },
+      async setBirthDate(born) {
+        await setMyBirthDate(born);
         await refresh();
       },
       async setSearchable(on) {

@@ -20,64 +20,77 @@ export const TERMS: LegalDocument = {
   version: TERMS_VERSION,
   sections: [
     {
-      title: "1. O que é o Habitus",
+      title: "1. O que é o Kutuko",
       paragraphs: [
-        `O Habitus é um aplicativo que lembra você de praticar pequenos hábitos de bem-estar ao longo do dia. Ele é oferecido por ${LEGAL_OWNER}.`,
-        "Ao criar uma conta, você concorda com estes termos. Se não concordar, não use o app.",
+        `O Kutuko é uma rede social com perfis, recados, depoimentos, comunidades, fotos, vídeos e mensagens. Ele é oferecido por ${LEGAL_OWNER}.`,
+        "Ao criar uma conta, você concorda com estes termos. Se não concordar, não use o Kutuko.",
       ],
     },
     {
-      title: "2. Sua conta",
+      title: "2. Só para maiores de 18 anos",
       paragraphs: [
-        "Você precisa de um e-mail válido e de uma senha para usar o Habitus. Mantenha sua senha em segredo: você responde pelo que for feito com a sua conta.",
-        "Você pode excluir sua conta a qualquer momento em Ajustes > Conta.",
+        "O Kutuko é só para quem tem 18 anos ou mais. Você informa a data de nascimento verdadeira ao criar a conta, e podemos pedir uma comprovação de idade.",
+        "Contas de menores de 18 anos são fechadas. Se você souber de uma, denuncie pelo botão \"denunciar\" do perfil.",
       ],
     },
     {
-      title: "3. Uso permitido",
+      title: "3. Sua conta",
       paragraphs: [
-        "Use o Habitus apenas para fins pessoais e de forma legal. Não tente acessar contas de outras pessoas, sobrecarregar o serviço ou copiar o app.",
+        "Você precisa de um e-mail válido e de uma senha. Mantenha a senha em segredo: você responde pelo que for feito com a sua conta.",
+        "Escolha um @ único e use um nome que não se passe por outra pessoa nem pela equipe do Kutuko.",
+        "Você pode excluir a conta a qualquer momento em Configurações.",
       ],
     },
     {
-      title: "4. Amigos e @usuário",
+      title: "4. O que você publica",
       paragraphs: [
-        "Para usar o Habitus você escolhe um @ único. Não use um @ que se passe pela equipe do Habitus ou por outra pessoa. A equipe pode pedir a troca de um @ impróprio ou enganoso e suspender o acesso de quem não trocar.",
-        "Pedidos de amizade são pessoais: não envie pedidos em excesso nem para quem não quer receber. Você pode desfazer uma amizade ou bloquear alguém quando quiser.",
+        "O que você escreve e as fotos que envia continuam sendo seus. Você nos autoriza a guardar e mostrar esse conteúdo para as pessoas que podem vê-lo, só para o Kutuko funcionar.",
+        "Publique só o que você tem direito de publicar. Antes de enviar uma foto com outras pessoas, confirme que elas concordam.",
+        "Em comunidades que aceitam mensagens anônimas, seu nome não aparece para ninguém, nem para o dono. A equipe do Kutuko só vê o autor se houver denúncia.",
       ],
     },
     {
-      title: "5. Conteúdo e saúde",
+      title: "5. O que não pode",
       paragraphs: [
-        "As práticas sugeridas são hábitos simples do dia a dia. O Habitus não oferece orientação médica, psicológica ou de qualquer profissional de saúde e não substitui esse acompanhamento.",
-        "Se alguma prática causar desconforto, pare e, se precisar, procure um profissional.",
+        "Não é permitido: ofender, ameaçar ou perseguir alguém; publicar conteúdo de ódio, violência, nudez ou sexo; expor dados de outra pessoa; enganar, aplicar golpe ou enviar propaganda em massa; violar a lei ou o direito de outra pessoa.",
+        "Também não é permitido acessar contas de outras pessoas, sobrecarregar o serviço ou coletar dados dos perfis de forma automática.",
       ],
     },
     {
-      title: "6. Disponibilidade",
+      title: "6. Denúncias e suspensão",
       paragraphs: [
-        "Fazemos o possível para o app funcionar sempre, mas ele pode ficar fora do ar ou mudar. Lembretes dependem das permissões e das configurações do seu aparelho.",
+        "Todo perfil, recado, foto, comunidade e mensagem tem um botão de denúncia. A equipe lê cada uma e pode apagar o conteúdo ou suspender a conta. Quem foi denunciado não fica sabendo quem denunciou.",
+        `Se a sua conta foi suspensa e você acha que foi engano, escreva para ${LEGAL_CONTACT}.`,
       ],
     },
     {
-      title: "7. Planos pagos",
+      title: "7. Comunidades",
       paragraphs: [
-        "Hoje o Habitus é gratuito. Se no futuro houver recursos pagos, preço e condições serão mostrados antes de qualquer cobrança, e nada será cobrado sem a sua confirmação.",
+        "Quem cria uma comunidade cuida dela: escolhe quem entra, nomeia moderadores e apaga o que foge das regras. Se a conta do dono for excluída, a comunidade passa para o moderador ou o membro mais antigo.",
       ],
     },
     {
-      title: "8. Mudanças nestes termos",
-      paragraphs: ["Se estes termos mudarem, avisaremos no app. Continuar usando o Habitus depois do aviso significa aceitar a nova versão."],
+      title: "8. Disponibilidade",
+      paragraphs: ["Fazemos o possível para o Kutuko funcionar sempre, mas ele pode ficar fora do ar ou mudar. Guarde uma cópia das fotos que são importantes para você."],
     },
     {
-      title: "9. Contato",
-      paragraphs: [`Dúvidas: ${LEGAL_CONTACT}. Estes termos seguem as leis do Brasil.`],
-    },
-    {
-      title: "10. Créditos",
+      title: "9. Planos pagos",
       paragraphs: [
-        "Os avatares padrão são do estilo \"Fun Emoji\" do DiceBear, uma adaptação do Fun Emoji Set de Davis Uche, sob a licença CC BY 4.0 (creativecommons.org/licenses/by/4.0).",
-        "As figurinhas animadas das Conversas são do Noto Animated Emoji, do Google, sob a licença CC BY 4.0 (creativecommons.org/licenses/by/4.0). Os sons delas vêm do Mixkit (licença gratuita do Mixkit) e do Freesound (domínio público, CC0).",
+        "Hoje o Kutuko é gratuito. Se no futuro houver recursos pagos, preço e condições serão mostrados antes de qualquer cobrança, e nada será cobrado sem a sua confirmação.",
+      ],
+    },
+    {
+      title: "10. Mudanças e contato",
+      paragraphs: [
+        "Se estes termos mudarem, avisaremos no Kutuko. Continuar usando depois do aviso significa aceitar a nova versão.",
+        `Dúvidas: ${LEGAL_CONTACT}. Estes termos seguem as leis do Brasil.`,
+      ],
+    },
+    {
+      title: "11. Créditos",
+      paragraphs: [
+        "Os desenhos prontos de foto são do estilo \"Fun Emoji\" do DiceBear, uma adaptação do Fun Emoji Set de Davis Uche, sob a licença CC BY 4.0 (creativecommons.org/licenses/by/4.0).",
+        "As figurinhas animadas das mensagens são do Noto Animated Emoji, do Google, sob a licença CC BY 4.0 (creativecommons.org/licenses/by/4.0). Os sons delas vêm do Mixkit (licença gratuita do Mixkit) e do Freesound (domínio público, CC0).",
       ],
     },
   ],
@@ -94,55 +107,60 @@ export const PRIVACY: LegalDocument = {
     {
       title: "2. Quais dados guardamos",
       paragraphs: [
-        "Seu e-mail e sua senha (guardada de forma protegida; nem nós conseguimos lê-la).",
-        "Seu nome, seu @usuário e a foto ou avatar do perfil, se você escolher um, e, para o ranking, o seu XP da semana, nível, faixa, sequência de dias e conquistas.",
-        "O que você registra no app: horários de início e fim do dia, dias da semana, horário de dormir, afirmações, frases de gratidão, dicas feitas e os horários em que você fez a dica antes de dormir.",
-        "A data e a versão destes documentos quando você os aceitou.",
-        "Seu CPF, se você pagar pelo Pix automático, guardado só para gerar a cobrança no PagBank.",
+        "Da conta: e-mail, senha (guardada de forma protegida; nem nós conseguimos lê-la), nome, @ e data de nascimento.",
+        "Do perfil: a foto e os campos que você preencher. Todos são opcionais.",
+        "Do uso: recados, depoimentos, mensagens, fotos, vídeos, comentários, amizades, grupos, votos, paqueras, comunidades, visitas a perfis e denúncias.",
+        "Do aceite: a data e a versão destes documentos quando você os aceitou.",
+        "Se você pagar pelo Pix automático, o seu CPF, guardado só para gerar a cobrança no PagBank.",
       ],
     },
     {
-      title: "3. Para que usamos",
+      title: "3. Dados sensíveis",
       paragraphs: [
-        "Só para o app funcionar: entrar na sua conta, lembrar você nos horários certos e guardar seu progresso para que ele apareça em qualquer aparelho.",
+        "Religião, etnia, visão política e orientação sexual são dados sensíveis. Só preencha se quiser: ao preencher, você concorda que eles apareçam para quem você escolher. Eles começam visíveis só para amigos, e você pode mudar ou apagar quando quiser em Editar perfil.",
+      ],
+    },
+    {
+      title: "4. Quem vê o quê",
+      paragraphs: [
+        "Nome, @, foto, número de amigos, fãs, comunidades e depoimentos aceitos aparecem para qualquer pessoa com conta. Em cada campo do perfil você escolhe: todos, amigos ou só eu. A sua idade começa visível só para você.",
+        "Sua página de recados é aberta para quem tem conta. Em Configurações você pode deixar só para amigos, tanto para ler quanto para escrever.",
+        "Álbuns podem ser só para amigos. Mesmo assim, quem tiver o endereço direto de uma foto consegue abri-la: ele é longo e aleatório, mas não é protegido por senha.",
+        "Mensagens são só entre as duas pessoas. A equipe do Kutuko lê uma mensagem se quem a recebeu denunciar.",
+        "Ao visitar um perfil, seu nome aparece para a pessoa por 30 dias. Para visitar sem aparecer, desligue as visitas em Configurações; nesse caso você também não vê quem visitou você.",
+        "Votos de confiável, legal e sexy entram só na média, que aparece a partir de 3 votos. O Kutuko nunca mostra o seu voto a ninguém. Uma paquera só é revelada se a outra pessoa também marcar você.",
+        "Para sair da busca e das listas de quem não é seu amigo, desligue \"Aparecer na busca\" em Configurações. Quem você bloqueia não vê você em lugar nenhum. Seu e-mail nunca aparece para ninguém.",
+      ],
+    },
+    {
+      title: "5. Para que usamos",
+      paragraphs: [
+        "Só para o Kutuko funcionar: entrar na sua conta, mostrar o que você publica, avisar de novidades, conferir a idade mínima e cuidar das denúncias.",
         "Não vendemos seus dados, não mostramos anúncios e não os usamos para outra finalidade.",
       ],
     },
     {
-      title: "4. Onde ficam",
+      title: "6. Onde ficam",
       paragraphs: [
-        "No seu aparelho e no Supabase, o serviço que hospeda as contas do Habitus. O acesso é protegido: cada conta só enxerga os próprios dados, exceto o que a seção 5 descreve. Os servidores podem ficar fora do Brasil.",
-        "Os lembretes são agendados no próprio aparelho.",
-        "Câmera, microfone e sensores de movimento só são usados quando você pede, e nada é gravado nem guardado pelo Habitus.",
-        "No Sorria, a câmera frontal percebe o sorriso no próprio aparelho; nenhuma imagem sai dele. Para isso o app baixa a biblioteca de reconhecimento de rosto (MediaPipe, do Google, pelo jsDelivr) e o modelo dela, do Google.",
-        "Na Postura de poder, o sensor de movimento do celular só confere se você está parado, no próprio aparelho. Na fogueira do Foco total, o microfone mede a força do sopro, também no aparelho.",
-        "No Antes de dormir e nas Metas em voz alta, ao tocar em Falar, o próprio navegador transforma sua fala em texto pelo serviço de reconhecimento dele (do Google no Chrome e no Edge, da Apple no Safari), só para conferir as palavras ditas.",
+        "No Supabase, o serviço que hospeda o Kutuko, que pode guardar os dados fora do Brasil. No seu aparelho ficam a sessão aberta e as suas preferências.",
+        "Os vídeos são do YouTube: ao tocar para assistir, o YouTube recebe dados do seu navegador.",
+        "Se você ligar os avisos, o navegador recebe as notificações pelo serviço dele (do Google, da Apple ou da Mozilla).",
       ],
     },
     {
-      title: "5. Amigos: o que outras pessoas veem",
+      title: "7. Por quanto tempo",
       paragraphs: [
-        "Qualquer pessoa com conta e plano ativo que encontrar você na busca vê seu nome, seu @, sua foto ou avatar, sua faixa e seu nível. Só os seus amigos veem também sua sequência de dias e suas conquistas, e o seu XP da semana no ranking entre amigos. Seu e-mail nunca aparece para ninguém.",
-        "O XP da semana é calculado e publicado pelo próprio app, a partir do seu histórico.",
-        "Para sair da busca, desligue \"Aparecer na busca\" em Ajustes > Conta. Nesse caso ninguém acha você e você também não pode buscar ninguém; amizades que já existem continuam.",
-        "Quem você bloqueia não consegue achar você, ver seu perfil nem pedir amizade. A equipe do Habitus não aparece na busca de usuários comuns.",
-        "Se o seu plano vencer, você sai da busca e do ranking até renovar; suas amizades ficam guardadas.",
-        "Quando alguém pede amizade ou aceita o seu pedido, avisamos por notificação Web Push, se você ativou os lembretes no navegador.",
+        "Enquanto a sua conta existir. Visitas e atualizações são apagadas depois de 30 dias.",
+        "Ao excluir a conta, apagamos perfil, recados, depoimentos, mensagens, fotos e votos. Os tópicos que você abriu em comunidades ficam sem o seu nome e sem o texto, para não apagar as respostas dos outros. A cópia do texto de uma denúncia fica guardada pela equipe.",
       ],
     },
     {
-      title: "6. Por quanto tempo",
-      paragraphs: ["Enquanto sua conta existir. Ao excluir a conta, apagamos seus dados da nuvem; os do aparelho são apagados ao sair."],
+      title: "8. Seus direitos (LGPD)",
+      paragraphs: ["Você pode ver e corrigir seus dados no próprio Kutuko, excluir a conta em Configurações e pedir informações ou uma cópia dos seus dados pelo contato acima."],
     },
     {
-      title: "7. Seus direitos (LGPD)",
-      paragraphs: [
-        "Você pode ver e corrigir seus dados no próprio app, excluir a conta em Ajustes > Conta e pedir informações ou uma cópia dos seus dados pelo contato acima.",
-      ],
-    },
-    {
-      title: "8. Mudanças",
-      paragraphs: ["Se esta política mudar, avisaremos no app antes de a mudança valer."],
+      title: "9. Mudanças",
+      paragraphs: ["Se esta política mudar, avisaremos no Kutuko antes de a mudança valer."],
     },
   ],
 };

@@ -76,7 +76,7 @@ export function FriendPickerModal({ visible, friends, onPick, onClose }: Props) 
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, alignItems: "center", justifyContent: "center", padding: space.lg, backgroundColor: "rgba(1,8,16,0.72)" },
+  backdrop: { flex: 1, alignItems: "center", justifyContent: "center", padding: space.lg, backgroundColor: "rgba(20,45,85,0.45)" },
   card: { width: "100%", maxWidth: 420, maxHeight: "80%", padding: space.lg, gap: space.md },
   head: { flexDirection: "row", alignItems: "center", gap: space.sm },
   grow: { flex: 1 },

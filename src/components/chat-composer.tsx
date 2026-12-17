@@ -117,7 +117,7 @@ function SendButton({ onPress, disabled }: { onPress: () => void; disabled: bool
 function ReplyStrip({ name, text, onCancel }: { name: string; text: string; onCancel: () => void }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.reply, { backgroundColor: colors.glass, borderColor: colors.glassEdge }]}>
+    <View style={[styles.reply, { backgroundColor: colors.surface, borderColor: colors.edge }]}>
       <View style={[styles.replyBar, { backgroundColor: colors.accent }]} />
       <View style={styles.grow}>
         <AppText variant="caption" color="accentText" numberOfLines={1} style={styles.bold}>
@@ -189,7 +189,7 @@ export function ChatComposer({ onSendText, onSendSticker, onNudge, nudgeWaitMs, 
     <View style={styles.wrap}>
       {stickers && <StickerPicker onPick={(id) => run(() => onSendSticker(id), () => setStickers(false))} disabled={locked} />}
       {reply && <ReplyStrip name={reply.name} text={reply.text} onCancel={onCancelReply} />}
-      <View style={[styles.pill, { backgroundColor: colors.glass, borderColor: focused ? colors.accent : colors.glassEdge }]}>
+      <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: focused ? colors.accent : colors.edge }]}>
         <MessageField ref={field} value={text} onChangeText={change} onKeyPress={enterSends} onFocused={setFocused} editable={!disabled} />
         {text === "" ? (
           <>

@@ -1,0 +1,38 @@
+import type { ReactNode } from "react";
+import { Platform, StyleSheet, View } from "react-native";
+
+import { space, useTheme } from "@/theme";
+
+import { AppText } from "./app-text";
+import { TextLink } from "./text-link";
+
+/** Barra em cima, página no meio e rodapé. Na web o documento rola inteiro, com a barra junto, como era. */
+export function AppFrame({ bar, children, footer = true }: { bar: ReactNode; children: ReactNode; footer?: boolean }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[web ? styles.grow : styles.flex, { backgroundColor: colors.background }]}>
+      {bar}
+      <View style={web ? styles.grow : styles.flex}>{children}</View>
+      {footer && (
+        <View role="contentinfo" style={[styles.footer, { backgroundColor: colors.footer }]}>
+          <AppText variant="footnote">Kutuko</AppText>
+          <TextLink color="footerText" href="/legal/terms" variant="footnote">
+            Termos de uso
+          </TextLink>
+          <TextLink color="footerText" href="/legal/privacy" variant="footnote">
+            Privacidade
+          </TextLink>
+        </View>
+      )}
+    </View>
+  );
+}
+
+const web = Platform.OS === "web";
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  // Na web a altura é a do conteúdo (no mínimo a da janela): o rodapé fica depois da página, nunca por cima.
+  grow: { flexGrow: 1, flexShrink: 0, flexBasis: "auto" },
+  footer: { flexDirection: "row", flexWrap: "wrap", gap: space.lg, justifyContent: "center", padding: space.md },
+});

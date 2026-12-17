@@ -1,35 +1,57 @@
 <!doctype html>
-<html lang="%LANG_ISO_CODE%">
+<html lang="pt-BR">
   <head>
     <meta charset="utf-8" />
-    <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover" />
-    <title>%WEB_TITLE%</title>
-    <!-- PWA: installable on Android (Chrome) and iOS (Safari, "Adicionar à Tela de Início"). -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Kutuko: amigos, recados e comunidades</title>
+    <meta name="description" content="Reencontre os amigos, deixe recados e depoimentos, participe de comunidades e guarde suas fotos. O Kutuko é a rede social do jeito que era." />
+    <link rel="canonical" href="https://habitushub.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Kutuko: amigos, recados e comunidades" />
+    <meta property="og:description" content="Reencontre os amigos, deixe recados e depoimentos e participe de comunidades." />
+    <meta property="og:url" content="https://habitushub.vercel.app/" />
+    <meta property="og:image" content="https://habitushub.vercel.app/icon-512.png" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary" />
+    <!-- Instalável no Android (Chrome) e no iPhone (Safari, "Adicionar à Tela de Início"). -->
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#FFFFFF" />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Habitus" />
-    <!-- Translucent: the page runs under the clock (edge to edge). iOS reads this when the app is added to the Home Screen.
-         iOS 26+ would blur that edge; #status-bar below turns it into a solid band in the page colour instead. -->
+    <meta name="apple-mobile-web-app-title" content="Kutuko" />
+    <!-- A página passa por baixo do relógio; a faixa #status-bar pinta esse pedaço de branco, como o topo do app. -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <script>
-      // Inside the desktop phone frame (src/state/desktop-frame.ts): still scrolls with the wheel, but no desktop
-      // scrollbar, which would take 15 px off a phone-width page. Set here so it never shows while the app loads.
-      if (window.self !== window.top) document.documentElement.style.scrollbarWidth = "none";
-      if ("serviceWorker" in navigator) {
-        window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js"));
-      }
-      // A deploy renames every screen's bundle: an app left open would ask for files that are gone (black screen).
-      // Back in the app, a page that points at another bundle means a new version: reload before anything breaks.
-      // A screen bundle that fails to load reloads too, at most once a minute so a real outage cannot loop.
+      // Quem ainda não tem conta aberta vê a entrada em HTML na hora; o app carrega no primeiro toque (scripts/pos-build.mjs).
       (function () {
-        const BUNDLE = 'script[src*="/_expo/static/js/web/"]';
-        // Every bundle tag: the Metro runtime one alone rarely changes between deploys.
-        const bundleOf = (doc) => [...doc.querySelectorAll(BUNDLE)].map((s) => s.getAttribute("src")).join(" ") || null;
+        var signed = false;
+        try {
+          signed = Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k); });
+        } catch (e) {}
+        var path = location.pathname.replace(/\/$/, "");
+        // Com ?convite=, o app carrega logo, para mostrar o que o convite dá.
+        var signup = path === "/auth/criar" && !/[?&]convite=/.test(location.search);
+        window.__entrada = !signed && (path === "" || path === "/auth" || signup);
+        if (window.__entrada) document.documentElement.classList.add("com-entrada");
+        if (signup) {
+          document.documentElement.classList.add("com-cadastro");
+          document.title = "Crie a sua conta - Kutuko";
+        }
+        // Enviou antes de o app terminar de carregar: a tela do app assume com o que foi digitado e envia (entry-html.ts).
+        document.addEventListener("submit", function (event) {
+          event.preventDefault();
+          window.__entradaEnviada = true;
+          event.target.querySelector("button").textContent = "Carregando...";
+        });
+      })();
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", function () { navigator.serviceWorker.register("/sw.js"); });
+      }
+      // Uma publicação nova troca o nome dos arquivos: um app deixado aberto pediria arquivos que não existem mais.
+      // Ao voltar para o app, se a página aponta para outros arquivos, recarrega (no máximo uma vez por minuto).
+      (function () {
+        const bundleOf = (doc) => doc.querySelector('meta[name="habitus-app"]')?.content || null;
         const reload = () => {
           try {
             const last = Number(sessionStorage.getItem("habitus:reloaded") || 0);
@@ -40,7 +62,7 @@
         };
         document.addEventListener("visibilitychange", () => {
           const current = bundleOf(document);
-          if (document.visibilityState !== "visible" || !current) return; // no bundle tag: the dev server
+          if (document.visibilityState !== "visible" || !current) return; // sem a marca: servidor de desenvolvimento
           fetch("/", { cache: "no-store" })
             .then((response) => (response.ok ? response.text() : ""))
             .then((html) => {
@@ -58,114 +80,126 @@
           true,
         );
       })();
-      // Chrome fires this once, possibly before React mounts: keep it for the "Instalar agora" button.
+      // O Chrome avisa uma vez, às vezes antes de o app carregar: guarda para o botão "instalar o Kutuko".
       window.addEventListener("beforeinstallprompt", (event) => {
         event.preventDefault();
         window.__habitusInstall = event;
         window.dispatchEvent(new Event("habitus:installable"));
       });
     </script>
-    <!-- The `react-native-web` recommended style reset: https://necolas.github.io/react-native-web/docs/setup/#root-element -->
     <style id="expo-reset">
-      /* These styles make the body full-height */
-      html,
-      body {
-        height: 100%;
-      }
-      /* The document scrolls (screens lay their content out in flow), so mobile Safari collapses its bars. */
-      /* These styles make the root element full-height */
-      /* Always 1px taller than the screen, even for a frame with no page mounted (a tab's first visit): the installed
-         iPhone app lays out a document that does not scroll one top inset shorter, which lifted the fixed tab bar. */
-      #root {
-        display: flex;
-        height: 100%;
-        min-height: calc(100lvh + 1px);
-        flex: 1;
-      }
-      /* The strip under the clock (see the comment at #status-bar). Only the installed app on iOS; the min-height keeps
-         it above WebKit's 10px "thin border" cutoff when the inset reads 0. */
+      html, body { height: 100%; }
+      body { margin: 0; background: #d8e4f4; }
+      /* Quem rola é o documento, para o Safari do celular recolher as barras. Sempre 1 px mais alto que a tela: o app
+         instalado no iPhone encolhe a página que não rola. */
+      #root { display: flex; flex-direction: column; height: 100%; min-height: calc(100lvh + 1px); flex: 1; }
+      a:hover { text-decoration: underline; }
+      :focus-visible { outline: 2px solid #2f62a0; outline-offset: 1px; }
+      /* A faixa embaixo do relógio, só no app instalado no iPhone. O mínimo a mantém acima do corte de 10 px do WebKit. */
       #status-bar {
-        display: none;
-        position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: env(safe-area-inset-top);
-        min-height: 12px;
-        background-color: #000000;
-        /* WebKit reads the colour but the strip paints nothing, so the page shows through. */
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        z-index: 2147483647;
-        /* No pointer-events: none here: WebKit's edge probe hit-tests the strip and skips elements that opt out. */
+        display: none; position: fixed; top: 0; left: 0; right: 0; height: env(safe-area-inset-top); min-height: 12px;
+        background-color: #ffffff; -webkit-background-clip: text; background-clip: text; color: transparent; z-index: 2147483647;
       }
       @media (display-mode: standalone) {
-        @supports (-webkit-touch-callout: none) {
-          #status-bar {
-            display: block;
-          }
-        }
+        @supports (-webkit-touch-callout: none) { #status-bar { display: block; } }
       }
-      /* Browser autofill paints saved e-mails/passwords on a light-blue box; keep the app's own field colours. */
-      input:-webkit-autofill,
-      input:-webkit-autofill:hover,
-      input:-webkit-autofill:focus {
-        -webkit-text-fill-color: currentColor;
-        caret-color: currentColor;
-        transition: background-color 9999s ease-out 0s;
+      /* O navegador pinta de azul os campos preenchidos sozinho; mantém a cor do app. */
+      input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus {
+        -webkit-text-fill-color: currentColor; caret-color: currentColor; transition: background-color 9999s ease-out 0s;
       }
-      /* Autofill fills the field before any input event; these animations tell AuthField so its label moves up. */
-      input:-webkit-autofill {
-        animation: autofill-start 1ms;
+    </style>
+    <style>
+      /* Entrada em HTML: o mesmo desenho de src/components/entry-frame.tsx. */
+      #entrada, #entrada .cadastrar, .com-cadastro #entrada .entrar { display: none; }
+      .com-cadastro #entrada .cadastrar { display: block; }
+      .com-entrada #root { display: none; }
+      .com-entrada body { background: #d4dded; }
+      .com-entrada #entrada {
+        display: block; box-sizing: border-box; max-width: 860px; margin: 0 auto; padding: 14px 10px 18px;
+        font: 15px/21px Verdana, Tahoma, "DejaVu Sans", sans-serif; color: #333;
       }
-      input:not(:-webkit-autofill) {
-        animation: autofill-end 1ms;
-      }
-      @keyframes autofill-start {
-        from { opacity: 1; }
-        to { opacity: 1; }
-      }
-      @keyframes autofill-end {
-        from { opacity: 1; }
-        to { opacity: 1; }
-      }
-      /* Thin pill scrollbar on a clear track (chat list, sticker picker); the grey reads on light and dark themes. */
-      /* Chrome ignores ::-webkit-scrollbar once scrollbar-color is set, so the standard pair is for Firefox only. */
-      @supports not selector(::-webkit-scrollbar) {
-        * {
-          scrollbar-width: thin;
-          scrollbar-color: rgba(128, 128, 128, 0.45) transparent;
-        }
-      }
-      ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
-      }
-      ::-webkit-scrollbar-track,
-      ::-webkit-scrollbar-corner {
-        background: transparent;
-      }
-      ::-webkit-scrollbar-thumb {
-        background: rgba(128, 128, 128, 0.45);
-        border-radius: 999px;
-      }
-      ::-webkit-scrollbar-thumb:hover {
-        background: rgba(128, 128, 128, 0.7);
-      }
-      ::-webkit-scrollbar-button {
-        display: none;
+      #entrada * { box-sizing: border-box; }
+      #entrada a { color: #1f6296; text-decoration: none; }
+      #entrada a:hover { text-decoration: underline; }
+      #entrada .colunas { display: grid; gap: 10px; }
+      #entrada .marca { background: #fff; border-radius: 6px; padding: 18px; box-shadow: 0 1px 2px rgba(50, 90, 140, 0.28); text-align: center; }
+      #entrada .marca svg { display: block; height: 48px; width: auto; aspect-ratio: 342 / 85; margin: 0 auto; }
+      #entrada .marca p { display: none; margin: 10px 0 0; }
+      #entrada .marca b { color: #b8136f; }
+      #entrada .caixa { background: #eaf0fa; border: 2px solid #fff; border-radius: 6px; padding: 14px; box-shadow: 0 1px 2px rgba(50, 90, 140, 0.28); }
+      #entrada .caixa + .caixa { margin-top: 10px; text-align: center; }
+      #entrada h1 { font-size: 15px; line-height: 20px; margin: 0 0 10px; text-align: center; }
+      #entrada label { display: block; font-size: 13px; line-height: 18px; color: #5a626c; margin-bottom: 10px; }
+      #entrada input { display: block; width: 100%; min-height: 44px; margin-top: 4px; border: 1px solid #9db2cf; border-radius: 3px; padding: 4px 8px; font: 16px/21px Verdana, Tahoma, sans-serif; color: #333; background: #fff; }
+      #entrada button { display: block; width: 100%; min-height: 44px; border: 1px solid #355c90; border-radius: 4px; background: #2f62a0; color: #fff; font: 700 15px/20px Verdana, Tahoma, sans-serif; cursor: pointer; }
+      #entrada .aceite { display: flex; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 10px; }
+      #entrada .aceite input { flex: none; width: 16px; min-height: 16px; height: 16px; margin: 0; accent-color: #2f62a0; }
+      #entrada .centro { text-align: center; margin: 4px 0 0; }
+      #entrada .centro a, #entrada footer a { display: inline-block; padding: 12px 6px; }
+      #entrada footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 14px; margin-top: 10px; background: #b9cbe7; border-radius: 4px; font-size: 13px; }
+      #entrada footer a { color: #174b73; }
+      @media (min-width: 640px) {
+        .com-entrada #entrada { padding-top: 60px; font-size: 12px; line-height: 17px; }
+        #entrada .colunas { grid-template-columns: 1fr 290px; }
+        #entrada .marca { min-height: 320px; display: flex; flex-direction: column; justify-content: center; }
+        #entrada .marca svg { height: 74px; margin-bottom: 14px; }
+        #entrada .marca p { display: block; }
+        #entrada h1 { font-size: 12px; line-height: 17px; }
+        #entrada input { min-height: 32px; font-size: 12px; line-height: 17px; }
+        #entrada button { min-height: 32px; font-size: 12px; line-height: 17px; }
+        #entrada label, #entrada footer { font-size: 12px; line-height: 16px; }
       }
     </style>
   </head>
 
   <body>
-    <!-- Use static rendering with Expo Router to support running without JavaScript. -->
-    <noscript> You need to enable JavaScript to run this app. </noscript>
-    <!-- iOS 26+ blurs the top of installed web apps (Liquid Glass). WebKit drops the blur and fills the status bar
-         with the colour of an opaque fixed box at the top edge (≥6px tall, ≥80% wide): this strip. Painted from the app theme. -->
+    <div id="entrada">
+      <main>
+        <div class="colunas">
+          <div class="marca">
+            <svg viewBox="0 -4 342 85" fill="none" stroke="#E6258C" stroke-width="14" role="img" aria-label="Kutuko">
+              <path d="M7 0V77M108 23V77M68 23V50a20 20 0 0 0 40 0M135 6V56a14 14 0 0 0 14 14h6M124 30H153M211 23V77M171 23V50a20 20 0 0 0 40 0M234 0V77" /><circle cx="315" cy="50" r="20" />
+              <path d="M14 45 33 23H50L29 47 52 77H35L14 50ZM241 45l19-22h17l-21 24 23 30h-17l-21-27Z" fill="#E6258C" stroke="none" />
+            </svg>
+            <p><b>Reencontre</b> os amigos de sempre e deixe um recado na página deles</p>
+            <p><b>Participe</b> de comunidades sobre tudo o que você gosta</p>
+            <p><b>Guarde</b> fotos, vídeos e depoimentos em um lugar só seu</p>
+          </div>
+          <div class="entrar">
+            <form class="caixa">
+              <h1>Entre no Kutuko com a sua conta</h1>
+              <label>E-mail<input id="entrada-email" data-campo="E-mail" type="email" autocomplete="email" autocapitalize="none" required /></label>
+              <label>Senha<input id="entrada-senha" data-campo="Senha" type="password" autocomplete="current-password" required /></label>
+              <button type="submit">Entrar</button>
+              <p class="centro"><a href="/auth/forgot">Não consegue acessar a sua conta?</a></p>
+            </form>
+            <div class="caixa">
+              Ainda não tem conta?
+              <div class="centro"><a href="/auth/criar"><strong>CRIAR CONTA</strong></a></div>
+            </div>
+          </div>
+          <!-- O mesmo formulário de src/app/auth/criar.tsx. Quem confere os campos é o app. -->
+          <div class="cadastrar">
+            <form class="caixa" novalidate>
+              <h1>Crie a sua conta</h1>
+              <label>Nome<input id="cadastro-nome" data-campo="Nome" type="text" autocomplete="name" autocapitalize="words" maxlength="80" /></label>
+              <label>Data de nascimento<input id="cadastro-nascimento" data-campo="Data de nascimento" type="text" inputmode="numeric" placeholder="dia/mês/ano" maxlength="10" /></label>
+              <label>E-mail<input id="cadastro-email" data-campo="E-mail" type="email" autocomplete="email" autocapitalize="none" /></label>
+              <label>Senha<input id="cadastro-senha" data-campo="Senha" type="password" autocomplete="new-password" /></label>
+              <div class="aceite">
+                <input id="cadastro-aceite" type="checkbox" aria-label="Li e aceito os Termos de uso e a Política de privacidade" />
+                <span>Li e aceito os <a href="/legal/terms">Termos de uso</a> e a <a href="/legal/privacy">Política de privacidade</a>.</span>
+              </div>
+              <button type="submit">Criar conta</button>
+            </form>
+            <div class="caixa">Já tem conta? <a href="/auth"><strong>Entrar</strong></a></div>
+          </div>
+        </div>
+      </main>
+      <footer><span>Kutuko</span><a href="/legal/terms">Termos de uso</a><a href="/legal/privacy">Privacidade</a></footer>
+    </div>
+    <noscript>Para usar o Kutuko, ligue o JavaScript no navegador.</noscript>
     <div id="status-bar"></div>
-    <!-- The root element for your Expo app. -->
     <div id="root"></div>
   </body>
 </html>

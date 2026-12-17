@@ -21,7 +21,7 @@ begin
     insert into auth.users (id, instance_id, aud, role, email, raw_user_meta_data, created_at, updated_at)
     values (u, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
       'chat-test-' || u || '@example.invalid', jsonb_build_object('name', 'Teste ' || left(u::text, 4)), now(), now());
-    update public.profiles set unlimited = true, username = 'chat_' || left(replace(u::text, '-', ''), 12) where id = u;
+    update public.profiles set unlimited = true, birth_date = '1990-01-01', username = 'chat_' || left(replace(u::text, '-', ''), 12) where id = u;
   end loop;
   -- A e B amigos; A e D amigos; C não é amigo de ninguém.
   insert into public.friendships (requester, addressee, status) values (a, b, 'accepted'), (d, a, 'accepted');
@@ -103,9 +103,9 @@ begin
     if n <> 1 then raise exception 'push social:msg:<A> de B esperava 1, obteve %', n; end if;
   end if;
 
-  -- B lê as 3 mensagens de A; C não lê nada.
+  -- B lê as 4 mensagens de A (com a resposta); C não lê nada.
   select count(*) into n from public.messages where sender = a and recipient = b;
-  if n <> 3 then raise exception 'B deveria ler 3 mensagens de A, leu %', n; end if;
+  if n <> 4 then raise exception 'B deveria ler 4 mensagens de A, leu %', n; end if;
 
   -- RF-5: nudge de B para A no mesmo instante passa (limite é por remetente no par).
   perform public.send_message(a, 'nudge', '');
@@ -169,7 +169,7 @@ begin
   -- B lê a conversa com A: zera não lidas, A vê o "visto" e o push pendente some.
   perform set_config('request.jwt.claims', jsonb_build_object('sub', b, 'role', 'authenticated')::text, true);
   select value into item from jsonb_array_elements(public.my_conversations()) where (value->'peer'->>'id')::uuid = a;
-  if (item->>'unread')::int <> 3 then raise exception 'B deveria ter 3 não lidas, tem %', item->>'unread'; end if;
+  if (item->>'unread')::int <> 4 then raise exception 'B deveria ter 4 não lidas, tem %', item->>'unread'; end if;
   perform public.mark_read(a);
   select value into item from jsonb_array_elements(public.my_conversations()) where (value->'peer'->>'id')::uuid = a;
   if (item->>'unread')::int <> 0 then raise exception 'depois de mark_read, B tem % não lidas', item->>'unread'; end if;

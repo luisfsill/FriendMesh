@@ -21,7 +21,8 @@ export function cleanUsername(text: string): string {
 
 export function isReserved(username: string): boolean {
   const n = username.toLowerCase().replace(/[013457]/g, (c) => LEET[c]).replace(/[._]/g, "");
-  return n.includes("habitus") || RESERVED_USERNAMES.includes(n);
+  // O nome antigo continua reservado: ninguém se passa pela equipe com ele.
+  return n.includes("kutuko") || n.includes("habitus") || RESERVED_USERNAMES.includes(n);
 }
 
 export function usernameError(username: string, isAdmin: boolean): string | null {

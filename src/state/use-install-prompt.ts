@@ -40,17 +40,6 @@ function isInAppBrowser(): boolean {
   return /FBAN|FBAV|Instagram|WhatsApp|Line\/|Twitter|TikTok|; wv\)/i.test(navigator.userAgent);
 }
 
-/** iPhone/iPod, where Safari's toolbar sits at the bottom of the screen. */
-export function isIPhone(): boolean {
-  return isWeb && /iPhone|iPod/.test(navigator.userAgent);
-}
-
-/** Phone or tablet browser (not a desktop computer). */
-export function isMobileWeb(): boolean {
-  if (!isWeb) return false;
-  return isIOS() || /Android|Mobi/i.test(navigator.userAgent);
-}
-
 function initialMode(): InstallMode {
   if (!isWeb || isStandalone()) return "hidden";
   if (isInAppBrowser()) return "inapp";

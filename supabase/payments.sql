@@ -1,4 +1,4 @@
--- Habitus: pagamentos (Pix manual e automático pelo PagBank), CPF de quem paga e área Pagamentos do Admin.
+-- Kutuko: pagamentos (Pix manual e automático pelo PagBank), CPF de quem paga e área Pagamentos do Admin.
 -- Rode DEPOIS de admin.sql e social.sql: cole tudo no SQL Editor do Supabase e clique em Run.
 -- Pode rodar de novo sem problema.
 --

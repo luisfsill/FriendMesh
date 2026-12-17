@@ -60,7 +60,7 @@ export function ConversationRow({ name, avatarUrl, preview, time, unread, presen
 }
 
 const styles = StyleSheet.create({
-  row: { minHeight: HIT, flexDirection: "row", alignItems: "center", gap: space.md },
+  row: { flex: 1, minHeight: HIT, flexDirection: "row", alignItems: "center", gap: space.md },
   text: { flex: 1, gap: 2 },
   top: { flexDirection: "row", alignItems: "center", gap: space.sm },
   grow: { flex: 1 },

@@ -1,4 +1,4 @@
--- Habitus: conversas 1:1 entre amigos (texto, figurinha e "chamar atenção").
+-- Kutuko: conversas 1:1 entre amigos (texto, figurinha e "chamar atenção").
 -- Rode DEPOIS de social.sql (push.sql é opcional): cole tudo no SQL Editor do Supabase e clique em Run.
 -- Pode rodar de novo sem problema.
 -- Ninguém grava direto: tudo entra pelas funções abaixo. A leitura direta de messages passa pelo RLS.
@@ -183,7 +183,7 @@ begin
       when 'text' then '{nome}: ' || left(regexp_replace(b, '\s+', ' ', 'g'), 80)
       when 'sticker' then '{nome} mandou uma figurinha'
       else '{nome} chamou sua atenção!'
-    end, '/conversas/' || me::text);
+    end, '/conversas/' || me::text); -- endereço que o app antigo também tem; o novo redireciona
   return to_jsonb(m);
 end;
 $$;
@@ -223,7 +223,7 @@ begin
     from (
       select jsonb_build_object(
         'peer', jsonb_build_object(
-          'id', pr.id, 'name', pr.name, 'username', pr.username, 'level', coalesce(s.level, 1), 'avatar_url', pr.avatar_url
+          'id', pr.id, 'name', pr.name, 'username', pr.username, 'level', public.stats_of(pr.id) -> 'level', 'avatar_url', pr.avatar_url
         ),
         'friends', peers.friends,
         'last', case when l.id is null then null else to_jsonb(l) end,
@@ -246,14 +246,13 @@ begin
         group by x.id
       ) peers
       join public.profiles pr on pr.id = peers.id
-      left join public.public_stats s on s.user_id = pr.id
       left join lateral (
         select * from public.messages m
         where least(m.sender, m.recipient) = least(me, pr.id) and greatest(m.sender, m.recipient) = greatest(me, pr.id)
         order by m.created_at desc, m.id desc
         limit 1
       ) l on true
-      where not public.blocked_between(me, pr.id)
+      where not public.blocked_between(me, pr.id) and not public.hidden_account(pr.id)
     ) c
   ), '[]'::jsonb);
 end;

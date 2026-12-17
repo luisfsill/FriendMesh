@@ -13,7 +13,7 @@ interface Props {
   onRedeem: (code: string) => Promise<number | null>;
 }
 
-/** "Gift Code" from the account menu: the code an admin sent, redeemed over a dimmed page. */
+/** From Configurações: the code an admin sent, redeemed over a dimmed page. */
 export function GiftCodeModal({ visible, onClose, onRedeem }: Props) {
   const { colors } = useTheme();
   return (
@@ -28,7 +28,7 @@ export function GiftCodeModal({ visible, onClose, onRedeem }: Props) {
             <Icon ios="gift.fill" android="redeem" size={36} color={colors.accent} />
           </View>
           <AppText variant="title3" align="center">
-            Gift Code
+            Código de convite
           </AppText>
           <AppText variant="subheadline" color="secondaryLabel" align="center">
             Digite o código que você recebeu. Os dias entram na hora no seu plano.
@@ -41,7 +41,7 @@ export function GiftCodeModal({ visible, onClose, onRedeem }: Props) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, alignItems: "center", justifyContent: "center", padding: space.lg, backgroundColor: "rgba(1,8,16,0.72)" },
+  backdrop: { flex: 1, alignItems: "center", justifyContent: "center", padding: space.lg, backgroundColor: "rgba(20,45,85,0.45)" },
   card: { width: "100%", maxWidth: 400, padding: space.xl, gap: space.md },
   close: { position: "absolute", top: space.md, right: space.md, width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", zIndex: 1 },
   badge: { alignSelf: "center", width: 72, height: 72, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },

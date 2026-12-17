@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Habitus",
-    "slug": "habitus",
+    "name": "Kutuko",
+    "slug": "kutuko",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
-    "scheme": "habitus",
-    "userInterfaceStyle": "automatic",
+    "scheme": "kutuko",
+    "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "com.habitus.app",
+      "bundleIdentifier": "br.com.kutuko.app",
       "supportsTablet": true,
       "infoPlist": {
         "CFBundleDevelopmentRegion": "pt-BR"
@@ -17,42 +17,29 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0A7CC0",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.habitus.app",
-      "permissions": [
-        "android.permission.SCHEDULE_EXACT_ALARM"
-      ]
+      "package": "br.com.kutuko.app"
     },
     "web": {
       "output": "single",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "lang": "pt-BR"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#E3F1F8",
-          "dark": {
-            "backgroundColor": "#041526"
-          },
+          "backgroundColor": "#D8E4F4",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
       ],
-      [
-        "expo-notifications",
-        {
-          "color": "#0369A1",
-          "icon": "./assets/images/notification-icon.png"
-        }
-      ],
-      "@react-native-community/datetimepicker",
       [
         "expo-audio",
         {
@@ -62,11 +49,10 @@
         }
       ],
       "expo-asset",
-      "expo-video",
       [
         "expo-image-picker",
         {
-          "photosPermission": "O Habitus usa suas fotos só para a foto do perfil.",
+          "photosPermission": "O Kutuko usa as fotos que você escolher no perfil, nos álbuns, nos recados e nas comunidades.",
           "cameraPermission": false,
           "microphonePermission": false
         }
@@ -77,6 +63,6 @@
       "typedRoutes": true,
       "reactCompiler": true
     },
-    "description": "Seis práticas de bem-estar ao longo do dia, com lembretes locais."
+    "description": "Rede social com recados, depoimentos e comunidades."
   }
 }

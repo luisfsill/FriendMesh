@@ -1,4 +1,4 @@
-// Habitus: testes de isPaidOrder e qrTextOf. Rode com: deno test supabase/functions/_shared/pagbank_test.ts
+// Kutuko: testes de isPaidOrder e qrTextOf. Rode com: deno test supabase/functions/_shared/pagbank_test.ts
 import { assertEquals } from "jsr:@std/assert@1";
 import { buyerEmail, isPaidOrder, qrTextOf, saoPauloTime } from "./pagbank.ts";
 

@@ -1,0 +1,68 @@
+import type { ReactNode } from "react";
+import { StyleSheet, View } from "react-native";
+
+import type { CommunityHead } from "@/domain/community";
+import { type CommunityTab, useCommunityMenu } from "@/state/use-community";
+import { space, useTheme, useWide } from "@/theme";
+
+import { AppText } from "./app-text";
+import { Card } from "./card";
+import { CommunityPhoto } from "./cells";
+import { ErrorLine } from "./load";
+import { Page } from "./page";
+import { SideMenu } from "./side-menu";
+import { TextLink } from "./text-link";
+
+interface Props {
+  title: string;
+  head: CommunityHead;
+  current: CommunityTab | null;
+  reload: () => Promise<void>;
+  right?: readonly ReactNode[];
+  children: ReactNode;
+}
+
+/** Página de dentro de uma comunidade: foto, nome, total de membros e menus à esquerda. */
+export function CommunityFrame({ title, head, current, reload, right, children }: Props) {
+  const { colors } = useTheme();
+  const wide = useWide();
+  const { actions, menu, error } = useCommunityMenu(head, current, reload);
+  const name = (
+    <View style={styles.name}>
+      <TextLink href={`/comunidade/${head.id}`} variant="headline">
+        {head.name}
+      </TextLink>
+      <AppText variant="footnote" color="secondaryLabel">{`(${head.members.toLocaleString("pt-BR")} ${head.members === 1 ? "membro" : "membros"})`}</AppText>
+    </View>
+  );
+  const left = (
+    <Card>
+      {wide ? (
+        <>
+          <CommunityPhoto url={head.photoUrl} size="100%" />
+          {name}
+        </>
+      ) : (
+        <View style={styles.row}>
+          <CommunityPhoto url={head.photoUrl} size={84} />
+          {name}
+        </View>
+      )}
+      {actions.length > 0 && <SideMenu items={actions} />}
+      {wide && <View style={[styles.line, { backgroundColor: colors.separator }]} />}
+      <SideMenu items={menu} />
+    </Card>
+  );
+  return (
+    <Page title={title} left={left} right={right}>
+      <ErrorLine text={error} />
+      {children}
+    </Page>
+  );
+}
+
+const styles = StyleSheet.create({
+  row: { flexDirection: "row", gap: space.md },
+  name: { flexShrink: 1, gap: 1 },
+  line: { height: 1 },
+});

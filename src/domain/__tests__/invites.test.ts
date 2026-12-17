@@ -19,11 +19,10 @@ describe("invites", () => {
   it("writes the message with license, site link, redeem steps, code and deadline", () => {
     const text = inviteMessage(invite);
     expect(text).toContain("*6 meses* de licença gratuita");
-    expect(text).toContain("Gota a gota, um hábito se forma.");
-    expect(text).toContain("Abra https://habitushub.vercel.app, instale");
+    expect(text).toContain("Abra https://habitushub.vercel.app e toque em *Criar conta*.");
     expect(text).not.toContain("convite=");
     expect(text).toContain("*AB12CD34EF*");
-    expect(text).toContain("*Gift Code*");
+    expect(text).toContain("*Tenho um código de convite*");
     expect(text).toContain("vale até 03/11/2026, para uma única conta.");
     expect(inviteMessage({ ...invite, maxUses: 10 })).toContain("vale até 03/11/2026.");
     expect(inviteMessage({ ...invite, days: null })).toContain("acesso *ilimitado* e gratuito");

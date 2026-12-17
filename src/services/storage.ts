@@ -1,50 +1,42 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { parseCachedProfile, type Profile } from "@/domain/access";
-import { type AppData, defaultData, sanitizeData, withCompletion } from "@/domain/app-data";
-import { completeReminder } from "@/domain/reminders";
 
 import { log } from "./log";
 
-const KEY = "habitus:data:v1";
+const PREFS_KEY = "habitus:prefs:v1";
+/** Dados do antigo app de hábitos, que ficavam no aparelho. */
+const OLD_KEYS = ["habitus:data:v1", "habitus:feed-seen:v1", "habitus:login-curtain"];
 
-export async function loadData(): Promise<AppData> {
+/** Escolhas deste aparelho. */
+export interface Prefs { sounds: boolean }
+
+export async function loadPrefs(): Promise<Prefs> {
   try {
-    const raw = await AsyncStorage.getItem(KEY);
-    return raw ? sanitizeData(JSON.parse(raw)) : defaultData();
+    const raw = await AsyncStorage.getItem(PREFS_KEY);
+    const saved: unknown = raw ? JSON.parse(raw) : null;
+    return { sounds: !(saved && typeof saved === "object" && "sounds" in saved && saved.sounds === false) };
   } catch (error) {
-    log.error("could not read saved data", error);
-    return defaultData();
+    log.error("could not read preferences", error);
+    return { sounds: true };
   }
 }
 
-export async function saveData(data: AppData): Promise<void> {
+export async function savePrefs(prefs: Prefs): Promise<void> {
   try {
-    await AsyncStorage.setItem(KEY, JSON.stringify(data));
+    await AsyncStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
   } catch (error) {
-    log.error("could not save data", error);
+    log.error("could not save preferences", error);
   }
 }
 
-/** Read-modify-write used by background notification actions. */
-export async function markDoneInStorage(day: string, trickIndex: number): Promise<AppData> {
-  const next = withCompletion(await loadData(), day, trickIndex, new Date());
-  await saveData(next);
-  return next;
-}
-
-/** Marks one occurrence of a reminder as done from a notification action. */
-export async function markReminderDoneInStorage(reminderId: string, occurrence: string): Promise<AppData> {
-  const data = await loadData();
-  const reminder = data.reminders[reminderId];
-  if (!reminder) return data;
-  const next = { ...data, reminders: { ...data.reminders, [reminderId]: completeReminder(reminder, occurrence, new Date()) } };
-  await saveData(next);
-  return next;
-}
-
-export async function clearData(): Promise<void> {
-  await AsyncStorage.removeItem(KEY);
+/** Tira do aparelho o que o app de hábitos guardava. */
+export async function clearOldData(): Promise<void> {
+  try {
+    await AsyncStorage.multiRemove(OLD_KEYS);
+  } catch (error) {
+    log.warn("could not clear old data", error);
+  }
 }
 
 /** Where the Supabase client keeps the login session (localStorage on the web). */
@@ -76,31 +68,8 @@ export async function saveProfileCache(profile: Profile | null): Promise<void> {
   }
 }
 
-const LOGIN_CURTAIN_KEY = "habitus:login-curtain";
-
-/** Web: signed in from the landing's dialog, whose page then reloads. Kept for this tab only, across that reload. */
-export function markLoginCurtain() {
-  try {
-    sessionStorage.setItem(LOGIN_CURTAIN_KEY, "1");
-  } catch {
-    // Storage blocked: the app opens without the curtain.
-  }
-}
-
-/** Whether the page was reloaded by a sign-in in the landing's dialog; reading clears it. */
-export function takeLoginCurtain(): boolean {
-  try {
-    const marked = sessionStorage.getItem(LOGIN_CURTAIN_KEY) !== null;
-    sessionStorage.removeItem(LOGIN_CURTAIN_KEY);
-    return marked;
-  } catch {
-    return false;
-  }
-}
-
 const STICKER_SEEN_KEY = "habitus:sticker-seen:v1";
 const NUDGE_SEEN_KEY = "habitus:nudge-seen:v1";
-const FEED_SEEN_KEY = "habitus:feed-seen:v1";
 
 async function seenMap(key: string): Promise<Record<string, string>> {
   const raw = await AsyncStorage.getItem(key);
@@ -108,7 +77,7 @@ async function seenMap(key: string): Promise<Record<string, string>> {
   return value && typeof value === "object" ? (value as Record<string, string>) : {};
 }
 
-/** Conversas: when the last animated sticker danced in the chat with `peer`, or null if none has yet. */
+/** Mensagens: when the last animated sticker danced in the chat with `peer`, or null if none has yet. */
 export async function loadStickerSeen(peer: string): Promise<string | null> {
   try {
     const seen = (await seenMap(STICKER_SEEN_KEY))[peer];
@@ -127,7 +96,7 @@ export async function saveStickerSeen(peer: string, at: string): Promise<void> {
   }
 }
 
-/** Conversas: when the friend's last nudge shook the chat with `peer`, or null if none has yet. */
+/** Mensagens: when the friend's last nudge shook the chat with `peer`, or null if none has yet. */
 export async function loadNudgeSeen(peer: string): Promise<string | null> {
   try {
     const seen = (await seenMap(NUDGE_SEEN_KEY))[peer];
@@ -143,24 +112,5 @@ export async function saveNudgeSeen(peer: string, at: string): Promise<void> {
     await AsyncStorage.setItem(NUDGE_SEEN_KEY, JSON.stringify({ ...(await seenMap(NUDGE_SEEN_KEY)), [peer]: at }));
   } catch (error) {
     log.warn("could not save shaken nudges", error);
-  }
-}
-
-/** Feed: when `me` last opened the Feed tab (the newest post's time then), or null if never. */
-export async function loadFeedSeen(me: string): Promise<string | null> {
-  try {
-    const seen = (await seenMap(FEED_SEEN_KEY))[me];
-    return typeof seen === "string" ? seen : null;
-  } catch (error) {
-    log.warn("could not read feed seen", error);
-    return null;
-  }
-}
-
-export async function saveFeedSeen(me: string, at: string): Promise<void> {
-  try {
-    await AsyncStorage.setItem(FEED_SEEN_KEY, JSON.stringify({ ...(await seenMap(FEED_SEEN_KEY)), [me]: at }));
-  } catch (error) {
-    log.warn("could not save feed seen", error);
   }
 }

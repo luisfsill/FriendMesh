@@ -10,14 +10,15 @@ import { join } from "node:path";
 const symbols = JSON.parse(readFileSync("node_modules/expo-symbols/build/android/symbols.json", "utf8"));
 const source = "node_modules/@expo-google-fonts/material-symbols/400Regular/MaterialSymbols_400Regular.ttf";
 
-// Every string literal in src that names a Material Symbol: a few extra glyphs cost less than a blank icon.
+// O nome do lado Android: android: "x", android="x" e android={a ? "x" : "y"}. O teste icon-glyphs usa a mesma regra.
+const ANDROID = /android(?:=|:\s*)(\{[^}]*\}|"[^"]+")/g;
 const names = new Set();
 (function walk(dir) {
   for (const file of readdirSync(dir)) {
     const path = join(dir, file);
     if (statSync(path).isDirectory()) walk(path);
     else if (/\.tsx?$/.test(file) && !/\.test\./.test(file) && file !== "icon-glyphs.ts")
-      for (const [, name] of readFileSync(path, "utf8").matchAll(/"([a-z0-9_]+)"/g)) if (name in symbols) names.add(name);
+      for (const [, used] of readFileSync(path, "utf8").matchAll(ANDROID)) for (const [, name] of used.matchAll(/"([a-z0-9_]+)"/g)) if (name in symbols) names.add(name);
   }
 })("src");
 

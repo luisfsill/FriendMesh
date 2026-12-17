@@ -9,7 +9,7 @@ import { Screen } from "./screen";
 /** Plain reading page for the Termos de uso and the Política de privacidade. */
 export function LegalPage({ doc }: { doc: LegalDocument }) {
   return (
-    <Screen title={doc.title} subtitle={`Versão de ${doc.version.split("-").reverse().join("/")}`} underHeader>
+    <Screen title={doc.title} subtitle={`Versão de ${doc.version.split("-").reverse().join("/")}`}>
       {doc.sections.map((section) => (
         <View key={section.title} style={styles.section}>
           <AppText variant="headline" accessibilityRole="header">

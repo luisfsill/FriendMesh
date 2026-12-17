@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habitus: amostra visual (dados de exemplo)</title>
+<style>
+  :root { --fundo:#D8E4F4; --link:#1F6296; --rosa:#E6258C; --zebra1:#DEEBF9; --zebra2:#ECF6FC; --texto:#333; --rotulo:#5E6670; }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--fundo); color: var(--texto); font: 12px/1.45 Verdana, Tahoma, "DejaVu Sans", sans-serif; }
+  a { color: var(--link); text-decoration: none; } a:hover { text-decoration: underline; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--rosa); outline-offset: 2px; }
+  .topo { background: linear-gradient(#4F7BB6, #426DA6); border-bottom: 1px solid #355C90; }
+  .topo > div { max-width: 1000px; margin: auto; display: flex; align-items: center; gap: 16px; padding: 0 8px; min-height: 34px; }
+  .logo { background: #fff; align-self: stretch; display: flex; align-items: center; padding: 3px 12px; }
+  .logo svg { height: 24px; width: auto; display: block; }
+  .topo nav { display: flex; gap: 16px; flex: 1; } .topo a { color: #fff; }
+  .topo input { width: 150px; border: 1px solid #355C90; border-radius: 3px; padding: 3px 6px; font: inherit; }
+  .grade { max-width: 1000px; margin: 10px auto; padding: 0 8px; display: grid; gap: 10px; grid-template-columns: 160px minmax(0,1fr) 270px; align-items: start; }
+  .cartao { background: #fff; border-radius: 6px; padding: 10px; box-shadow: 0 1px 2px rgba(50,90,140,.28); margin-bottom: 10px; }
+  .cartao.principal { border-top-right-radius: 42px; padding: 14px 16px; }
+  h1 { font-size: 20px; font-weight: 400; margin-bottom: 8px; } h2 { font-size: 12px; margin-bottom: 6px; } h2 span { color: var(--link); }
+  .foto { width: 100%; aspect-ratio: 1; display: block; }
+  .quem { padding: 8px 0; border-bottom: 1px solid #D3DFEE; color: var(--rotulo); font-size: 11px; } .quem a { font-weight: 700; font-size: 12px; }
+  .menu { list-style: none; padding: 0; margin-top: 8px; }
+  .menu li { background: var(--zebra2); border-bottom: 1px solid #fff; padding: 4px 6px; display: flex; gap: 7px; align-items: center; }
+  .ico { width: 16px; height: 16px; flex: none; }
+  .numeros { display: flex; flex-wrap: wrap; gap: 6px 20px; padding-bottom: 10px; }
+  .numeros small { display: block; color: var(--rotulo); font-size: 10px; } .numeros b { font-weight: 400; display: flex; gap: 4px; align-items: center; }
+  .linha { margin-top: 6px; } .linha b { display: block; } .linha p { color: #4a4f57; padding-left: 4px; }
+  .dep { background: var(--zebra2); padding: 8px; display: flex; gap: 10px; } .dep + .dep { background: var(--zebra1); } .dep svg { width: 58px; height: 58px; flex: none; }
+  .tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+  .tres a { background: #F0F2F5; padding: 5px; text-align: center; font-size: 10px; overflow-wrap: anywhere; } .tres svg { width: 100%; aspect-ratio: 1; display: block; margin-bottom: 3px; }
+  .ver { display: inline-block; margin-top: 8px; font-weight: 700; font-size: 11px; text-decoration: underline; }
+  .nota { max-width: 1000px; margin: 10px auto; padding: 8px; text-align: center; color: #4a5566; font-size: 11px; }
+  @media (max-width: 959px) { .grade { grid-template-columns: 160px minmax(0,1fr); } .direita { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } }
+  @media (max-width: 639px) {
+    body { font-size: 15px; }
+    .topo > div { flex-wrap: wrap; gap: 0; padding: 0; } .logo { padding: 8px 14px; flex: 1; } .logo svg { height: 28px; }
+    .topo .sair { display: none; } .busca { background: #fff; align-self: stretch; display: flex; align-items: center; padding-right: 12px; } .topo input { font-size: 16px; width: 140px; border-color: #9DB2CF; }
+    .topo nav { flex: 0 0 100%; order: 3; gap: 0; } .topo nav a { flex: 1 1 auto; text-align: center; padding: 13px 6px; font-size: 13px; }
+    .grade { grid-template-columns: minmax(0,1fr); gap: 0; } .direita { display: block; }
+    .esquerda { display: grid; grid-template-columns: 84px 1fr; gap: 0 12px; } .quem { border: 0; font-size: 13px; } .quem a { font-size: 16px; }
+    .menu { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; } .menu li { min-height: 44px; font-size: 13px; }
+    h2 { font-size: 15px; } .numeros small, .tres a { font-size: 12px; } .ver { font-size: 14px; padding: 8px 0; }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="p" viewBox="0 0 60 60"><rect width="60" height="60" fill="currentColor"/><circle cx="30" cy="23" r="11" fill="#fff" opacity=".85"/><path d="M8 60c2-17 12-22 22-22s20 5 22 22z" fill="#fff" opacity=".85"/></symbol>
+    <symbol id="estrela" viewBox="0 0 16 16"><path d="M8 1l2.1 4.6 5 .6-3.700 3.400 1 4.900L8 12l-4.400 2.500 1-4.900L.9 6.200l5-.6z" fill="#FFC82E" stroke="#B5820A" stroke-width=".8"/></symbol>
+    <symbol id="recado" viewBox="0 0 16 16"><rect x="1.500" y="2.500" width="11" height="12" rx="1" fill="#fff" stroke="#7A8798"/><path d="M4 6h6M4 9h4" stroke="#7A8798"/><path d="M14.500 3l-6 7-1 2 2-.8 6-7z" fill="#F29B30" stroke="#A8610B" stroke-width=".5"/></symbol>
+    <symbol id="camera" viewBox="0 0 16 16"><rect x="1" y="4" width="14" height="10" rx="1.500" fill="#A9B8CC" stroke="#5E6F86"/><circle cx="8" cy="9" r="3" fill="#fff" stroke="#5E6F86"/><rect x="5" y="2" width="6" height="2" fill="#5E6F86"/></symbol>
+    <symbol id="pessoa" viewBox="0 0 16 16"><circle cx="8" cy="5" r="3.500" fill="#F5C08A" stroke="#A86F35" stroke-width=".6"/><path d="M1.500 15c.4-4.500 3-6 6.500-6s6.100 1.500 6.500 6z" fill="#4F86CF" stroke="#2B5A9B" stroke-width=".6"/></symbol>
+    <symbol id="filme" viewBox="0 0 16 16"><rect x="1" y="3" width="10" height="10" rx="1" fill="#6D7F98"/><path d="M11 7l4-2.500v7L11 9z" fill="#C6453D"/></symbol>
+    <symbol id="flor" viewBox="0 0 16 16"><g fill="#F0A91F"><circle cx="8" cy="3.500" r="2.500"/><circle cx="8" cy="12.500" r="2.500"/><circle cx="3.500" cy="8" r="2.500"/><circle cx="12.500" cy="8" r="2.500"/></g><circle cx="8" cy="8" r="2.500" fill="#8A5A12"/></symbol>
+    <symbol id="carta" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" fill="#fff" stroke="#7A8798"/><path d="M1 3l7 6 7-6" fill="none" stroke="#7A8798"/></symbol>
+    <symbol id="carinha" viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="#FFD43B" stroke="#B5820A" stroke-width=".8"/><circle cx="5.500" cy="6.500" r="1"/><circle cx="10.500" cy="6.500" r="1"/><path d="M4.500 9.500c1.500 2.500 5.500 2.500 7 0" fill="none" stroke="#333"/></symbol>
+    <symbol id="gelo" viewBox="0 0 16 16"><rect x="1.500" y="1.500" width="13" height="13" rx="3" fill="#BFE6F7" stroke="#4E9FC4"/><path d="M4 7V5a1 1 0 0 1 1-1h3" fill="none" stroke="#fff" stroke-width="1.600"/></symbol>
+    <symbol id="coracao" viewBox="0 0 16 16"><path d="M8 14S1 9.500 1 5.300A3.600 3.600 0 0 1 8 4a3.600 3.600 0 0 1 7 1.300C15 9.500 8 14 8 14z" fill="#F0525F" stroke="#A82632" stroke-width=".7"/></symbol>
+  </defs>
+</svg>
+
+<header class="topo"><div>
+  <a class="logo" href="#" aria-label="Habitus, início">
+    <svg viewBox="0 0 338 90" fill="none" stroke="#E6258C" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 10v70M12 56a18 18 0 0 1 36 0v24"/>
+      <circle cx="86" cy="59" r="20"/><path d="M106 39v41"/>
+      <path d="M132 10v70"/><circle cx="152" cy="59" r="20"/>
+      <path d="M194 40v40"/><path d="M194 16v.1" stroke-width="17"/>
+      <path d="M218 18v46a16 16 0 0 0 16 16M208 40h26"/>
+      <path d="M256 40v22a18 18 0 0 0 36 0V40M292 40v40"/>
+      <path d="M329 44c-7-7-19-5-19 4 0 11 20 7 20 20 0 13-15 14-22 6" stroke-width="13"/>
+    </svg>
+  </a>
+  <nav aria-label="Principal"><a href="#">Início</a><a href="#">Recados</a><a href="#">Amigos</a><a href="#">Comunidades</a></nav>
+  <a class="sair" href="#">Sair</a>
+  <span class="busca"><input aria-label="Pesquisar" placeholder="pesquisar"></span>
+</div></header>
+
+<main class="grade">
+  <aside class="cartao esquerda">
+    <svg class="foto" style="color:#7FA6D6"><use href="#p"/></svg>
+    <div class="quem"><a href="#">Marina Alves</a><br>solteira<br>Piumhi, Brasil</div>
+    <ul class="menu">
+      <li><svg class="ico"><use href="#pessoa"/></svg><a href="#">perfil</a></li>
+      <li><svg class="ico"><use href="#recado"/></svg><a href="#">recados</a></li>
+      <li><svg class="ico"><use href="#camera"/></svg><a href="#">fotos</a></li>
+      <li><svg class="ico"><use href="#filme"/></svg><a href="#">vídeos</a></li>
+      <li><svg class="ico"><use href="#flor"/></svg><a href="#">depoimentos</a></li>
+      <li><svg class="ico"><use href="#carta"/></svg><a href="#">mensagens</a></li>
+    </ul>
+  </aside>
+
+  <div>
+    <section class="cartao principal">
+      <h1>Bem-vindo(a), Marina</h1>
+      <div class="numeros">
+        <span><small>recados</small><b><svg class="ico"><use href="#recado"/></svg>1.197</b></span>
+        <span><small>fotos</small><b><svg class="ico"><use href="#camera"/></svg>15</b></span>
+        <span><small>fãs</small><b><svg class="ico"><use href="#estrela"/></svg>11</b></span>
+        <span><small>mensagens</small><b><svg class="ico"><use href="#carta"/></svg>17</b></span>
+        <span><small>confiável</small><b><svg class="ico"><use href="#carinha"/></svg><svg class="ico"><use href="#carinha"/></svg><svg class="ico"><use href="#carinha"/></svg></b></span>
+        <span><small>legal</small><b><svg class="ico"><use href="#gelo"/></svg><svg class="ico"><use href="#gelo"/></svg></b></span>
+        <span><small>sexy</small><b><svg class="ico"><use href="#coracao"/></svg><svg class="ico"><use href="#coracao"/></svg><svg class="ico"><use href="#coracao"/></svg></b></span>
+      </div>
+      <div class="linha"><b>Visualizações de perfil:</b><p>Total: 243, Última semana: 78, Ontem: 15</p></div>
+      <div class="linha"><b>Sorte de hoje:</b><p>Quem rega amizade todo dia colhe risada o ano inteiro.</p></div>
+      <div class="linha"><b>Visitantes recentes:</b><p><a href="#">Rafa</a>, <a href="#">Bia</a>, <a href="#">Téo</a>, <a href="#">Duda</a></p></div>
+    </section>
+    <section class="cartao">
+      <h2>depoimentos <span>(2)</span></h2>
+      <div class="dep"><svg style="color:#D98BB0"><use href="#p"/></svg><div><a href="#">Bia</a><br>Amiga de todas as horas, das boas e das de prova de matemática. Te adoro!</div></div>
+      <div class="dep"><svg style="color:#8BB98F"><use href="#p"/></svg><div><a href="#">Rafa</a><br>Só aceita se for para deixar aqui para sempre, hein.</div></div>
+    </section>
+    <section class="cartao">
+      <h2>atualizações dos amigos</h2>
+      <div class="dep"><div><a href="#">Téo</a> entrou na comunidade <a href="#">Eu abro a geladeira pra pensar</a></div></div>
+      <div class="dep"><div><a href="#">Duda</a> adicionou 4 fotos no álbum <a href="#">Capitólio 2026</a></div></div>
+    </section>
+  </div>
+
+  <div class="direita">
+    <section class="cartao">
+      <h2>amigos <span>(51)</span></h2>
+      <div class="tres">
+        <a href="#"><svg style="color:#D98BB0"><use href="#p"/></svg>Bia (120)</a><a href="#"><svg style="color:#8BB98F"><use href="#p"/></svg>Rafa (87)</a><a href="#"><svg style="color:#C9A15C"><use href="#p"/></svg>Téo (203)</a>
+        <a href="#"><svg style="color:#8C86C9"><use href="#p"/></svg>Duda (64)</a><a href="#"><svg style="color:#C97B6A"><use href="#p"/></svg>Leco (99)</a><a href="#"><svg style="color:#6FB0B5"><use href="#p"/></svg>Nina (41)</a>
+      </div>
+      <a class="ver" href="#">ver todos</a>
+    </section>
+    <section class="cartao">
+      <h2>comunidades <span>(34)</span></h2>
+      <div class="tres">
+        <a href="#"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#CFE3F5"/><text x="30" y="42" font-size="32" text-anchor="middle">🧊</text></svg>Eu abro a geladeira pra pensar</a>
+        <a href="#"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#FBE6B8"/><text x="30" y="42" font-size="32" text-anchor="middle">⏰</text></svg>Só mais cinco minutinhos</a>
+        <a href="#"><svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#E3D5F1"/><text x="30" y="42" font-size="32" text-anchor="middle">🎧</text></svg>Canto alto no fone</a>
+      </div>
+      <a class="ver" href="#">ver todas</a>
+    </section>
+  </div>
+</main>
+<p class="nota">Amostra visual com pessoas e textos inventados. Nada aqui está ligado ao app.</p>
+</body>
+</html>

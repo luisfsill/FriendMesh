@@ -3,8 +3,8 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/app-text";
-import { AuthShell } from "@/components/auth-shell";
 import { CodeInput } from "@/components/code-input";
+import { EntryFrame } from "@/components/entry-frame";
 import { PrimaryButton } from "@/components/primary-button";
 import { useAuth } from "@/state/auth";
 import { useCountdown } from "@/state/use-countdown";
@@ -41,20 +41,17 @@ export default function CodeScreen() {
   };
 
   return (
-    <AuthShell
-      title={<AppText variant="largeTitle" style={styles.title}>Confira seu e-mail</AppText>}
-      subtitle={
-        <AppText variant="callout" color="secondaryLabel">
-          Enviamos um código de 6 dígitos para {email}. Ele pode levar um minuto para chegar; confira também o spam.
-        </AppText>
-      }>
+    <EntryFrame title="Confira seu e-mail">
+      <AppText variant="body" align="center">
+        {`Enviamos um código de 6 dígitos para ${email}. Ele pode levar um minuto para chegar; confira também o spam.`}
+      </AppText>
       <CodeInput value={code} onChange={setCode} onComplete={(value) => void verify(value)} error={!!error} />
       {(error ?? notice) && (
-        <AppText variant="footnote" align="center" style={{ color: error ? "#F87171" : "#34D399" }} accessibilityLiveRegion="polite">
+        <AppText variant="footnote" align="center" color={error ? "danger" : "successText"} accessibilityLiveRegion="polite">
           {error ?? notice}
         </AppText>
       )}
-      <PrimaryButton label="Confirmar" onPress={() => void verify(code)} disabled={code.length < 6} loading={busy} shake={shake} glow />
+      <PrimaryButton label="Confirmar" onPress={() => void verify(code)} disabled={code.length < 6} loading={busy} shake={shake} />
       <View style={styles.links}>
         <PrimaryButton
           variant="plain"
@@ -64,11 +61,10 @@ export default function CodeScreen() {
         />
         <PrimaryButton variant="plain" label="Trocar e-mail" onPress={() => router.back()} />
       </View>
-    </AuthShell>
+    </EntryFrame>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { color: "#FFFFFF", fontWeight: "800" },
   links: { gap: space.xs },
 });

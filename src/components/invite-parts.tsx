@@ -94,7 +94,7 @@ export function InviteMessageModal({ message, onClose }: { message: string | nul
               <Icon ios="xmark" android="close" size={18} color={colors.label} />
             </Pressable>
           </View>
-          <ScrollView style={[styles.message, { backgroundColor: colors.surface, borderColor: colors.glassEdge }]} contentContainerStyle={styles.messageInner}>
+          <ScrollView style={[styles.message, { backgroundColor: colors.surface, borderColor: colors.edge }]} contentContainerStyle={styles.messageInner}>
             <AppText variant="subheadline" selectable>
               {message}
             </AppText>
@@ -121,7 +121,7 @@ const styles = StyleSheet.create({
   bold: { fontWeight: "700" },
   shrink: { flexShrink: 1 },
   round: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  backdrop: { flex: 1, alignItems: "center", justifyContent: "flex-start", paddingHorizontal: space.lg, backgroundColor: "rgba(1,8,16,0.72)" },
+  backdrop: { flex: 1, alignItems: "center", justifyContent: "flex-start", paddingHorizontal: space.lg, backgroundColor: "rgba(20,45,85,0.45)" },
   card: { width: "100%", maxWidth: 440, flexShrink: 1, padding: space.lg, gap: space.md },
   head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   close: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },

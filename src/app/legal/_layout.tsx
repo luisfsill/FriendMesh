@@ -1,10 +1,13 @@
-import { Stack } from "expo-router";
+import { router, Slot } from "expo-router";
 
-import { useStackHeader } from "@/components/stack-header";
-import { stackBackdrop, useTheme } from "@/theme";
+import { AppFrame } from "@/components/app-frame";
+import { TopBar } from "@/components/top-bar";
 
+/** Termos e privacidade abrem com ou sem conta. */
 export default function LegalLayout() {
-  const { scheme } = useTheme();
-  const header = useStackHeader("Voltar");
-  return <Stack screenOptions={{ ...header, contentStyle: stackBackdrop(scheme) }} />;
+  return (
+    <AppFrame bar={<TopBar links={[{ label: "Início", href: "/" }]} path="/legal" onSignOut={() => router.replace("/")} bare />}>
+      <Slot />
+    </AppFrame>
+  );
 }

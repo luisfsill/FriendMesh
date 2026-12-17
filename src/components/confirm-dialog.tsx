@@ -8,7 +8,6 @@ import { AppText } from "./app-text";
 import { Glass } from "./glass";
 import { Icon } from "./icon";
 import { PrimaryButton } from "./primary-button";
-import { css } from "./surface-parts";
 
 interface Props {
   title: string;
@@ -30,7 +29,7 @@ const PICTURES: readonly { match: RegExp; ios: string; android: string; danger: 
 ];
 const TRASH = { ios: "trash.fill", android: "delete", danger: true };
 
-/** Confirmation on the web, in place of the browser's confirm: a big picture of the action (the trash can for deletes) on a glass card over the dimmed app. Esc or a click outside cancels. */
+/** Confirmation on the web, in place of the browser's confirm: a big picture of the action (the trash can for deletes) on a card over the dimmed app. Esc or a click outside cancels. */
 export function ConfirmDialog({ title, message, action, onConfirm, onCancel }: Props) {
   const { colors } = useTheme();
   const reduce = useReducedMotion();
@@ -58,7 +57,7 @@ export function ConfirmDialog({ title, message, action, onConfirm, onCancel }: P
       <Pressable style={[StyleSheet.absoluteFill, DIM]} onPress={onCancel} accessibilityLabel="Cancelar" />
       <Glass style={styles.card}>
         <Animated.View style={[styles.badge, { backgroundColor: `${tint}26`, borderColor: `${tint}55` }, style]}>
-          <Icon ios={picture.ios} android={picture.android} size={40} color={tint} />
+          <Icon ios={picture.ios} android={picture.android} size={30} color={tint} />
         </Animated.View>
         <AppText variant="title3" align="center">
           {title}
@@ -79,12 +78,12 @@ export function ConfirmDialog({ title, message, action, onConfirm, onCancel }: P
   );
 }
 
-const DIM = css({ backgroundColor: "rgba(1,8,16,0.6)", backdropFilter: "blur(4px)", WebkitBackdropFilter: "blur(4px)" });
+const DIM = { backgroundColor: "rgba(20,45,85,0.45)" };
 
 const styles = StyleSheet.create({
   root: { zIndex: 60, alignItems: "center", justifyContent: "center", padding: space.lg },
   card: { width: "100%", maxWidth: 380, padding: space.xl, gap: space.md, alignItems: "center" },
-  badge: { width: 84, height: 84, borderRadius: radius.pill, borderWidth: 1, alignItems: "center", justifyContent: "center", marginBottom: space.sm },
+  badge: { width: 64, height: 64, borderRadius: radius.pill, borderWidth: 1, alignItems: "center", justifyContent: "center", marginBottom: space.sm },
   buttons: { flexDirection: "row", gap: space.sm, marginTop: space.sm, alignSelf: "stretch" },
   button: { flex: 1 },
 });

@@ -1,16 +1,23 @@
 import type { Session } from "@supabase/supabase-js";
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
-import { defaultData } from "@/domain/app-data";
 import { authErrorMessage, TERMS_VERSION } from "@/domain/auth-rules";
 import { log } from "@/services/log";
-import { rescheduleAll } from "@/services/notifications";
 import { forgetPushDevice } from "@/services/web-push";
-import { clearData, loadData, saveProfileCache } from "@/services/storage";
+import { removeAllImages } from "@/services/images";
+import { call } from "@/services/rpc";
+import { saveProfileCache } from "@/services/storage";
 import { supabase, supabaseConfigured } from "@/services/supabase";
-import { deleteAccountRemote, pushMerged } from "@/services/sync";
 
-import { leaveToLanding } from "./desktop-frame";
+export interface NewAccount {
+  name: string;
+  email: string;
+  password: string;
+  /** "AAAA-MM-DD". */
+  birthDate: string;
+  /** Código de um administrador; válido, troca o teste de 7 dias pela licença dele. */
+  invite?: string;
+}
 
 export type AuthResult = { ok: true } | { ok: false; message: string };
 
@@ -22,8 +29,7 @@ interface AuthValue {
   session: Session | null;
   /** True between a valid reset code and the new password: keeps the account screens up. */
   recovering: boolean;
-  /** `invite`: a code from an admin; a valid one replaces the 7-day trial with its license. */
-  signUp: (name: string, email: string, password: string, invite?: string) => Promise<AuthResult>;
+  signUp: (account: NewAccount) => Promise<AuthResult>;
   verifySignup: (email: string, code: string) => Promise<AuthResult>;
   resendSignup: (email: string) => Promise<AuthResult>;
   signIn: (email: string, password: string) => Promise<AuthResult | { needsCode: true }>;
@@ -32,8 +38,7 @@ interface AuthValue {
   updatePassword: (password: string) => Promise<AuthResult>;
   /** Ends an unfinished password reset (no-op otherwise). Stable across renders. */
   cancelRecovery: () => Promise<void>;
-  /** "unsynced" when changes could not be sent; call again with force to drop them. */
-  signOut: (opts?: { force: boolean }) => Promise<"ok" | "unsynced">;
+  signOut: () => Promise<void>;
   deleteAccount: () => Promise<AuthResult>;
 }
 
@@ -52,12 +57,9 @@ async function attempt(run: () => Promise<{ error: unknown }>): Promise<AuthResu
 
 /** Leaves the device as if nobody had signed in (it may be shared). */
 async function forgetLocal(): Promise<void> {
-  await clearData();
   await saveProfileCache(null);
-  await rescheduleAll(defaultData());
   await forgetPushDevice();
   await supabase?.auth.signOut({ scope: "local" });
-  leaveToLanding();
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -98,12 +100,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       ready,
       session,
       recovering,
-      async signUp(name, email, password, invite) {
+      async signUp({ name, email, password, birthDate, invite }) {
         try {
           const { data, error } = await auth().signUp({
             email: email.trim(),
             password,
-            options: { data: { name: name.trim(), invite, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() } },
+            options: { data: { name: name.trim(), birth_date: birthDate, invite, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() } },
           });
           if (error) return { ok: false, message: authErrorMessage(error) };
           // With e-mail confirmation on, an existing address comes back as a user with no identities.
@@ -140,22 +142,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return result;
       },
       cancelRecovery,
-      async signOut(opts) {
-        const userId = session?.user.id;
-        if (userId) {
-          try {
-            await pushMerged(userId, await loadData());
-          } catch (error) {
-            log.warn("could not send changes before signing out", error);
-            if (!opts?.force) return "unsynced";
-          }
-        }
-        await forgetLocal();
-        return "ok";
-      },
+      signOut: forgetLocal,
       async deleteAccount() {
         try {
-          await deleteAccountRemote();
+          // As fotos saem antes: depois que a conta some, ninguém mais pode apagá-las.
+          if (session) await removeAllImages(session.user.id);
+          await call("delete_my_account");
         } catch (error) {
           return { ok: false, message: authErrorMessage(error as { message?: string }) };
         }

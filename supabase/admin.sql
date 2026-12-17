@@ -1,4 +1,4 @@
--- Habitus: planos, perfis e administração.
+-- Kutuko: planos, perfis e administração.
 -- Rode DEPOIS de schema.sql: cole tudo no SQL Editor do Supabase e clique em Run.
 -- Pode rodar de novo sem problema.
 
@@ -182,18 +182,6 @@ insert into public.plans (id, name, days, price_cents, highlight, sort) values
   ('quarterly', 'Trimestral', 90, 2490, false, 2),
   ('yearly', 'Anual', 365, 7990, true, 3)
 on conflict (id) do nothing;
-
--- Sincronização só com acesso ativo -------------------------------------------
-
-drop policy if exists "insert own data" on public.user_data;
-create policy "insert own data" on public.user_data
-  for insert to authenticated with check ((select auth.uid()) = user_id and (select public.has_access()));
-
-drop policy if exists "update own data" on public.user_data;
-create policy "update own data" on public.user_data
-  for update to authenticated
-  using ((select auth.uid()) = user_id)
-  with check ((select auth.uid()) = user_id and (select public.has_access()));
 
 -- Funções do painel (todas recusam quem não é administrador) -------------------
 

@@ -33,11 +33,11 @@ export function CodeInput({ value, onChange, onComplete, error }: Props) {
       <View style={styles.row}>
         {Array.from({ length: LENGTH }, (_, i) => {
           const active = focused && i === Math.min(value.length, LENGTH - 1);
-          const border = error ? colors.danger : active ? colors.accent : "rgba(255,255,255,0.12)";
+          const border = error ? colors.danger : active ? colors.accent : colors.edge;
           return (
             <View
               key={i}
-              style={[styles.box, { borderColor: border, shadowColor: colors.accent, shadowOpacity: active ? 0.7 : 0 }]}>
+              style={[styles.box, { borderColor: border, backgroundColor: colors.surface }]}>
               {value[i] ? (
                 <Animated.Text entering={ZoomIn.springify()} style={[type.title1, { color: colors.label }]}>
                   {value[i]}
@@ -72,11 +72,8 @@ const styles = StyleSheet.create({
     maxWidth: 56,
     borderRadius: radius.md,
     borderWidth: 1.5,
-    backgroundColor: "rgba(255,255,255,0.06)",
     alignItems: "center",
     justifyContent: "center",
-    shadowOffset: { width: 0, height: 0 },
-    shadowRadius: 12,
   },
   // Kept on screen (not display:none) so focus, paste and autofill still work.
   hidden: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, opacity: 0 },

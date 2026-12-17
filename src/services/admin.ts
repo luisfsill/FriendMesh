@@ -1,6 +1,7 @@
 import { type Plan, type PlanKind, type Profile, parseProfile, type Role } from "@/domain/access";
 import { type Invite, parseInvite } from "@/domain/invites";
 
+import { removeAllImages } from "./images";
 import { serviceError } from "./profile";
 import { requireSupabase } from "./supabase";
 
@@ -43,7 +44,9 @@ export function updateName(id: string, name: string): Promise<void> {
   return rpc("admin_update_name", { uid: id, new_name: name });
 }
 
-export function deleteUser(id: string): Promise<void> {
+/** As fotos saem antes: depois que a conta some, a pasta fica sem dono. */
+export async function deleteUser(id: string): Promise<void> {
+  await removeAllImages(id);
   return rpc("admin_delete_user", { uid: id });
 }
 
