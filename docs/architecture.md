@@ -58,6 +58,8 @@ A ordem de aplicação está em [`scripts/banco-local.mjs`](../scripts/banco-loc
 
 Buckets públicos `avatars`, `wall` (fotos de recados) e `photos`, em `<id da conta>/<nome aleatório>.jpg`. Cada conta só grava, lista e apaga a própria pasta. Quem tem o link direto abre a foto, mesmo em álbum só de amigos; a política de privacidade avisa. Excluir a conta apaga os arquivos antes das linhas.
 
+**Rosto na miniatura.** Ao enviar foto para um álbum pela web, `src/services/faces.web.ts` procura rostos no próprio aparelho; a foto não vai para nenhum serviço e nada do rosto é guardado. `focusOn` (`src/domain/focus.ts`) escolhe o corte 4:3, que viaja no nome do arquivo (`..._50x12.jpg`), por isso toda lista que tem o endereço sabe enquadrar sem mudar o banco. Foto antiga, sem rosto ou enviada pelos apps mostra a parte de cima. O reconhecimento usa `@vladmandic/face-api` 1.7.15 (MIT), copiado em `public/rosto` e carregado só no envio; para atualizar, troque os arquivos dessa pasta pelos do pacote do npm (`dist/face-api.js` e `model/tiny_face_detector_model*`).
+
 ## App
 
 - **Rotas.** `useHome` (`src/app/_layout.tsx`) decide onde a pessoa pode estar: `/auth` sem sessão, `/boas-vindas` (data de nascimento, `@`, conta suspensa ou menor de 18), `/renovar` sem acesso e o resto com tudo em ordem. `legal/*` abre sempre.

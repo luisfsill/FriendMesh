@@ -1,6 +1,7 @@
 import { type AlbumPage, type AlbumsPage, parseAlbum, parseAlbums, parsePhotoPage, parsePhotosWith, parseVideos, type Photo, type PhotoPage, type PickedImage, type Video } from "@/domain/photos";
 import type { PersonHead } from "@/domain/person";
 
+import { findFocus } from "./faces";
 import { removeImages, uploadImage } from "./images";
 import { call, page } from "./rpc";
 
@@ -21,7 +22,7 @@ export async function deleteAlbum(aid: number): Promise<void> {
 }
 
 export async function addPhoto(me: string, aid: number, image: PickedImage): Promise<void> {
-  const url = await uploadImage("photos", me, image);
+  const url = await uploadImage("photos", me, image, await findFocus(image.uri));
   try {
     await call("add_photo", { aid, photo_url: url, words: "" });
   } catch (error) {

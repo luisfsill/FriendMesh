@@ -156,6 +156,8 @@ export default defineConfig([
     "**/*.tsbuildinfo",
     "package-lock.json",
     "expo-env.d.ts",
+    // Biblioteca de terceiros, copiada pronta.
+    "public/rosto/**",
     // Deno code that runs on Supabase, not in the app.
     "supabase/functions/**",
   ]),

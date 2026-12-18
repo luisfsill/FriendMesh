@@ -1,6 +1,7 @@
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
+import { type Focus, focusTag } from "@/domain/focus";
 import type { PickedImage } from "@/domain/photos";
 
 import { log } from "./log";
@@ -28,10 +29,10 @@ async function smallJpeg({ uri, width, height }: PickedImage): Promise<ArrayBuff
   return (await fetch(saved.uri)).arrayBuffer();
 }
 
-/** Envia para a pasta da pessoa com um nome aleatório, que ninguém adivinha, e devolve o link público. */
-export async function uploadImage(bucket: Bucket, me: string, image: PickedImage): Promise<string> {
+/** Envia para a pasta da pessoa com um nome aleatório, que ninguém adivinha, e devolve o link público. `focus`: o corte da miniatura. */
+export async function uploadImage(bucket: Bucket, me: string, image: PickedImage, focus: Focus | null = null): Promise<string> {
   const storage = requireSupabase().storage.from(bucket);
-  const path = `${me}/${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}.jpg`;
+  const path = `${me}/${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}${focusTag(focus)}.jpg`;
   const upload = await storage.upload(path, await smallJpeg(image), { contentType: "image/jpeg" });
   if (upload.error) throw new Error("Não foi possível enviar a foto. Tente de novo.");
   return storage.getPublicUrl(path).data.publicUrl;
