@@ -79,7 +79,9 @@ export function RichEditor({ label, submit, initial = "", onSubmit, onPickImage,
     }
   };
 
-  const tool = { minWidth: wide ? 24 : HIT - 6, minHeight: wide ? 22 : HIT - 8, borderColor: colors.separator };
+  const tool = { minWidth: wide ? 28 : HIT - 6, minHeight: wide ? 26 : HIT - 8, borderColor: colors.separator };
+  // Emoji precisa de mais tamanho que letra para dar para reconhecer.
+  const face = { minWidth: wide ? 34 : HIT, minHeight: wide ? 32 : HIT, borderColor: colors.separator };
   return (
     <View style={styles.wrap}>
       <View style={styles.tools} accessibilityRole="toolbar">
@@ -111,8 +113,8 @@ export function RichEditor({ label, submit, initial = "", onSubmit, onPickImage,
       {panel === "emoji" && (
         <View style={styles.tools}>
           {EMOJIS.map((emoji) => (
-            <Pressable key={emoji} accessibilityRole="button" accessibilityLabel={`Emoticon ${emoji}`} onPress={() => insert(emoji)} style={[styles.tool, tool]}>
-              <AppText variant="body">{emoji}</AppText>
+            <Pressable key={emoji} accessibilityRole="button" accessibilityLabel={`Emoticon ${emoji}`} onPress={() => insert(emoji)} style={[styles.tool, face]}>
+              <AppText style={styles.face}>{emoji}</AppText>
             </Pressable>
           ))}
         </View>
@@ -156,6 +158,7 @@ const styles = StyleSheet.create({
   tool: { alignItems: "center", justifyContent: "center", borderWidth: 1, borderRadius: radius.sm, backgroundColor: "#F7F9FC" },
   swatch: { width: 12, height: 12, borderRadius: 2 },
   bold: { fontWeight: "700" },
+  face: { fontSize: 18, lineHeight: 28 },
   field: { minHeight: 70, borderWidth: 1, borderRadius: radius.sm, padding: space.sm, textAlignVertical: "top" },
   photo: { flexDirection: "row", alignItems: "center", gap: space.md },
   thumb: { width: 64, height: 64 },

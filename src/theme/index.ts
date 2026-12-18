@@ -70,7 +70,8 @@ export const useWide = (): boolean => useLayout() !== "phone";
 /** Sobreposições presas à janela: na web quem rola é o documento, então `absolute` rolaria junto com a página. */
 export const pinned: ViewStyle = { position: Platform.OS === "web" ? ("fixed" as "absolute") : "absolute" };
 
-export const family = Platform.select({ web: "Verdana, Tahoma, 'DejaVu Sans', sans-serif", default: undefined });
+/** "emoji-grande" só tem emojis, maiores que a letra; a fonte é a do sistema (public/index.html). */
+export const family = Platform.select({ web: "emoji-grande, Verdana, Tahoma, 'DejaVu Sans', sans-serif", default: undefined });
 
 const text = (fontSize: number, lineHeight: number, fontWeight: TextStyle["fontWeight"] = "400"): TextStyle => ({ fontFamily: family, fontSize, lineHeight, fontWeight });
 

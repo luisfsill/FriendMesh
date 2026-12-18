@@ -23,7 +23,8 @@ Tudo em [`src/theme/index.ts`](../src/theme/index.ts).
 | Texto | `label`, `secondaryLabel` | `#333333`, `#5A626C` |
 | Marca | `pink`, `pinkText` | `#E6258C`, `#B8136F` |
 
-- **Letra:** Verdana, Tahoma, sans-serif na web; fonte do sistema no nativo. Corpo de 12 px no computador e no tablet, 15 px no celular. Campos com 16 px no celular, senão o iPhone aproxima a página.
+- **Letra:** Verdana, Tahoma, sans-serif na web; fonte do sistema no nativo. Corpo de 12 px no computador e no tablet, 15 px no celular. Campos com 16 px no celular, senão o iPhone aproxima a página. Na web, emojis saem 40% maiores que a letra, em textos e campos, pela fonte `emoji-grande` de `public/index.html`.
+- **Mouse:** todo link e toda ação em texto ou menu ganha sublinhado quando o ponteiro passa. Campos têm ponteiro de texto próprio, escuro com borda branca: o do sistema pode ser branco e sumir.
 - **Cartão:** raio 6, e o canto superior direito do cartão principal com raio 40 (`BIG_CORNER`). Sombra de 1 px (`cardShadow`).
 - **Toque:** alvo de 44 px no celular (`HIT`), com a área maior que o desenho quando preciso. Ações em texto (apagar, denunciar) têm 36 px.
 

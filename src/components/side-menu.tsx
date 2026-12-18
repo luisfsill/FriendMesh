@@ -31,14 +31,19 @@ export function SideMenu({ items }: { items: readonly MenuItem[] }) {
             accessibilityRole={item.href ? undefined : "button"}
             onPress={item.href ? undefined : item.onPress}
             style={StyleSheet.flatten([styles.row, wide ? styles.wide : styles.phone, { backgroundColor: item.on ? colors.zebra : colors.fill }])}>
-            <PixIcon name={item.icon} />
-            <AppText variant={wide ? "body" : "footnote"} color="accentText" numberOfLines={1} style={[styles.label, item.on && styles.on]}>
-              {item.label}
-            </AppText>
-            {!!item.news && (
-              <AppText variant="footnote" color="pinkText" style={styles.on}>
-                {item.news}
-              </AppText>
+            {(state) => (
+              <>
+                <PixIcon name={item.icon} />
+                {/* Os links já ganham o sublinhado de public/index.html; as ações são botões. */}
+                <AppText variant={wide ? "body" : "footnote"} color="accentText" numberOfLines={1} style={[styles.label, item.on && styles.on, !item.href && (state as { hovered?: boolean }).hovered && styles.hover]}>
+                  {item.label}
+                </AppText>
+                {!!item.news && (
+                  <AppText variant="footnote" color="pinkText" style={styles.on}>
+                    {item.news}
+                  </AppText>
+                )}
+              </>
             )}
           </Pressable>
         );
@@ -67,4 +72,5 @@ const styles = StyleSheet.create({
   phone: { minHeight: HIT, paddingHorizontal: space.sm },
   label: { flexShrink: 1 },
   on: { fontWeight: "700" },
+  hover: { textDecorationLine: "underline" },
 });
