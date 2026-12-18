@@ -55,7 +55,7 @@ export function CreateUserCard({ onCreate, onClose }: Props) {
             </View>
             {error && <AppText variant="footnote" color="danger">{error}</AppText>}
             <View style={styles.buttons}>
-              <PrimaryButton label="Criar com 7 dias de teste" onPress={() => void create()} loading={busy} />
+              <PrimaryButton label="Criar conta" onPress={() => void create()} loading={busy} />
               <PrimaryButton label="Cancelar" variant="plain" onPress={onClose} />
             </View>
           </>

@@ -14,6 +14,8 @@ export interface MenuItem {
   onPress?: () => void;
   /** Número rosa ao lado: novidades. */
   news?: number;
+  /** Ponto vermelho: algo espera resposta. O texto é lido pelo leitor de tela. */
+  alert?: string;
   /** Página atual. */
   on?: boolean;
 }
@@ -38,6 +40,7 @@ export function SideMenu({ items }: { items: readonly MenuItem[] }) {
                 <AppText variant={wide ? "body" : "footnote"} color="accentText" numberOfLines={1} style={[styles.label, item.on && styles.on, !item.href && (state as { hovered?: boolean }).hovered && styles.hover]}>
                   {item.label}
                 </AppText>
+                {item.alert && <View role="img" aria-label={item.alert} style={[styles.dot, { backgroundColor: colors.danger }]} />}
                 {!!item.news && (
                   <AppText variant="footnote" color="pinkText" style={styles.on}>
                     {item.news}
@@ -71,6 +74,7 @@ const styles = StyleSheet.create({
   wide: { minHeight: 25, paddingHorizontal: 6, borderBottomWidth: 1, borderColor: "#FFFFFF" },
   phone: { minHeight: HIT, paddingHorizontal: space.sm },
   label: { flexShrink: 1 },
+  dot: { width: 9, height: 9, borderRadius: 5, marginLeft: -4, marginBottom: 9 },
   on: { fontWeight: "700" },
   hover: { textDecorationLine: "underline" },
 });

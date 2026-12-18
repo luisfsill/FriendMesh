@@ -15,7 +15,7 @@ export interface NewAccount {
   password: string;
   /** "AAAA-MM-DD". */
   birthDate: string;
-  /** Código de um administrador; válido, troca o teste de 7 dias pela licença dele. */
+  /** Código do convite: sem um válido, o servidor recusa o cadastro. */
   invite?: string;
 }
 

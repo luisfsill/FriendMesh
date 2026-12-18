@@ -11,7 +11,8 @@ import { SmallButton } from "@/components/small-button";
 import { TextLink } from "@/components/text-link";
 import type { Report, ReportKind } from "@/domain/pages";
 import { whenLabel } from "@/domain/when";
-import { adminReports, handleReport } from "@/services/moderation";
+import { handleReport } from "@/services/moderation";
+import { readReports } from "@/state/use-open-reports";
 import { useAction, useRemote } from "@/state/use-remote";
 import { confirm } from "@/state/use-sign-out";
 import { space } from "@/theme";
@@ -56,7 +57,7 @@ function ReportRow({ report: r, index, open, act }: { report: Report; index: num
 
 export default function ReportsScreen() {
   const [st, setSt] = useState<"open" | "closed">("open");
-  const { data, error, reload } = useRemote(`denuncias:${st}`, () => adminReports(st));
+  const { data, error, reload } = useRemote(`denuncias:${st}`, () => readReports(st));
   const action = useAction();
   return (
     <Screen title="Denúncias" subtitle="Da mais antiga para a mais nova" left={<AdminSide current="reports" />}>
