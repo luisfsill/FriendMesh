@@ -8,7 +8,7 @@ describe("amigos", () => {
   it("lê amigos e pedidos e descarta linhas quebradas", () => {
     const data = parseFriendsOverview({ friends: [{ ...person, active: true, level: 3 }, { name: "sem id" }], incoming: [head], outgoing: null });
     expect(data.friends).toHaveLength(1);
-    expect(data.friends[0]).toMatchObject({ active: true, open: true, avatarUrl: "preset:a" });
+    expect(data.friends[0]).toMatchObject({ active: true, open: true, avatarUrl: null });
     expect(data.incoming[0].relation).toBe("incoming");
     expect(data.outgoing).toEqual([]);
     expect(parseFriendsOverview(null)).toEqual({ friends: [], incoming: [], outgoing: [] });

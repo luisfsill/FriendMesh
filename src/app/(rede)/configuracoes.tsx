@@ -40,8 +40,8 @@ function PrivacyCard() {
       <ErrorLine text={action.error ?? error} />
       {data && (
         <View>
-          <Checkbox label="Só amigos leem os meus recados" checked={data.scrapsRead === "friends"} onToggle={() => save({ scrapsRead: data.scrapsRead === "friends" ? "all" : "friends" })} />
-          <Checkbox label="Só amigos deixam recados na minha página" checked={data.scrapsWrite === "friends"} onToggle={() => save({ scrapsWrite: data.scrapsWrite === "friends" ? "all" : "friends" })} />
+          <Checkbox label="Só amigos leem os meus scraps" checked={data.scrapsRead === "friends"} onToggle={() => save({ scrapsRead: data.scrapsRead === "friends" ? "all" : "friends" })} />
+          <Checkbox label="Só amigos deixam scraps na minha página" checked={data.scrapsWrite === "friends"} onToggle={() => save({ scrapsWrite: data.scrapsWrite === "friends" ? "all" : "friends" })} />
           <Checkbox label="Mostrar minhas visitas (e ver quem me visita)" checked={data.showVisits} onToggle={() => save({ showVisits: !data.showVisits })} />
           <Checkbox label="Mostrar minhas atualizações para os amigos" checked={data.shareUpdates} onToggle={() => save({ shareUpdates: !data.shareUpdates })} />
           <Checkbox label="Aparecer na busca (e poder pesquisar pessoas)" checked={profile?.searchable !== false} onToggle={() => void action.run(() => setSearchable(profile?.searchable === false))} />
@@ -67,7 +67,7 @@ function DeviceCard() {
     <Card title="neste aparelho">
       <Checkbox label="Sons das mensagens e figurinhas" checked={prefs.sounds} onToggle={() => setPrefs({ sounds: !prefs.sounds })} />
       {permission === "undetermined" && <SmallButton label="ligar avisos" loading={action.busy} onPress={() => void action.run(async () => setPermission(await askNotices()))} />}
-      {permission === "granted" && <AppText variant="footnote" color="secondaryLabel">Avisos ligados: recados, depoimentos, pedidos de amizade e mensagens.</AppText>}
+      {permission === "granted" && <AppText variant="footnote" color="secondaryLabel">Avisos ligados: scraps, depoimentos, pedidos de amizade e mensagens.</AppText>}
       {permission === "denied" && <AppText variant="footnote" color="secondaryLabel">Os avisos estão bloqueados. Para ligar, mude a permissão deste site no navegador.</AppText>}
       {mode === "prompt" && <SmallButton label="instalar o Kutuko" onPress={() => void install()} />}
       {mode === "ios" && <AppText variant="footnote" color="secondaryLabel">Para instalar no iPhone: toque em Compartilhar e em “Adicionar à Tela de Início”.</AppText>}
@@ -106,7 +106,7 @@ function AccountCard() {
   const { session, deleteAccount } = useAuth();
   const action = useAction();
   const remove = () =>
-    confirm("Excluir a conta?", "Perfil, recados, depoimentos, fotos e mensagens são apagados. Suas comunidades passam para outra pessoa. Não há como desfazer.", "Continuar", () =>
+    confirm("Excluir a conta?", "Perfil, scraps, depoimentos, fotos e mensagens são apagados. Suas comunidades passam para outra pessoa. Não há como desfazer.", "Continuar", () =>
       confirm("Tem certeza?", "Esta é a última confirmação. A conta é excluída agora.", "Excluir", () =>
         void action.run(async () => {
           const result = await deleteAccount();

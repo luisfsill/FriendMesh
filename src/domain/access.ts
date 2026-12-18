@@ -57,9 +57,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-/** A profile photo: an https link or a default avatar (`preset:<id>`); anything else (or missing, before the column exists) means none. */
-export const photoLink = (v: unknown): string | null =>
-  typeof v === "string" && /^preset:[a-z0-9-]{1,32}$/.test(v) ? v : photoUrl(v);
+/** A profile photo link; anything else means none and the silhouette shows. Old default drawings (`preset:<id>`) count as none. */
+export const photoLink = (v: unknown): string | null => photoUrl(v);
 
 /** A `profiles` row from Supabase, or null when it is not one. */
 export function parseProfile(row: unknown): Profile | null {

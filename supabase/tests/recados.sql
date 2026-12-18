@@ -33,12 +33,12 @@ begin
   perform teste.como(caio);
   p := public.scraps_of(ana);
   perform teste.ok(not (p ->> 'can_read')::boolean and (p ->> 'total')::int = 0 and jsonb_array_length(p -> 'items') = 0, 'estranho não lê');
-  perform teste.falha(format('select public.post_scrap(%L, %L)', ana, 'oi'), 'só recebe recados de amigos');
+  perform teste.falha(format('select public.post_scrap(%L, %L)', ana, 'oi'), 'só recebe scraps de amigos');
   perform teste.como(bia);
   perform teste.ok((public.scraps_of(ana) ->> 'total')::int = 2, 'amiga lê');
 
   -- Apagar: o dono e quem escreveu; mais ninguém.
-  perform teste.falha(format('select public.delete_scraps(array[%s])', r), 'Recado não encontrado.');
+  perform teste.falha(format('select public.delete_scraps(array[%s])', r), 'Scrap não encontrado.');
   perform teste.como(caio);
   perform public.delete_scraps(array[r]);
   perform teste.como(ana);
@@ -76,7 +76,7 @@ begin
   perform teste.ok((public.scraps_of(ana) ->> 'total')::int = 0, 'recado de bloqueado some');
   perform teste.como(caio);
   perform teste.falha(format('select public.scraps_of(%L)', ana), 'Perfil não encontrado.');
-  perform teste.falha(format('select public.post_scrap(%L, %L)', ana, 'oi'), 'só recebe recados de amigos');
+  perform teste.falha(format('select public.post_scrap(%L, %L)', ana, 'oi'), 'só recebe scraps de amigos');
 
   -- A ofensa de quem foi bloqueado some para todo mundo, e não só para quem foi ofendido. Desbloquear devolve.
   perform teste.como(zeca);

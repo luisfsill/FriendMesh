@@ -51,8 +51,7 @@ export function useTheme(): { colors: Palette } {
 }
 const THEME = { colors };
 
-/** Largura do miolo em telas grandes e os dois pontos de quebra: coluna única, duas colunas, três colunas. */
-export const MAX_WIDTH = 1000;
+/** Os dois pontos de quebra: coluna única, duas colunas, três colunas. A página ocupa a janela toda. */
 const TABLET = 640;
 const DESKTOP = 960;
 

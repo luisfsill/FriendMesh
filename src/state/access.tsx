@@ -3,7 +3,7 @@ import type { ImagePickerAsset } from "expo-image-picker";
 import { AppState } from "react-native";
 
 import type { Profile } from "@/domain/access";
-import { setPresetAvatar, uploadAvatar } from "@/services/avatar";
+import { removeAvatar, uploadAvatar } from "@/services/avatar";
 import { log } from "@/services/log";
 import { setMyBirthDate } from "@/services/people";
 import { setMySearchable, setMyUsername } from "@/services/social";
@@ -27,8 +27,8 @@ interface AccessValue {
   /** "AAAA-MM-DD"; a pessoa informa uma vez só. */
   setBirthDate: (born: string) => Promise<void>;
   setSearchable: (on: boolean) => Promise<void>;
-  /** A new photo from the picker, a default avatar (`preset:<id>`), or null to go back to the person icon. */
-  setAvatar: (choice: ImagePickerAsset | string | null) => Promise<void>;
+  /** A new photo from the picker, or null to go back to the silhouette. */
+  setAvatar: (choice: ImagePickerAsset | null) => Promise<void>;
 }
 
 const Context = createContext<AccessValue | null>(null);
@@ -117,9 +117,7 @@ export function AccessProvider({ userId, children }: { userId: string | null; ch
       },
       async setAvatar(choice) {
         if (!profile) return;
-        await (choice !== null && typeof choice === "object"
-          ? uploadAvatar(profile.id, choice, profile.avatarUrl)
-          : setPresetAvatar(choice, profile.avatarUrl));
+        await (choice ? uploadAvatar(profile.id, choice, profile.avatarUrl) : removeAvatar(profile.avatarUrl));
         await refresh();
       },
     }),

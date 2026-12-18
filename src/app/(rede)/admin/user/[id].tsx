@@ -30,7 +30,7 @@ function newPassword(p: Profile, report: (message: string) => void) {
 }
 
 function removeAccount(p: Profile, report: (message: string) => void) {
-  confirm("Excluir conta?", `O perfil, os recados, as mensagens e as fotos de ${displayName(p)} são apagados. As comunidades passam para outra pessoa.`, "Continuar", () =>
+  confirm("Excluir conta?", `O perfil, os scraps, as mensagens e as fotos de ${displayName(p)} são apagados. As comunidades passam para outra pessoa.`, "Continuar", () =>
     confirm("Tem certeza?", "Não há como desfazer.", "Excluir", () => {
       deleteUser(p.id)
         .then(() => router.replace("/admin"))

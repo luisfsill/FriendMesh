@@ -56,7 +56,7 @@ describe("parseConversations", () => {
       { nope: 1 },
     ]);
     expect(out).toHaveLength(2);
-    expect(out[0].peer.avatarUrl).toBe("preset:a1");
+    expect(out[0].peer.avatarUrl).toBeNull(); // desenho antigo vira silhueta
     expect(out[0]).toMatchObject({ friends: true, last: null, unread: 2, peerReadAt: null });
     expect(out[1].peer.avatarUrl).toBeNull();
     expect(out[1].last?.kind).toBe("nudge");

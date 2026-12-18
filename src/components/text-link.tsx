@@ -32,11 +32,14 @@ export function TextAction({ label, onPress, variant = "body", color = "accentTe
   const wide = useWide();
   return (
     <Pressable accessibilityRole="button" onPress={onPress} hitSlop={10} style={[inline ? styles.inline : styles.action, !wide && styles.touch]}>
-      <AppText variant={variant} color={color} style={style}>
-        {label}
-      </AppText>
+      {/* Na web o Pressable avisa quando o mouse está em cima: o sublinhado é o mesmo dos links. */}
+      {(state) => (
+        <AppText variant={variant} color={color} style={[style, (state as { hovered?: boolean }).hovered && styles.hover]}>
+          {label}
+        </AppText>
+      )}
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({ action: { alignSelf: "flex-start" }, inline: { alignSelf: "center" }, touch: { minHeight: 36, minWidth: 28, justifyContent: "center" } });
+const styles = StyleSheet.create({ action: { alignSelf: "flex-start" }, inline: { alignSelf: "center" }, touch: { minHeight: 36, minWidth: 28, justifyContent: "center" }, hover: { textDecorationLine: "underline" } });

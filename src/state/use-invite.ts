@@ -11,7 +11,7 @@ export function useInvite(initial: string | undefined) {
     if (code.length !== INVITE_CODE_LENGTH) return;
     let live = true;
     checkInvite(code)
-      .then((found) => live && setChecked(found === undefined ? { code, error: "Este convite não vale mais: já foi usado, venceu ou foi cancelado. Peça um link novo." } : { code, from: found.from }))
+      .then((found) => live && setChecked(found === undefined ? { code, error: "Este convite não vale mais: já foi usado, venceu ou foi cancelado." } : { code, from: found.from }))
       .catch((e: Error) => live && setChecked({ code, error: e.message }));
     return () => {
       live = false;

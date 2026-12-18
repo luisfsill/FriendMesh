@@ -123,7 +123,7 @@ declare
   new_id bigint;
 begin
   if target is null or not public.can_scrap('write', target, me) then
-    raise exception 'Esta pessoa só recebe recados de amigos.' using errcode = '42501';
+    raise exception 'Esta pessoa só recebe scraps de amigos.' using errcode = '42501';
   end if;
   if char_length(b) > 4000 or public.plain_length(b) > 1024 or (b = '' and scrap_image is null) then
     raise exception 'Escreva até 1024 caracteres ou escolha uma foto.' using errcode = '42501';
@@ -139,11 +139,11 @@ begin
       select count(*) from public.scraps s where s.author = me and s.owner <> me and s.created_at > now() - interval '1 hour'
         and not public.are_friends(me, s.owner)
     ) >= 10) then
-    raise exception 'Muitos recados seguidos. Tente de novo mais tarde.' using errcode = '42501';
+    raise exception 'Muitos scraps seguidos. Tente de novo mais tarde.' using errcode = '42501';
   end if;
   insert into public.scraps (owner, author, body, image_url) values (target, me, b, scrap_image) returning id into new_id;
   if target <> me then
-    perform public.queue_social_push(target, 'scrap', '{nome} deixou um recado para você.', '/recados/' || target::text);
+    perform public.queue_social_push(target, 'scrap', '{nome} deixou um scrap para você.', '/recados/' || target::text);
   end if;
   return new_id;
 end;
@@ -163,7 +163,7 @@ begin
   )
   select coalesce(jsonb_agg(image_url) filter (where author = me and image_url is not null), '[]'), count(*) into photos, n from gone;
   if n = 0 then
-    raise exception 'Recado não encontrado.' using errcode = '42501';
+    raise exception 'Scrap não encontrado.' using errcode = '42501';
   end if;
   return photos;
 end;

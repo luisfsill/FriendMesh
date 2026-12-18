@@ -32,7 +32,7 @@ function Pending({ data }: { data: HomePage }) {
   const lines: { text: string; href: Href }[] = [
     ...(pending.requests ? [{ text: `Você tem ${many(pending.requests, "pedido", "pedidos")} de amizade.`, href: `/amigos/${head.id}` as const }] : []),
     ...(pending.testimonials ? [{ text: `Você tem ${many(pending.testimonials, "depoimento", "depoimentos")} para aprovar.`, href: `/depoimentos/${head.id}` as const }] : []),
-    ...(pending.scraps ? [{ text: `Você tem ${many(pending.scraps, "recado novo", "recados novos")}.`, href: `/recados/${head.id}` as const }] : []),
+    ...(pending.scraps ? [{ text: `Você tem ${many(pending.scraps, "scrap novo", "scraps novos")}.`, href: `/recados/${head.id}` as const }] : []),
     ...(counts.messages ? [{ text: `Você tem ${many(counts.messages, "mensagem nova", "mensagens novas")}.`, href: "/mensagens" as const }] : []),
   ];
   if (lines.length === 0 && birthdays.length === 0) return null;
@@ -74,7 +74,7 @@ function Welcome({ data }: { data: HomePage }) {
         {`Bem-vindo(a), ${head.name}`}
       </AppText>
       <StatLine>
-        <Stat label="recados" icon="recados" value={counts.scraps} href={`/recados/${head.id}`} />
+        <Stat label="scraps" icon="recados" value={counts.scraps} href={`/recados/${head.id}`} />
         <Stat label="fotos" icon="fotos" value={counts.photos} href={`/fotos/${head.id}`} />
         <Stat label="fotos comigo" icon="fotos" value={counts.photosWith} href={`/fotos-com/${head.id}`} />
         <Stat label="fãs" icon="estrela" value={counts.fans} href={`/fas/${head.id}`} />

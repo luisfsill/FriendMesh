@@ -9,7 +9,6 @@ import { Checkbox } from "@/components/checkbox";
 import { Empty, ErrorLine, Loading } from "@/components/load";
 import { PersonPage } from "@/components/person-page";
 import { PixIcon } from "@/components/pix-icon";
-import { PostRow } from "@/components/post-row";
 import { RatingsRow, VoteRow } from "@/components/ratings";
 import { FieldRows } from "@/components/rows";
 import { SegmentedTabs } from "@/components/segmented-tabs";
@@ -155,7 +154,7 @@ export default function ProfileScreen() {
         </AppText>
         <AppText variant="footnote" color="secondaryLabel">{`@${head.username}`}</AppText>
         <StatLine>
-          <Stat label="recados" icon="recados" value={counts.scraps} href={`/recados/${id}`} />
+          <Stat label="scraps" icon="recados" value={counts.scraps} href={`/recados/${id}`} />
           <Stat label="fotos" icon="fotos" value={counts.photos} href={`/fotos/${id}`} />
           <Stat label="vídeos" icon="videos" value={counts.videos} href={`/videos/${id}`} />
           <Stat label="fãs" icon="estrela" value={counts.fans} href={`/fas/${id}`} />
@@ -164,14 +163,6 @@ export default function ProfileScreen() {
         <Details page={data} me={mine} />
       </Card>
       {!mine && <Bonds page={data} remote={remote} />}
-      <Card title="depoimentos" count={counts.testimonials} more={{ label: counts.testimonials ? "ver todos" : "escrever um depoimento", href: `/depoimentos/${id}` }}>
-        {data.testimonials.length === 0 && <Empty>Nenhum depoimento ainda.</Empty>}
-        <View>
-          {data.testimonials.map((t, i) => (
-            <PostRow key={t.id} index={i} author={t.author} body={t.body} imageUrl={t.imageUrl} createdAt={t.createdAt} />
-          ))}
-        </View>
-      </Card>
     </PersonPage>
   );
 }

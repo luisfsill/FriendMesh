@@ -19,7 +19,7 @@ const PESSOAS = [
   ["equipe", "Equipe", "1980-01-01", {}],
 ];
 
-async function conta([at, name, birth_date, details], i) {
+async function conta([at, name, birth_date, details]) {
   const email = `${at}@exemplo.local`;
   // O Kutuko é só por convite: a chave de serviço gera um convite de uso único para cada conta de exemplo.
   const invite = await admin.rpc("staff_invite");
@@ -37,12 +37,9 @@ async function conta([at, name, birth_date, details], i) {
   };
   await rpc("set_my_username", { new_username: at === "equipe" ? "time.exemplo" : at });
   await rpc("save_my_details", { new_details: details });
-  if (at !== "equipe") await rpc("set_my_avatar", { url: `preset:${PRESETS[i % PRESETS.length]}` });
   return { id, name, rpc };
 }
 
-const { readFileSync } = await import("node:fs");
-const PRESETS = [...readFileSync(new globalThis.URL("../src/components/avatar-presets.ts", import.meta.url), "utf8").matchAll(/id: "([a-z0-9-]+)"/g)].map((m) => m[1]);
 
 // Sempre recomeça do zero: apaga as contas de exemplo de antes, e tudo o que era delas.
 const antigas = await admin.auth.admin.listUsers({ perPage: 1000 });
@@ -50,7 +47,7 @@ if (antigas.error) throw antigas.error;
 for (const u of antigas.data.users) if (u.email?.endsWith("@exemplo.local")) await admin.auth.admin.deleteUser(u.id);
 
 const contas = {};
-for (const [i, p] of PESSOAS.entries()) contas[p[0]] = await conta(p, i);
+for (const p of PESSOAS) contas[p[0]] = await conta(p);
 const { marina, bia, rafa, teo, duda, leco, equipe } = contas;
 await admin.from("profiles").update({ role: "admin", unlimited: true }).eq("id", equipe.id);
 
@@ -108,5 +105,5 @@ await bia.rpc("create_event", { cid: geladeira, event_title: "Encontrão da madr
 await duda.rpc("add_video", { youtube: "aqz-KE-bpKQ", video_title: "Curta de animação que eu amo" });
 await marina.rpc("add_video", { youtube: "aqz-KE-bpKQ", video_title: "Coelho gigante" });
 await bia.rpc("send_message", { to_user: marina.id, msg_kind: "text", msg_body: "tá aí?" });
-await marina.rpc("create_invite");
+await marina.rpc("my_invite");
 console.log(`Pronto: entre com marina@exemplo.local (ou bia, rafa, teo, duda, leco, equipe) e a senha ${SENHA}.`);

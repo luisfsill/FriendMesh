@@ -43,14 +43,14 @@ function ScrapRow({ scrap, index, me, owner, picked, onPick, onDelete }: { scrap
         side={
           <View style={styles.side}>
             {wide && (owner || mine) && <SmallButton label="apagar" onPress={onDelete} />}
-            {owner && <Checkbox label={`Selecionar o recado de ${scrap.author.name}`} checked={picked} onToggle={onPick} bare />}
+            {owner && <Checkbox label={`Selecionar o scrap de ${scrap.author.name}`} checked={picked} onToggle={onPick} bare />}
           </View>
         }
         actions={
           <>
             {!mine && scrap.author.open && <TextAction label={sent ? "respondido" : "responder"} variant="footnote" onPress={() => setAnswering((a) => !a)} />}
             {!wide && (owner || mine) && <TextAction label="apagar" variant="footnote" onPress={onDelete} />}
-            {!mine && <TextAction label="denunciar" variant="footnote" color="secondaryLabel" onPress={() => askReport("scrap", scrap.id, "este recado")} />}
+            {!mine && <TextAction label="denunciar" variant="footnote" color="secondaryLabel" onPress={() => askReport("scrap", scrap.id, "este scrap")} />}
           </>
         }
       />
@@ -58,7 +58,7 @@ function ScrapRow({ scrap, index, me, owner, picked, onPick, onDelete }: { scrap
         <View style={styles.answer}>
           <RichEditor
             label={`Responder na página de ${scrap.author.name}`}
-            submit="enviar recado"
+            submit="enviar scrap"
             autoFocus
             onCancel={() => setAnswering(false)}
             onSubmit={async (text) => {
@@ -84,9 +84,9 @@ export default function ScrapsScreen() {
   if (!data) return <Loading error={error} onRetry={() => void reload()} />;
   const owner = id === me;
   const { head, items, total } = data;
-  const title = owner ? "Minha página de recados" : `Página de recados de ${head.name}`;
+  const title = owner ? "Minha página de scraps" : `Página de scraps de ${head.name}`;
   const remove = (ids: readonly number[]) =>
-    confirm(ids.length === 1 ? "Apagar o recado?" : `Apagar ${ids.length} recados?`, "Não há como desfazer.", "Apagar", () =>
+    confirm(ids.length === 1 ? "Apagar o scrap?" : `Apagar ${ids.length} scraps?`, "Não há como desfazer.", "Apagar", () =>
       void action.run(async () => {
         await deleteScraps(ids);
         setPicked([]);
@@ -100,8 +100,8 @@ export default function ScrapsScreen() {
       {data.canWrite && (
         <Card>
           <RichEditor
-            label={owner ? "Deixe um recado na sua página" : `Escreva um recado para ${head.name}`}
-            submit="enviar recado"
+            label={owner ? "Deixe um scrap na sua página" : `Escreva um scrap para ${head.name}`}
+            submit="enviar scrap"
             onPickImage={pickOne}
             onSubmit={async (text, image) => {
               await postScrap(me, id, text, image);
@@ -115,14 +115,14 @@ export default function ScrapsScreen() {
         <AppText variant="title1" accessibilityRole="header" aria-level={1}>
           {`${title} (${total.toLocaleString("pt-BR")})`}
         </AppText>
-        <Crumbs trail={[{ label: "Início", href: "/" }, ...(owner ? [] : [{ label: head.name, href: `/perfil/${id}` as const }])]} current="Recados" />
+        <Crumbs trail={[{ label: "Início", href: "/" }, ...(owner ? [] : [{ label: head.name, href: `/perfil/${id}` as const }])]} current="Scraps" />
         {!data.canRead ? (
-          <Empty>{`Só os amigos de ${head.name} leem os recados.`}</Empty>
+          <Empty>{`Só os amigos de ${head.name} leem os scraps.`}</Empty>
         ) : (
           <>
             {items.length > 0 && (
               <View style={styles.bar}>
-                {owner && <SmallButton label="excluir recados selecionados" disabled={picked.length === 0} onPress={() => remove(picked)} />}
+                {owner && <SmallButton label="excluir scraps selecionados" disabled={picked.length === 0} onPress={() => remove(picked)} />}
                 {owner && <TextAction inline label={picked.length === items.length ? "nenhum" : "todos"} variant="footnote" onPress={() => setPicked(picked.length === items.length ? [] : items.map((s) => s.id))} />}
                 <View style={styles.sizes}>
                   <AppText variant="footnote" color="secondaryLabel">
@@ -151,7 +151,7 @@ export default function ScrapsScreen() {
               </View>
             )}
             <ErrorLine text={action.error ?? error} />
-            {items.length === 0 && <Empty>{data.canWrite ? "Nenhum recado ainda. Deixe o primeiro!" : "Nenhum recado ainda."}</Empty>}
+            {items.length === 0 && <Empty>{data.canWrite ? "Nenhum scrap ainda. Deixe o primeiro!" : "Nenhum scrap ainda."}</Empty>}
             <View>
               {items.map((s, i) => (
                 <ScrapRow

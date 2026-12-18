@@ -3,7 +3,7 @@ import { Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { usePageTitle } from "@/state/use-page-title";
-import { MAX_WIDTH, space, useLayout, useTheme } from "@/theme";
+import { space, useLayout, useTheme } from "@/theme";
 
 interface Props {
   /** Nome da página na aba do navegador. */
@@ -68,7 +68,7 @@ export function Page({ title, left, right, children }: Props) {
 const GAP = 10;
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  body: { width: "100%", maxWidth: MAX_WIDTH, alignSelf: "center", padding: GAP },
+  body: { width: "100%", padding: GAP },
   columns: { gap: GAP },
   stack: { flexDirection: "column" },
   row: { flexDirection: "row", alignItems: "flex-start" },

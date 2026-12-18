@@ -66,7 +66,7 @@ Buckets públicos `avatars`, `wall` (fotos de recados) e `photos`, em `<id da co
 
 ## Web
 
-- **Entrada e cadastro em HTML.** `public/index.html` já traz as telas de login e de cadastro prontas, por isso elas abrem rápido. `scripts/pos-build.mjs` faz o app carregar só no primeiro toque, tecla ou foco. Quando a tela do app monta, ela lê o que foi digitado (`src/services/entry-html.ts`), assume o lugar e, se a pessoa já tinha enviado, envia. Com sessão aberta, ou em outro endereço, o app carrega na hora.
+- **Entrada e cadastro em HTML.** `public/index.html` já traz a tela de login e o aviso de cadastro (sem link de convite não há formulário) prontos, por isso abrem rápido. `scripts/pos-build.mjs` faz o app carregar só no primeiro toque, tecla ou foco. Quando a tela do app monta, ela lê o que foi digitado (`src/services/entry-html.ts`), assume o lugar e, se a pessoa já tinha enviado, envia. Com sessão aberta, ou em outro endereço, o app carrega na hora.
 - **Termos e privacidade em HTML.** O mesmo script lê `src/domain/legal.ts` e gera `dist/legal/*/index.html`, sem o app. Dentro do app, as rotas `legal/*` mostram o mesmo texto. A Vercel serve o arquivo pronto antes de aplicar o rewrite para `index.html`.
 - **Service worker** (`public/sw.js`): arquivos com hash no nome vêm do cache; páginas vêm da rede, com cópia de reserva depois de 3 s. Também mostra os avisos e abre o endereço ao tocar.
 - **Ícones de interface.** `assets/fonts/icons.ttf` é um recorte dos Material Symbols. Ícone novo: `node scripts/build-icon-font.mjs` (precisa de `pip install fonttools`). O teste `icon-glyphs.test.ts` acusa quando falta.
@@ -75,9 +75,9 @@ Buckets públicos `avatars`, `wall` (fotos de recados) e `photos`, em `<id da co
 ## Convites
 
 - Só entra quem tem convite. A regra mora em `handle_new_user` (`supabase/convites.sql`), o gatilho que cria o perfil: quando a conta chega pelo Auth (`session_user = 'supabase_auth_admin'`), sem convite válido a conta não nasce. SQL direto no banco (cópias, testes) não passa por ali.
-- O convite vem no cadastro em `raw_user_meta_data.invite`. `claim_invite` trava a linha (`for update`), então dois cadastros com o mesmo link não entram os dois. Convite de quem foi suspenso deixa de valer.
+- O convite vem no cadastro em `raw_user_meta_data.invite`. Cada conta tem um link só, sem validade, que `my_invite()` cria na primeira vez. No total, 3 pessoas entram pelos convites de uma conta (`invite_uses()`, contadas em `invited_count`, que soma também links antigos); sem vaga, `my_invite()` não devolve link. `claim_invite` trava o convite e a conta de quem convidou, então cadastros ao mesmo tempo não passam do limite. Convite de quem foi suspenso deixa de valer.
 - Quem entrou por convite de um membro já vira amigo dele. Se a lista de quem convidou estiver lotada, a conta nasce sem a amizade.
-- A equipe não tem limite de links. Para criar usuário pelo painel, `admin-users` pede um convite de uso único a `staff_invite()`, que só a chave de serviço chama. Os dados de exemplo fazem o mesmo.
+- A equipe tem o mesmo limite no próprio link. Para criar usuário pelo painel, `admin-users` pede um convite de uso único a `staff_invite()`, que só a chave de serviço chama. Os dados de exemplo fazem o mesmo.
 - Os convites de licença antigos (sem `created_by`) continuam valendo até vencer.
 
 ## Acesso

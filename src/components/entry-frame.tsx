@@ -10,7 +10,7 @@ import { Logo } from "./logo";
 import { TextLink } from "./text-link";
 
 const PITCH = [
-  ["Reencontre", "os amigos de sempre e deixe um recado na página deles"],
+  ["Reencontre", "os amigos de sempre e deixe um scrap na página deles"],
   ["Participe", "de comunidades sobre tudo o que você gosta"],
   ["Guarde", "fotos, vídeos e depoimentos em um lugar só seu"],
 ] as const;

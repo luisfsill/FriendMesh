@@ -22,7 +22,7 @@ export const TERMS: LegalDocument = {
     {
       title: "1. O que é o Kutuko",
       paragraphs: [
-        `O Kutuko é uma rede social com perfis, recados, depoimentos, comunidades, fotos, vídeos e mensagens. Ele é oferecido por ${LEGAL_OWNER}.`,
+        `O Kutuko é uma rede social com perfis, scraps, depoimentos, comunidades, fotos, vídeos e mensagens. Ele é oferecido por ${LEGAL_OWNER}.`,
         "Ao criar uma conta, você concorda com estes termos. Se não concordar, não use o Kutuko.",
       ],
     },
@@ -36,7 +36,7 @@ export const TERMS: LegalDocument = {
     {
       title: "3. Sua conta",
       paragraphs: [
-        "O Kutuko é só por convite: para criar a conta, você precisa de um link de quem já está aqui. Quem entra pelo seu link vira seu amigo, e você pode cancelar um link que ainda não foi usado.",
+        "O Kutuko é só por convite: para criar a conta, você precisa de um link de quem já está aqui. Cada conta tem um link de convite, que serve para 3 pessoas; depois disso, ela não convida mais ninguém. Quem entra pelo seu link vira seu amigo.",
         "Você precisa de um e-mail válido e de uma senha. Mantenha a senha em segredo: você responde pelo que for feito com a sua conta.",
         "Escolha um @ único e use um nome que não se passe por outra pessoa nem pela equipe do Kutuko.",
         "Você pode excluir a conta a qualquer momento em Configurações.",
@@ -60,7 +60,7 @@ export const TERMS: LegalDocument = {
     {
       title: "6. Denúncias e suspensão",
       paragraphs: [
-        "Todo perfil, recado, foto, comunidade e mensagem tem um botão de denúncia. A equipe lê cada uma e pode apagar o conteúdo ou suspender a conta. Quem foi denunciado não fica sabendo quem denunciou.",
+        "Todo perfil, scrap, foto, comunidade e mensagem tem um botão de denúncia. A equipe lê cada uma e pode apagar o conteúdo ou suspender a conta. Quem foi denunciado não fica sabendo quem denunciou.",
         `Se a sua conta foi suspensa e você acha que foi engano, escreva para ${LEGAL_CONTACT}.`,
       ],
     },
@@ -108,7 +108,7 @@ export const PRIVACY: LegalDocument = {
       paragraphs: [
         "Da conta: e-mail, senha (guardada de forma protegida; nem nós conseguimos lê-la), nome, @ e data de nascimento.",
         "Do perfil: a foto e os campos que você preencher. Todos são opcionais.",
-        "Do uso: recados, depoimentos, mensagens, fotos, vídeos, comentários, amizades, grupos, votos, paqueras, comunidades, visitas a perfis e denúncias.",
+        "Do uso: scraps, depoimentos, mensagens, fotos, vídeos, comentários, amizades, grupos, votos, paqueras, comunidades, visitas a perfis e denúncias.",
         "Do convite: quem convidou você e os links que você gerou, com quem entrou por eles.",
         "Do aceite: a data e a versão destes documentos quando você os aceitou.",
       ],
@@ -123,7 +123,7 @@ export const PRIVACY: LegalDocument = {
       title: "4. Quem vê o quê",
       paragraphs: [
         "Nome, @, foto, número de amigos, fãs, comunidades e depoimentos aceitos aparecem para qualquer pessoa com conta. Em cada campo do perfil você escolhe: todos, amigos ou só eu. A sua idade começa visível só para você.",
-        "Sua página de recados é aberta para quem tem conta. Em Configurações você pode deixar só para amigos, tanto para ler quanto para escrever.",
+        "Sua página de scraps é aberta para quem tem conta. Em Configurações você pode deixar só para amigos, tanto para ler quanto para escrever.",
         "Álbuns podem ser só para amigos. Mesmo assim, quem tiver o endereço direto de uma foto consegue abri-la: ele é longo e aleatório, mas não é protegido por senha.",
         "Mensagens são só entre as duas pessoas. A equipe do Kutuko lê uma mensagem se quem a recebeu denunciar.",
         "Ao visitar um perfil, seu nome aparece para a pessoa por 30 dias. Para visitar sem aparecer, desligue as visitas em Configurações; nesse caso você também não vê quem visitou você.",
@@ -150,7 +150,7 @@ export const PRIVACY: LegalDocument = {
       title: "7. Por quanto tempo",
       paragraphs: [
         "Enquanto a sua conta existir. Visitas e atualizações são apagadas depois de 30 dias.",
-        "Ao excluir a conta, apagamos perfil, recados, depoimentos, mensagens, fotos e votos. Os tópicos que você abriu em comunidades ficam sem o seu nome e sem o texto, para não apagar as respostas dos outros. A cópia do texto de uma denúncia fica guardada pela equipe.",
+        "Ao excluir a conta, apagamos perfil, scraps, depoimentos, mensagens, fotos e votos. Os tópicos que você abriu em comunidades ficam sem o seu nome e sem o texto, para não apagar as respostas dos outros. A cópia do texto de uma denúncia fica guardada pela equipe.",
       ],
     },
     {

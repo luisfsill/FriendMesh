@@ -17,7 +17,7 @@ import { confirm } from "@/state/use-sign-out";
 import { space } from "@/theme";
 
 const KIND: Record<ReportKind, string> = {
-  profile: "perfil", scrap: "recado", testimonial: "depoimento", photo: "foto", photo_comment: "comentário de foto", community: "comunidade", topic: "tópico", reply: "resposta no fórum", message: "mensagem privada",
+  profile: "perfil", scrap: "scrap", testimonial: "depoimento", photo: "foto", photo_comment: "comentário de foto", community: "comunidade", topic: "tópico", reply: "resposta no fórum", message: "mensagem privada",
 };
 
 function ReportRow({ report: r, index, open, act }: { report: Report; index: number; open: boolean; act: (what: "archive" | "delete" | "suspend") => void }) {

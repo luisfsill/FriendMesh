@@ -47,9 +47,9 @@ export async function uploadAvatar(userId: string, asset: ImagePicker.ImagePicke
   await removeFile(previous);
 }
 
-/** A default avatar (`preset:<id>`), or null for the person icon; an uploaded photo it replaces is deleted. */
-export async function setPresetAvatar(preset: string | null, previous: string | null): Promise<void> {
-  const saved = await requireSupabase().rpc("set_my_avatar", { url: preset });
+/** Back to the silhouette; the uploaded photo is deleted. */
+export async function removeAvatar(previous: string | null): Promise<void> {
+  const saved = await requireSupabase().rpc("set_my_avatar", { url: null });
   if (saved.error) throw serviceError(saved.error);
   await removeFile(previous);
 }

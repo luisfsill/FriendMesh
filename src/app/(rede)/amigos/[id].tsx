@@ -86,7 +86,7 @@ function QuickLinks({ id }: { id: string }) {
   return (
     <>
       <TextLink href={`/recados/${id}`} variant="footnote" style={style}>
-        deixar recado
+        deixar scrap
       </TextLink>
       <TextLink href={`/mensagens/${id}`} variant="footnote" style={style}>
         enviar mensagem

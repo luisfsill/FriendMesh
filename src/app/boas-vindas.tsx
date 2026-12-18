@@ -107,7 +107,7 @@ function Closed({ title, text }: { title: string; text: string }) {
   const signOut = useSignOut();
   const action = useAction();
   const remove = () =>
-    confirm("Excluir a conta?", "Seus dados, recados e fotos são apagados e não há como desfazer.", "Excluir", () =>
+    confirm("Excluir a conta?", "Seus dados, scraps e fotos são apagados e não há como desfazer.", "Excluir", () =>
       void action.run(async () => {
         const result = await deleteAccount();
         if (!result.ok) throw new Error(result.message);

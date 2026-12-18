@@ -1,9 +1,10 @@
 import { type Href, Link, router } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, TextInput, View, type ViewStyle } from "react-native";
+import { Pressable, StyleSheet, TextInput, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Circle, Path } from "react-native-svg";
 
-import { HIT, MAX_WIDTH, radius, space, useInputType, useLayout, useTheme } from "@/theme";
+import { HIT, radius, space, useInputType, useLayout, useTheme } from "@/theme";
 
 import { AppText } from "./app-text";
 import { Logo } from "./logo";
@@ -14,6 +15,8 @@ interface Props {
   links: readonly { label: string; href: Href; news?: number }[];
   path: string;
   onSignOut: () => void;
+  /** E-mail da conta aberta, ao lado do Sair (no celular não cabe). */
+  email?: string;
   /** Sem conta aberta: só a logo e os links. */
   bare?: boolean;
 }
@@ -31,30 +34,40 @@ function News({ n }: { n: number }) {
   );
 }
 
-function Search() {
+/** A busca com a lupa ao lado. `onBar`: na barra azul (lupa branca); fora dela, lupa azul. */
+function Search({ onBar }: { onBar?: boolean }) {
   const { colors } = useTheme();
+  const glass = onBar ? colors.onAccent : colors.accentText;
   const type = useInputType();
   const [q, setQ] = useState("");
   const go = () => {
     if (q.trim() !== "") router.push({ pathname: "/busca", params: { q: q.trim() } });
   };
   return (
-    <TextInput
-      value={q}
-      onChangeText={setQ}
-      onSubmitEditing={go}
-      placeholder="pesquisar"
-      placeholderTextColor={colors.secondaryLabel}
-      accessibilityLabel="Pesquisar pessoas, comunidades e tópicos"
-      returnKeyType="search"
-      inputMode="search"
-      style={[type, styles.search, { color: colors.label, backgroundColor: colors.surface, borderColor: colors.barEdge }]}
-    />
+    <View style={styles.searchRow}>
+      <TextInput
+        value={q}
+        onChangeText={setQ}
+        onSubmitEditing={go}
+        placeholder="pesquisar"
+        placeholderTextColor={colors.secondaryLabel}
+        accessibilityLabel="Pesquisar pessoas, comunidades e tópicos"
+        returnKeyType="search"
+        inputMode="search"
+        style={[type, styles.search, { color: colors.label, backgroundColor: colors.surface, borderColor: colors.barEdge }]}
+      />
+      <Pressable accessibilityRole="button" accessibilityLabel="Pesquisar" onPress={go} hitSlop={8} style={({ pressed }) => [styles.glass, { opacity: pressed ? 0.6 : 1 }]}>
+        <Svg width={16} height={16} viewBox="0 0 16 16">
+          <Circle cx={6.5} cy={6.5} r={4.75} stroke={glass} strokeWidth={2} fill="none" />
+          <Path d="M10 10l4.5 4.5" stroke={glass} strokeWidth={2.4} strokeLinecap="round" />
+        </Svg>
+      </Pressable>
+    </View>
   );
 }
 
 /** A barra azul de todas as páginas. No celular ocupa duas linhas: logo e busca, depois os links. */
-export function TopBar({ links, path, onSignOut, bare }: Props) {
+export function TopBar({ links, path, onSignOut, email, bare }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const phone = useLayout() === "phone";
@@ -85,7 +98,12 @@ export function TopBar({ links, path, onSignOut, bare }: Props) {
       <View role="banner" style={{ backgroundColor: colors.surface, paddingTop: insets.top }}>
         <View style={styles.phoneTop}>
           {logo}
-          {!bare && <Search />}
+          {!bare && (
+            <View style={styles.phoneTools}>
+              <TextAction label="Sair" onPress={onSignOut} />
+              <Search />
+            </View>
+          )}
         </View>
         <View style={[gradient(colors.barTop, colors.barDeep), styles.edge, { borderColor: colors.barEdge }]}>{nav}</View>
       </View>
@@ -97,11 +115,16 @@ export function TopBar({ links, path, onSignOut, bare }: Props) {
         {logo}
         {nav}
         {!bare && (
-          <View>
+          <View style={styles.account}>
+            {!!email && (
+              <AppText variant="footnote" color="onAccent" numberOfLines={1} style={styles.email}>
+                {email}
+              </AppText>
+            )}
             <TextAction label="Sair" color="onAccent" onPress={onSignOut} />
           </View>
         )}
-        {!bare && <Search />}
+        {!bare && <Search onBar />}
       </View>
     </View>
   );
@@ -109,8 +132,9 @@ export function TopBar({ links, path, onSignOut, bare }: Props) {
 
 const styles = StyleSheet.create({
   edge: { borderBottomWidth: 1 },
-  row: { width: "100%", maxWidth: MAX_WIDTH, alignSelf: "center", flexDirection: "row", alignItems: "center", gap: space.lg, paddingHorizontal: 10, minHeight: 34 },
+  row: { width: "100%", flexDirection: "row", alignItems: "center", gap: space.lg, paddingHorizontal: 10, minHeight: 34 },
   phoneTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.lg, paddingHorizontal: 10, minHeight: HIT + 4 },
+  phoneTools: { flexDirection: "row", alignItems: "center", gap: space.md },
   logoLink: { alignSelf: "stretch", display: "flex" },
   logo: { flex: 1, justifyContent: "center", paddingHorizontal: 10 },
   nav: { flex: 1, flexDirection: "row", gap: space.lg },
@@ -121,5 +145,9 @@ const styles = StyleSheet.create({
   on: { fontWeight: "700" },
   news: { minWidth: 16, height: 16, borderRadius: radius.pill, paddingHorizontal: 4, alignItems: "center", justifyContent: "center" },
   newsText: { color: "#FFFFFF", fontWeight: "700", fontSize: 10, lineHeight: 13 },
+  account: { flexDirection: "row", alignItems: "center", gap: space.md, flexShrink: 1 },
+  email: { fontWeight: "700", flexShrink: 1 },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  glass: { padding: 2 },
   search: { width: 150, minHeight: 24, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 3 },
 });

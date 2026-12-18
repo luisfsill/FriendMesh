@@ -5,9 +5,10 @@
 alter table public.invites add column if not exists created_by uuid references auth.users (id) on delete cascade;
 create index if not exists invites_created_by on public.invites (created_by, created_at desc);
 
--- Convites abertos ao mesmo tempo por membro (a equipe não tem limite) e validade de cada link.
-create or replace function public.invite_open_limit() returns int language sql immutable set search_path = '' as $$ select 5 $$;
-create or replace function public.invite_days() returns int language sql immutable set search_path = '' as $$ select 7 $$;
+-- Cada conta tem um link só, que serve para até 3 pessoas. Depois das 3, a conta não convida mais ninguém: quem chegar
+-- depois precisa do convite de outro amigo. A equipe cria contas pelo painel (staff_invite), fora dessa conta.
+create or replace function public.invite_uses() returns int language sql immutable set search_path = '' as $$ select 3 $$;
+drop function if exists public.invite_open_limit(), public.invite_days(), public.create_invite(), public.my_invites(), public.cancel_invite(text);
 
 -- 10 letras e números sem os que se confundem (0/O, 1/I/L), sorteados com bytes aleatórios de verdade.
 create or replace function public.new_invite_code()
@@ -30,13 +31,21 @@ begin
 end;
 $$;
 
--- Vale se existe, não venceu, ainda tem vaga e quem convidou continua na rede (não suspenso nem menor de idade).
+-- Quantas contas já entraram pelos convites desta pessoa (somando links antigos, de antes do link único).
+create or replace function public.invited_count(who uuid)
+returns int language sql stable security definer set search_path = ''
+as $$
+  select count(*)::int from public.invite_redemptions r join public.invites i on i.code = r.code where i.created_by = who;
+$$;
+
+-- Vale se existe, não venceu, ainda tem vaga e quem convidou continua na rede (não suspenso nem menor de idade) e não
+-- chegou às 3 pessoas.
 create or replace function public.invite_usable(i public.invites)
 returns boolean language sql stable security definer set search_path = ''
 as $$
   select i.expires_at > now()
     and (select count(*) from public.invite_redemptions r where r.code = i.code) < i.max_uses
-    and (i.created_by is null or not public.hidden_account(i.created_by));
+    and (i.created_by is null or (not public.hidden_account(i.created_by) and public.invited_count(i.created_by) < public.invite_uses()));
 $$;
 
 -- Gasta a vaga para a conta nova: {"days": n | null, "by": quem convidou | null}, ou null se não vale.
@@ -49,6 +58,10 @@ declare
   i public.invites;
 begin
   select * into i from public.invites where code = c for update;
+  -- Dois links da mesma pessoa usados ao mesmo tempo também esperam a vez, para a conta não passar de 3.
+  if i.created_by is not null then
+    perform pg_advisory_xact_lock(hashtextextended('invite:' || i.created_by::text, 0));
+  end if;
   if i.code is null or not public.invite_usable(i) or exists (select 1 from public.invite_redemptions where code = c and user_id = uid) then
     return null;
   end if;
@@ -96,65 +109,33 @@ $$;
 
 -- Funções do app ----------------------------------------------------------------------------------
 
-create or replace function public.create_invite()
+-- O meu convite: o link (criado na primeira vez), quantas pessoas já entraram, o limite e quem entrou. Sem vaga, o
+-- link não vem: a página só mostra quem entrou.
+create or replace function public.my_invite()
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
 declare
   me uuid := public.require_member();
+  used int;
   c text;
-  until timestamptz := now() + make_interval(days => public.invite_days());
 begin
   perform pg_advisory_xact_lock(hashtextextended('invite:' || me::text, 0));
-  if not public.is_admin() and (
-    select count(*) from public.invites i
-    where i.created_by = me and i.expires_at > now() and not exists (select 1 from public.invite_redemptions r where r.code = i.code)
-  ) >= public.invite_open_limit() then
-    raise exception 'Você já tem % convites abertos. Espere alguém usar um, ou cancele.', public.invite_open_limit() using errcode = '42501';
+  used := public.invited_count(me);
+  if used < public.invite_uses() then
+    select i.code into c from public.invites i where i.created_by = me and i.expires_at = 'infinity' order by i.created_at limit 1;
+    if c is null then
+      c := public.new_invite_code();
+      insert into public.invites (code, days, max_uses, expires_at, created_by) values (c, null, public.invite_uses(), 'infinity', me);
+    end if;
   end if;
-  c := public.new_invite_code();
-  insert into public.invites (code, days, max_uses, expires_at, created_by) values (c, null, 1, until, me);
-  return jsonb_build_object('code', c, 'created_at', now(), 'expires_at', until, 'status', 'open');
-end;
-$$;
-
--- Os meus convites: abertos, usados (com quem entrou) e os vencidos dos últimos 30 dias.
-create or replace function public.my_invites()
-returns jsonb language plpgsql stable security definer set search_path = ''
-as $$
-declare me uuid := public.require_member();
-begin
   return jsonb_build_object(
-    'limit', case when public.is_admin() then null else public.invite_open_limit() end,
-    'items', coalesce((
-      select jsonb_agg(jsonb_build_object(
-        'code', x.code, 'created_at', x.created_at, 'expires_at', x.expires_at, 'used_at', x.used_at,
-        'status', case when x.used_at is not null then 'used' when x.expires_at <= now() then 'expired' else 'open' end,
-        'person', case when x.user_id is not null and not public.hidden_account(x.user_id) then (
-          select jsonb_build_object('id', p.id, 'name', p.name, 'username', p.username) from public.profiles p where p.id = x.user_id
-        ) end
-      ) order by x.created_at desc)
-      from (
-        select i.code, i.created_at, i.expires_at, r.used_at, r.user_id from public.invites i
-        left join public.invite_redemptions r on r.code = i.code
-        where i.created_by = me and (r.code is not null or i.expires_at > now() - interval '30 days')
-        order by i.created_at desc limit 50
-      ) x
+    'code', c, 'used', used, 'limit', public.invite_uses(),
+    'people', coalesce((
+      select jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'username', p.username) order by r.used_at)
+      from public.invite_redemptions r join public.invites i on i.code = r.code join public.profiles p on p.id = r.user_id
+      where i.created_by = me and not public.hidden_account(r.user_id)
     ), '[]')
   );
-end;
-$$;
-
-create or replace function public.cancel_invite(invite_code text)
-returns void language plpgsql security definer set search_path = ''
-as $$
-declare me uuid := public.require_member();
-begin
-  delete from public.invites i
-  where i.code = upper(regexp_replace(coalesce(invite_code, ''), '[^A-Za-z0-9]', '', 'g')) and i.created_by = me
-    and not exists (select 1 from public.invite_redemptions r where r.code = i.code);
-  if not found then
-    raise exception 'Convite não encontrado ou já usado.' using errcode = '42501';
-  end if;
 end;
 $$;
 
@@ -173,11 +154,11 @@ $$;
 do $$
 declare f text;
 begin
-  foreach f in array array['invite_open_limit()', 'invite_days()', 'new_invite_code()', 'invite_usable(public.invites)', 'claim_invite(text, uuid)', 'handle_new_user()', 'staff_invite()'] loop
+  foreach f in array array['invite_uses()', 'invited_count(uuid)', 'new_invite_code()', 'invite_usable(public.invites)', 'claim_invite(text, uuid)', 'handle_new_user()', 'staff_invite()'] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated', f);
   end loop;
   grant execute on function public.staff_invite() to service_role;
-  foreach f in array array['create_invite()', 'my_invites()', 'cancel_invite(text)'] loop
+  foreach f in array array['my_invite()'] loop
     execute format('revoke execute on function public.%s from public, anon', f);
     execute format('grant execute on function public.%s to authenticated', f);
   end loop;
