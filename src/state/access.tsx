@@ -96,7 +96,7 @@ export function AccessProvider({ userId, children }: { userId: string | null; ch
       profile,
       ready,
       offline,
-      // O Linko é gratuito: toda conta com perfil usa a rede.
+      // O Friend Mesh é gratuito: toda conta com perfil usa a rede.
       hasAccess: profile !== null,
       isAdmin: profile?.role === "admin",
       refresh,

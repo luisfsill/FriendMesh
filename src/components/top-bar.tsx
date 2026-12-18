@@ -15,7 +15,7 @@ interface Props {
   links: readonly { label: string; href: Href; news?: number }[];
   path: string;
   onSignOut: () => void;
-  /** E-mail da conta aberta, ao lado do Sair (no celular não cabe). */
+  /** E-mail da conta aberta, ao lado do Sair (só na tela larga: nas outras não cabe). */
   email?: string;
   /** Sem conta aberta: só a logo e os links. */
   bare?: boolean;
@@ -70,7 +70,8 @@ function Search({ onBar }: { onBar?: boolean }) {
 export function TopBar({ links, path, onSignOut, email, bare }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const phone = useLayout() === "phone";
+  const layout = useLayout();
+  const phone = layout === "phone";
   const nav = (
     <View role="navigation" aria-label="Principal" style={[styles.nav, phone && styles.navPhone]}>
       {links.map((link) => {
@@ -87,9 +88,9 @@ export function TopBar({ links, path, onSignOut, email, bare }: Props) {
     </View>
   );
   const logo = (
-    <Link href="/" accessibilityLabel="Linko, página inicial" style={styles.logoLink}>
-      <View style={[styles.logo, { backgroundColor: colors.surface }]}>
-        <Logo height={phone ? 26 : 22} />
+    <Link href="/" accessibilityLabel="Friend Mesh, página inicial" style={styles.logoLink}>
+      <View style={[styles.logo, phone && styles.logoPhone, { backgroundColor: colors.surface }]}>
+        <Logo height={phone ? 20 : 22} />
       </View>
     </Link>
   );
@@ -116,7 +117,7 @@ export function TopBar({ links, path, onSignOut, email, bare }: Props) {
         {nav}
         {!bare && (
           <View style={styles.account}>
-            {!!email && (
+            {layout === "desktop" && !!email && (
               <AppText variant="footnote" color="barText" numberOfLines={1} style={styles.email}>
                 {email}
               </AppText>
@@ -134,11 +135,12 @@ const styles = StyleSheet.create({
   edge: { borderBottomWidth: 1 },
   row: { width: "100%", flexDirection: "row", alignItems: "center", gap: space.lg, paddingHorizontal: 10, minHeight: 34 },
   phoneTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.lg, paddingHorizontal: 10, minHeight: HIT + 4 },
-  phoneTools: { flexDirection: "row", alignItems: "center", gap: space.md },
+  phoneTools: { flexDirection: "row", alignItems: "center", gap: space.md, flexShrink: 1 },
   logoLink: { alignSelf: "stretch", display: "flex" },
   logo: { flex: 1, justifyContent: "center", paddingHorizontal: 10 },
-  nav: { flex: 1, flexDirection: "row", gap: space.lg },
-  navPhone: { flex: undefined, gap: 0, justifyContent: "space-between", paddingHorizontal: space.xs },
+  logoPhone: { paddingHorizontal: 0 },
+  nav: { flexGrow: 1, flexShrink: 0, flexDirection: "row", gap: space.lg },
+  navPhone: { gap: 0, justifyContent: "space-between", paddingHorizontal: space.xs },
   item: { flexDirection: "row", alignItems: "center", gap: 4 },
   itemPhone: { minHeight: HIT - 2, paddingHorizontal: space.sm },
   link: { paddingVertical: 6 },
@@ -147,7 +149,7 @@ const styles = StyleSheet.create({
   newsText: { color: "#FFFFFF", fontWeight: "700", fontSize: 10, lineHeight: 13 },
   account: { flexDirection: "row", alignItems: "center", gap: space.md, flexShrink: 1 },
   email: { fontWeight: "700", flexShrink: 1 },
-  searchRow: { flexDirection: "row", alignItems: "center", gap: 4 },
+  searchRow: { flexDirection: "row", alignItems: "center", gap: 4, flexShrink: 1 },
   glass: { padding: 2 },
-  search: { width: 150, minHeight: 24, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 3 },
+  search: { width: 150, minWidth: 0, flexShrink: 1, minHeight: 24, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 3 },
 });

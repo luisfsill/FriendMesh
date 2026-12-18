@@ -1,4 +1,4 @@
-// Ícones próprios, coloridos, de 16 px. Desenhados para o Linko.
+// Ícones próprios, coloridos, de 16 px. Desenhados para o Friend Mesh.
 
 const svg = (body: string) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">${body}</svg>`;
 const STAR = `<path d="M8 1l2.1 4.6 5 .6-3.7 3.4 1 4.9L8 12l-4.4 2.5 1-4.9L.9 6.2l5-.6z"`;

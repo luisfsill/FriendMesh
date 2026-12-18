@@ -12,8 +12,8 @@ export interface ShownBadge {
 
 /** O nome de cada selo, as metas de cada nível e o que ele diz com o mouse em cima. */
 export const BADGES: Record<BadgeKey, { name: string; goals: readonly number[]; hint: (goal: number) => string; task: (goal: number) => string }> = {
-  staff: { name: "Fundador", goals: [], hint: () => "Fundador do Linko", task: () => "Você é fundador do Linko. Este selo aparece sempre." },
-  convites: { name: "Trouxe a turma", goals: [3], hint: (g) => `Convidou ${g} amigos para o Linko`, task: (g) => `Convide ${g} pessoas que criem conta pelo seu link.` },
+  staff: { name: "Fundador", goals: [], hint: () => "Fundador do Friend Mesh", task: () => "Você é fundador do Friend Mesh. Este selo aparece sempre." },
+  convites: { name: "Trouxe a turma", goals: [3], hint: (g) => `Convidou ${g} amigos para o Friend Mesh`, task: (g) => `Convide ${g} pessoas que criem conta pelo seu link.` },
   amigos: { name: "Turma grande", goals: [100, 500, 1000], hint: (g) => `Tem ${num(g)} amigos`, task: (g) => `Tenha ${num(g)} amigos.` },
   scraps: { name: "Caixa cheia", goals: [100, 1000, 10000], hint: (g) => `Recebeu ${num(g)} scraps`, task: (g) => `Receba ${num(g)} scraps de outras pessoas.` },
   depoimentos: { name: "Querido(a)", goals: [5, 20, 50], hint: (g) => `Recebeu ${num(g)} depoimentos`, task: (g) => `Receba ${num(g)} depoimentos aprovados.` },
@@ -22,7 +22,7 @@ export const BADGES: Record<BadgeKey, { name: string; goals: readonly number[]; 
   fotos: { name: "Fotógrafo(a)", goals: [10, 100, 500], hint: (g) => `Enviou ${num(g)} fotos`, task: (g) => `Envie ${num(g)} fotos aos seus álbuns.` },
   forum: { name: "Boa de papo", goals: [10, 100, 1000], hint: (g) => `Escreveu ${num(g)} vezes nos fóruns`, task: (g) => `Escreva ${num(g)} tópicos ou respostas nos fóruns das comunidades.` },
   visitas: { name: "Popular", goals: [100, 1000, 10000], hint: (g) => `Teve ${num(g)} visitas no perfil`, task: (g) => `Receba ${num(g)} visitas no perfil (uma por pessoa por dia).` },
-  tempo: { name: "Da casa", goals: [30, 180, 365], hint: (g) => `Está no Linko há ${num(g)} dias`, task: (g) => `Esteja no Linko há ${num(g)} dias.` },
+  tempo: { name: "Da casa", goals: [30, 180, 365], hint: (g) => `Está no Friend Mesh há ${num(g)} dias`, task: (g) => `Esteja no Friend Mesh há ${num(g)} dias.` },
 };
 
 /** Os selos que evoluem: o nome de cada nível. */

@@ -42,7 +42,7 @@ export default function SignInScreen() {
 
   return (
     <EntryFrame
-      title="Entre no Linko com a sua conta"
+      title="Entre no Friend Mesh com a sua conta"
       aside={
         <>
           <AppText variant="body" align="center">

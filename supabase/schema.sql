@@ -1,4 +1,4 @@
--- Linko: cole tudo no SQL Editor do Supabase e clique em Run.
+-- Friend Mesh: cole tudo no SQL Editor do Supabase e clique em Run.
 -- Pode rodar de novo sem problema.
 
 -- "Excluir conta" no app: apaga o próprio usuário; todas as linhas dele caem junto (cascade). Os arquivos, o app apaga antes.

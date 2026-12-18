@@ -6,4 +6,4 @@ Disallow: /perfil/
 Disallow: /recados/
 Disallow: /foto
 
-Sitemap: https://habitushub.vercel.app/sitemap.xml
+Sitemap: https://linkohub.vercel.app/sitemap.xml

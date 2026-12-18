@@ -1,4 +1,4 @@
--- Linko: amigos (@usuário, busca, pedidos de amizade, bloqueio e quem pode ver quem).
+-- Friend Mesh: amigos (@usuário, busca, pedidos de amizade, bloqueio e quem pode ver quem).
 -- Rode DEPOIS de admin.sql (push.sql é opcional): cole tudo no SQL Editor do Supabase e clique em Run.
 -- Pode rodar de novo sem problema.
 -- As funções abaixo são o único caminho para uma conta ler dados de outra. Nenhuma devolve e-mail.
@@ -106,7 +106,7 @@ as $$
     when u is null or char_length(u) < 3 or char_length(u) > 20 then 'O @ precisa ter de 3 a 20 caracteres.'
     when u !~ '^[a-z0-9._]+$' or u ~ '^\.|\.$|\.\.' then
       'Use só letras minúsculas sem acento, números, ponto e sublinhado, sem ponto no começo, no fim ou repetido.'
-    when not admin and (n like '%linko%' or n like '%kutuko%' or n like '%habitus%' or n in (
+    when not admin and (n like '%friendmesh%' or n like '%linko%' or n like '%kutuko%' or n like '%habitus%' or n in (
       'admin', 'administrador', 'suporte', 'support', 'moderador', 'staff',
       'equipe', 'oficial', 'official', 'root', 'sistema', 'fundador'
     )) then 'Esse @ é reservado. Escolha outro.'
@@ -251,15 +251,15 @@ returns void language plpgsql stable security definer set search_path = ''
 as $$
 begin
   if not public.has_access() then
-    raise exception 'Renove seu plano para usar o Linko.' using errcode = '42501';
+    raise exception 'Renove seu plano para usar o Friend Mesh.' using errcode = '42501';
   end if;
   if exists (select 1 from public.profiles where id = auth.uid() and suspended_at is not null) then
-    raise exception 'Sua conta está suspensa. Fale com a equipe do Linko.' using errcode = '42501';
+    raise exception 'Sua conta está suspensa. Fale com a equipe do Friend Mesh.' using errcode = '42501';
   end if;
   if public.network_open() and exists (
     select 1 from public.profiles where id = auth.uid() and (birth_date is null or public.is_minor(birth_date))
   ) then
-    raise exception 'O Linko é só para maiores de 18 anos, com a data de nascimento informada.' using errcode = '42501';
+    raise exception 'O Friend Mesh é só para maiores de 18 anos, com a data de nascimento informada.' using errcode = '42501';
   end if;
 end;
 $$;
@@ -276,7 +276,7 @@ begin
     return;
   end if;
   insert into public.push_queue (user_id, id, send_at, title, body, url)
-  select target, 'social:' || kind || ':' || p.id, now(), 'Linko',
+  select target, 'social:' || kind || ':' || p.id, now(), 'Friend Mesh',
     replace(message, '{nome}', coalesce(nullif(trim(p.name), ''), '@' || p.username, 'Alguém')), queue_social_push.url
   from public.profiles p where p.id = auth.uid()
   on conflict (user_id, id) do update
@@ -447,7 +447,7 @@ begin
   insert into public.friend_request_log (requester, addressee, pushed_at)
   values (me, uid, case when push then now() end);
   if push then
-    perform public.queue_social_push(uid, 'request', '{nome} quer ser seu amigo no Linko', '/amigos/' || uid::text);
+    perform public.queue_social_push(uid, 'request', '{nome} quer ser seu amigo no Friend Mesh', '/amigos/' || uid::text);
   end if;
   return 'sent';
 end;

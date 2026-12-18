@@ -14,8 +14,8 @@ describe("selos", () => {
   });
 
   it("diz o que cada selo quer dizer", () => {
-    expect(badgeHint({ badge: "staff", level: 1 })).toBe("Fundador do Linko");
-    expect(badgeHint({ badge: "convites", level: 1 })).toBe("Convidou 3 amigos para o Linko");
+    expect(badgeHint({ badge: "staff", level: 1 })).toBe("Fundador do Friend Mesh");
+    expect(badgeHint({ badge: "convites", level: 1 })).toBe("Convidou 3 amigos para o Friend Mesh");
     expect(badgeHint({ badge: "scraps", level: 2 })).toBe("Recebeu 1.000 scraps (prata)");
   });
 

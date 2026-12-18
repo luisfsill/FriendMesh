@@ -69,7 +69,7 @@ export function usePersonMenu(head: PersonHead | null, current: PersonPage | nul
         label: "bloquear",
         icon: "bloquear",
         onPress: () =>
-          confirm("Bloquear esta pessoa?", `Você e ${name} deixam de se ver no Linko, e a amizade é desfeita. Para desbloquear, vá em Configurações.`, "Bloquear", () =>
+          confirm("Bloquear esta pessoa?", `Você e ${name} deixam de se ver no Friend Mesh, e a amizade é desfeita. Para desbloquear, vá em Configurações.`, "Bloquear", () =>
             void action.run(async () => {
               await blockUser(id);
               router.replace("/");

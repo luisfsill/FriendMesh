@@ -1,4 +1,4 @@
-// Linko: envia os avisos da fila (push_queue) por Web Push.
+// Friend Mesh: envia os avisos da fila (push_queue) por Web Push.
 // Roda no Supabase (Deno), chamada de minuto em minuto pelo pg_cron (supabase/push.sql).
 // Publique com "Verify JWT" desligado: ela só envia o que já venceu, então chamar de fora não adianta nada.
 import { createClient } from "npm:@supabase/supabase-js@2";

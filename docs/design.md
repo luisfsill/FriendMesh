@@ -39,7 +39,7 @@ Use `useLayout()` e `useWide()`. Não meça a janela nas telas.
 
 ## Marca
 
-- Logo "linko" em minúsculas e rosa: na fonte Paytone One (licença SIL Open Font, livre também para uso comercial), escolhida pelo dono entre as gratuitas, convertida em desenho com fontTools: o site não carrega a fonte. O desenho fica em dois lugares, `src/components/logo.tsx` e `public/index.html`. Os textos legais em HTML copiam o do `index.html`.
+- Logo "Friend Mesh", com F e M maiúsculos, em rosa: na fonte Paytone One (licença SIL Open Font, livre também para uso comercial), escolhida pelo dono entre as gratuitas, convertida em desenho com fontTools: o site não carrega a fonte. O desenho fica em dois lugares, `src/components/logo.tsx` e `public/index.html`. Os textos legais em HTML copiam o do `index.html`.
 - Ícone do app, por escolha do dono: o anel de progresso do ícone antigo, em rosa, vazio no meio e sobre branco. O trecho claro do anel faz parte do desenho: é o que o diferencia de um anel rosa inteiro, que era o ícone da rede que serviu de referência. Fonte em `assets/images/icon.svg`; `python scripts/icones.py` gera os PNGs, e `assets/expo.icon` (iOS 26) tem o anel como camada.
 - Ícones de 16 px coloridos e próprios: `src/components/pix-icons.ts`.
 

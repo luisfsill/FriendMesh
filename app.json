@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Linko",
-    "slug": "linko",
+    "name": "Friend Mesh",
+    "slug": "friendmesh",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
-    "scheme": "linko",
+    "scheme": "friendmesh",
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "br.com.linko.app",
+      "bundleIdentifier": "br.com.friendmesh.app",
       "supportsTablet": true,
       "infoPlist": {
         "CFBundleDevelopmentRegion": "pt-BR"
@@ -23,7 +23,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "br.com.linko.app"
+      "package": "br.com.friendmesh.app"
     },
     "web": {
       "output": "single",
@@ -52,7 +52,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "O Linko usa as fotos que você escolher no perfil, nos álbuns, nos recados e nas comunidades.",
+          "photosPermission": "O Friend Mesh usa as fotos que você escolher no perfil, nos álbuns, nos recados e nas comunidades.",
           "cameraPermission": false,
           "microphonePermission": false
         }

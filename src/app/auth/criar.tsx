@@ -21,7 +21,7 @@ function problemOf(form: Form, now: Date): { field: Field; message: string } | n
   if (!form.name.trim()) return { field: "name", message: "Digite seu nome." };
   const born = parseBirthDate(form.birth, now);
   if (!born) return { field: "birth", message: "Digite a data no formato dia/mês/ano." };
-  if (!isAdult(born, now)) return { field: "birth", message: `O Linko é só para maiores de ${ADULT} anos.` };
+  if (!isAdult(born, now)) return { field: "birth", message: `O Friend Mesh é só para maiores de ${ADULT} anos.` };
   if (!isValidEmail(form.email)) return { field: "email", message: "Digite um e-mail válido." };
   const checks = passwordChecks(form.password);
   if (!(checks.length && checks.letter && checks.number)) return { field: "password", message: "A senha precisa de 8+ caracteres, com letras e números." };
@@ -57,7 +57,7 @@ function InviteOnly({ checking, error }: { checking: boolean; error?: string }) 
         </>
       ) : (
         <>
-          <AppText variant="body">O Linko é só por convite.</AppText>
+          <AppText variant="body">O Friend Mesh é só por convite.</AppText>
           <AppText variant="body">Para criar a sua conta, peça um convite a um amigo que já está aqui. O link dele fica em convidar, no menu do perfil, e cada pessoa só convida 3.</AppText>
           <AppText variant="body">Quando o link chegar, é só tocar nele.</AppText>
         </>
@@ -94,7 +94,7 @@ function SignUpForm({ code, from }: { code: string; from: string | null }) {
   return (
     <EntryFrame title="Crie a sua conta" aside={SIGN_IN}>
       <AppText variant="subheadline" color="successText">
-        {from ? `Convite de ${from}. Vocês já entram como amigos.` : "Convite da equipe do Linko."}
+        {from ? `Convite de ${from}. Vocês já entram como amigos.` : "Convite da equipe do Friend Mesh."}
       </AppText>
       <AuthField label="Nome" value={form.name} onChangeText={(name) => set({ name: name.slice(0, 80) })} autoComplete="name" autoCapitalize="words" textContentType="name" error={errorOf("name")} />
       <AuthField label="Data de nascimento" value={form.birth} onChangeText={(birth) => set({ birth: maskDate(birth) })} placeholder="dia/mês/ano" inputMode="numeric" maxLength={10} error={errorOf("birth")} />

@@ -9,9 +9,9 @@ describe("usernameError", () => {
   it("aceita formato válido", () => expect(usernameError("joao.silva_2", false)).toBeNull());
   it.each(["jo", "a".repeat(21), ".joao", "joao.", "jo..ao", "joão", "jo ao", "JOAO"])("recusa %s", (u) =>
     expect(usernameError(u, false)).not.toBeNull());
-  it.each(["linko", "l1nk0", "li.nko", "linko_oficial", "kutuko", "kutuk0", "ku.tu.ko", "meulinko", "habitus", "h4bitus", "ha.bi.tus", "habitus_oficial", "meuhabitus", "admin", "4dm1n", "suporte", "fundador"])(
+  it.each(["friendmesh", "fr13nd.mesh", "friend_mesh", "linko", "l1nk0", "li.nko", "linko_oficial", "kutuko", "kutuk0", "ku.tu.ko", "meulinko", "habitus", "h4bitus", "ha.bi.tus", "habitus_oficial", "meuhabitus", "admin", "4dm1n", "suporte", "fundador"])(
     "reserva %s para usuário comum", (u) => expect(usernameError(u, false)).toMatch(/reservado/i));
-  it("libera reservados para admin", () => expect(usernameError("linko", true)).toBeNull());
+  it("libera reservados para admin", () => expect(usernameError("friendmesh", true)).toBeNull());
   it("não confunde nomes comuns", () => expect(usernameError("rootbeer", false)).toBeNull()); // só igual a "root" é reservado
 });
 describe("usernameCandidates", () => {
@@ -19,7 +19,7 @@ describe("usernameCandidates", () => {
   it("acrescenta números depois", () => expect(usernameCandidates("João Silva").slice(1, 3)).toEqual(["joao.silva2", "joao.silva3"]));
   it("corta em 20 contando o número", () => expect(usernameCandidates("Maximiliano Albuquerque").every((u) => u.length <= 20)).toBe(true));
   it("nome vazio ou curto ainda sugere", () => expect(usernameCandidates("")[0]).toBe("usuario"));
-  it("pula reservados", () => expect(usernameCandidates("Linko")[0]).not.toMatch(/linko/));
+  it("pula reservados", () => expect(usernameCandidates("Friend Mesh")[0]).not.toMatch(/mesh/));
   it("devolve 10 sugestões", () => expect(usernameCandidates("João Silva")).toHaveLength(10));
 });
 describe("normalizeQuery", () => {

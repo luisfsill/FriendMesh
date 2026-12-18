@@ -1,6 +1,6 @@
-# Linko
+# Friend Mesh
 
-> Chamava-se Habitus. O repositório, o endereço `habitushub.vercel.app` e os nomes internos (`habitus:*` no armazenamento, `habitus-push` no agendador, o contêiner local) continuam com o nome antigo de propósito: trocá-los quebraria o que já está instalado.
+> Chamava-se Habitus e, depois, Kutuko e Linko. O site fica em `linkohub.vercel.app` (antes `habitushub.vercel.app`, desativado). O repositório e os nomes internos (`habitus:*` no armazenamento, `habitus-push` no agendador, o contêiner local) continuam com o nome antigo de propósito: trocá-los quebraria o que já está instalado.
 
 Rede social no estilo das de 2007 a 2009: recados na página dos amigos, depoimentos com aprovação, fãs, confiável/legal/sexy, visitantes recentes, sorte de hoje, álbuns de fotos e comunidades com fórum, enquetes e eventos. Funciona no navegador do computador, do tablet e do celular, e pode ser instalada como app.
 

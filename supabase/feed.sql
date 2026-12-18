@@ -1,4 +1,4 @@
--- Linko: posts do feed do Início. O feed (home_page, em perfil.sql) junta estes posts às atualizações da rede toda.
+-- Friend Mesh: posts do feed do Início. O feed (home_page, em perfil.sql) junta estes posts às atualizações da rede toda.
 -- Rode DEPOIS de moderacao.sql. Pode rodar de novo sem problema.
 -- O texto segue as regras dos scraps: até 1024 caracteres visíveis, com formatação, e uma foto opcional da pasta "wall".
 

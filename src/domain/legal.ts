@@ -20,34 +20,34 @@ export const TERMS: LegalDocument = {
   version: TERMS_VERSION,
   sections: [
     {
-      title: "1. O que é o Linko",
+      title: "1. O que é o Friend Mesh",
       paragraphs: [
-        `O Linko é uma rede social com perfis, scraps, depoimentos, comunidades, fotos, vídeos e mensagens. Ele é oferecido por ${LEGAL_OWNER}.`,
-        "Ao criar uma conta, você concorda com estes termos. Se não concordar, não use o Linko.",
+        `O Friend Mesh é uma rede social com perfis, scraps, depoimentos, comunidades, fotos, vídeos e mensagens. Ele é oferecido por ${LEGAL_OWNER}.`,
+        "Ao criar uma conta, você concorda com estes termos. Se não concordar, não use o Friend Mesh.",
       ],
     },
     {
       title: "2. Só para maiores de 18 anos",
       paragraphs: [
-        "O Linko é só para quem tem 18 anos ou mais. Você informa a data de nascimento verdadeira ao criar a conta, e podemos pedir uma comprovação de idade.",
+        "O Friend Mesh é só para quem tem 18 anos ou mais. Você informa a data de nascimento verdadeira ao criar a conta, e podemos pedir uma comprovação de idade.",
         "Contas de menores de 18 anos são fechadas. Se você souber de uma, denuncie pelo botão \"denunciar\" do perfil.",
       ],
     },
     {
       title: "3. Sua conta",
       paragraphs: [
-        "O Linko é só por convite: para criar a conta, você precisa de um link de quem já está aqui. Cada conta tem um link de convite, que serve para 3 pessoas; depois disso, ela não convida mais ninguém. Quem entra pelo seu link vira seu amigo.",
+        "O Friend Mesh é só por convite: para criar a conta, você precisa de um link de quem já está aqui. Cada conta tem um link de convite, que serve para 3 pessoas; depois disso, ela não convida mais ninguém. Quem entra pelo seu link vira seu amigo.",
         "Você precisa de um e-mail válido e de uma senha. Mantenha a senha em segredo: você responde pelo que for feito com a sua conta.",
-        "Escolha um @ único e use um nome que não se passe por outra pessoa nem pela equipe do Linko.",
+        "Escolha um @ único e use um nome que não se passe por outra pessoa nem pela equipe do Friend Mesh.",
         "Você pode excluir a conta a qualquer momento em Configurações.",
       ],
     },
     {
       title: "4. O que você publica",
       paragraphs: [
-        "O que você escreve e as fotos que envia continuam sendo seus. Você nos autoriza a guardar e mostrar esse conteúdo para as pessoas que podem vê-lo, só para o Linko funcionar.",
+        "O que você escreve e as fotos que envia continuam sendo seus. Você nos autoriza a guardar e mostrar esse conteúdo para as pessoas que podem vê-lo, só para o Friend Mesh funcionar.",
         "Publique só o que você tem direito de publicar. Antes de enviar uma foto com outras pessoas, confirme que elas concordam.",
-        "Em comunidades que aceitam mensagens anônimas, seu nome não aparece para ninguém, nem para o dono. A equipe do Linko só vê o autor se houver denúncia.",
+        "Em comunidades que aceitam mensagens anônimas, seu nome não aparece para ninguém, nem para o dono. A equipe do Friend Mesh só vê o autor se houver denúncia.",
       ],
     },
     {
@@ -72,16 +72,16 @@ export const TERMS: LegalDocument = {
     },
     {
       title: "8. Disponibilidade",
-      paragraphs: ["Fazemos o possível para o Linko funcionar sempre, mas ele pode ficar fora do ar ou mudar. Guarde uma cópia das fotos que são importantes para você."],
+      paragraphs: ["Fazemos o possível para o Friend Mesh funcionar sempre, mas ele pode ficar fora do ar ou mudar. Guarde uma cópia das fotos que são importantes para você."],
     },
     {
       title: "9. Gratuito",
-      paragraphs: ["O Linko é gratuito para todos. Nada é cobrado de quem usa."],
+      paragraphs: ["O Friend Mesh é gratuito para todos. Nada é cobrado de quem usa."],
     },
     {
       title: "10. Mudanças e contato",
       paragraphs: [
-        "Se estes termos mudarem, avisaremos no Linko. Continuar usando depois do aviso significa aceitar a nova versão.",
+        "Se estes termos mudarem, avisaremos no Friend Mesh. Continuar usando depois do aviso significa aceitar a nova versão.",
         `Dúvidas: ${LEGAL_CONTACT}. Estes termos seguem as leis do Brasil.`,
       ],
     },
@@ -126,23 +126,23 @@ export const PRIVACY: LegalDocument = {
         "Sua página de scraps é aberta para quem tem conta. Em Configurações você pode deixar só para amigos, tanto para ler quanto para escrever.",
         "Os seus posts e as suas atualizações (fotos novas, comunidades, novas amizades e foto do perfil) aparecem no feed de toda a rede. Foto de álbum só para amigos aparece só para amigos. Em Configurações você tira as suas atualizações do feed.",
         "Álbuns podem ser só para amigos. Mesmo assim, quem tiver o endereço direto de uma foto consegue abri-la: ele é longo e aleatório, mas não é protegido por senha.",
-        "Mensagens são só entre as duas pessoas. A equipe do Linko lê uma mensagem se quem a recebeu denunciar.",
+        "Mensagens são só entre as duas pessoas. A equipe do Friend Mesh lê uma mensagem se quem a recebeu denunciar.",
         "Ao visitar um perfil, seu nome aparece para a pessoa por 30 dias. Para visitar sem aparecer, desligue as visitas em Configurações; nesse caso você também não vê quem visitou você.",
-        "Votos de confiável, legal e sexy entram só na média, que aparece a partir de 3 votos. O Linko nunca mostra o seu voto a ninguém. Uma paquera só é revelada se a outra pessoa também marcar você.",
+        "Votos de confiável, legal e sexy entram só na média, que aparece a partir de 3 votos. O Friend Mesh nunca mostra o seu voto a ninguém. Uma paquera só é revelada se a outra pessoa também marcar você.",
         "Para sair da busca e das listas de quem não é seu amigo, desligue \"Aparecer na busca\" em Configurações. Quem você bloqueia não vê você em lugar nenhum. Seu e-mail nunca aparece para ninguém.",
       ],
     },
     {
       title: "5. Para que usamos",
       paragraphs: [
-        "Só para o Linko funcionar: entrar na sua conta, mostrar o que você publica, avisar de novidades, conferir a idade mínima e cuidar das denúncias.",
+        "Só para o Friend Mesh funcionar: entrar na sua conta, mostrar o que você publica, avisar de novidades, conferir a idade mínima e cuidar das denúncias.",
         "Não vendemos seus dados, não mostramos anúncios e não os usamos para outra finalidade.",
       ],
     },
     {
       title: "6. Onde ficam",
       paragraphs: [
-        "No Supabase, o serviço que hospeda o Linko, que pode guardar os dados fora do Brasil. No seu aparelho ficam a sessão aberta e as suas preferências.",
+        "No Supabase, o serviço que hospeda o Friend Mesh, que pode guardar os dados fora do Brasil. No seu aparelho ficam a sessão aberta e as suas preferências.",
         "Os vídeos são do YouTube: ao tocar para assistir, o YouTube recebe dados do seu navegador.",
         "Se você ligar os avisos, o navegador recebe as notificações pelo serviço dele (do Google, da Apple ou da Mozilla).",
       ],
@@ -156,11 +156,11 @@ export const PRIVACY: LegalDocument = {
     },
     {
       title: "8. Seus direitos (LGPD)",
-      paragraphs: ["Você pode ver e corrigir seus dados no próprio Linko, excluir a conta em Configurações e pedir informações ou uma cópia dos seus dados pelo contato acima."],
+      paragraphs: ["Você pode ver e corrigir seus dados no próprio Friend Mesh, excluir a conta em Configurações e pedir informações ou uma cópia dos seus dados pelo contato acima."],
     },
     {
       title: "9. Mudanças",
-      paragraphs: ["Se esta política mudar, avisaremos no Linko antes de a mudança valer."],
+      paragraphs: ["Se esta política mudar, avisaremos no Friend Mesh antes de a mudança valer."],
     },
   ],
 };

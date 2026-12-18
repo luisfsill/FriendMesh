@@ -32,11 +32,11 @@ function BirthStep() {
   const born = parseBirthDate(typed, new Date());
   const save = () => {
     if (!born) return;
-    confirm("Confirma a data?", `Você nasceu em ${typed}? Depois de salvar, só a equipe do Linko consegue corrigir.`, "Confirmar", () => void action.run(() => setBirthDate(born)));
+    confirm("Confirma a data?", `Você nasceu em ${typed}? Depois de salvar, só a equipe do Friend Mesh consegue corrigir.`, "Confirmar", () => void action.run(() => setBirthDate(born)));
   };
   return (
     <EntryFrame title="Quando você nasceu?">
-      <AppText variant="body">{`O Linko é só para maiores de ${ADULT} anos. Sua idade não aparece para ninguém, a não ser que você queira.`}</AppText>
+      <AppText variant="body">{`O Friend Mesh é só para maiores de ${ADULT} anos. Sua idade não aparece para ninguém, a não ser que você queira.`}</AppText>
       <AuthField label="Data de nascimento" value={typed} onChangeText={(t) => setTyped(maskDate(t))} placeholder="dia/mês/ano" inputMode="numeric" maxLength={10} />
       <AppText variant="footnote" color="secondaryLabel">
         {"Ao continuar, você aceita os "}
@@ -96,7 +96,7 @@ function UsernameStep() {
         status={status}
       />
       <Problem text={action.error} />
-      <PrimaryButton label="Entrar no Linko" onPress={() => void action.run(() => setUsername(value))} disabled={status !== "available"} loading={action.busy} />
+      <PrimaryButton label="Entrar no Friend Mesh" onPress={() => void action.run(() => setUsername(value))} disabled={status !== "available"} loading={action.busy} />
     </EntryFrame>
   );
 }
@@ -127,8 +127,8 @@ function Closed({ title, text }: { title: string; text: string }) {
 export default function WelcomeScreen() {
   const { profile } = useAccess();
   if (!profile) return null;
-  if (profile.suspended) return <Closed title="Conta suspensa" text="Sua conta foi suspensa pela equipe do Linko por causa das regras de uso. Se você acha que foi engano, fale com a equipe." />;
+  if (profile.suspended) return <Closed title="Conta suspensa" text="Sua conta foi suspensa pela equipe do Friend Mesh por causa das regras de uso. Se você acha que foi engano, fale com a equipe." />;
   if (!profile.birthDate) return <BirthStep />;
-  if (!isAdult(profile.birthDate, new Date())) return <Closed title="Só para maiores" text={`O Linko é só para maiores de ${ADULT} anos. Se a data de nascimento está errada, fale com a equipe para corrigir.`} />;
+  if (!isAdult(profile.birthDate, new Date())) return <Closed title="Só para maiores" text={`O Friend Mesh é só para maiores de ${ADULT} anos. Se a data de nascimento está errada, fale com a equipe para corrigir.`} />;
   return <UsernameStep />;
 }

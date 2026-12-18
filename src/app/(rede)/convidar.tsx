@@ -31,8 +31,8 @@ export default function InviteScreen() {
         </AppText>
         <AppText variant="body">
           {data?.limit === null
-            ? "O Linko é só por convite. Cada conta tem um link de convite só. Quem entra pelo seu link já vira seu amigo."
-            : `O Linko é só por convite. Cada conta tem um link de convite só, e ele serve para ${data?.limit ?? 3} pessoas. Depois que elas entram pelo seu link, você não pode convidar mais ninguém. Quem entra pelo seu link já vira seu amigo.`}
+            ? "O Friend Mesh é só por convite. Cada conta tem um link de convite só. Quem entra pelo seu link já vira seu amigo."
+            : `O Friend Mesh é só por convite. Cada conta tem um link de convite só, e ele serve para ${data?.limit ?? 3} pessoas. Depois que elas entram pelo seu link, você não pode convidar mais ninguém. Quem entra pelo seu link já vira seu amigo.`}
         </AppText>
         {data && (
           <AppText variant="headline" color={link ? "accentText" : "warm"}>

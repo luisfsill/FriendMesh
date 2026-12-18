@@ -23,7 +23,7 @@ function newPassword(p: Profile, report: (message: string) => void) {
   resetPassword(p.id)
     .then((pw) => {
       report(`Nova senha provisória: ${pw}`);
-      const text = `Olá, ${displayName(p)}! Sua nova senha provisória do Linko é: ${pw}`;
+      const text = `Olá, ${displayName(p)}! Sua nova senha provisória do Friend Mesh é: ${pw}`;
       confirm("Senha gerada", `Nova senha: ${pw}\n\nEnviar pelo WhatsApp?`, "Enviar", () => openWhatsApp(`https://wa.me/?text=${encodeURIComponent(text)}`));
     })
     .catch((e: Error) => report(e.message));

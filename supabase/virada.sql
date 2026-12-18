@@ -1,4 +1,4 @@
--- Linko: a virada. Abre a rede e copia o mural antigo. Rode UMA VEZ, logo depois de publicar o app novo e de uma cópia de segurança do banco.
+-- Friend Mesh: a virada. Abre a rede e copia o mural antigo. Rode UMA VEZ, logo depois de publicar o app novo e de uma cópia de segurança do banco.
 -- Antes: social.sql, perfil.sql, recados.sql, fotos.sql, comunidades.sql e moderacao.sql.
 -- Rodar de novo não duplica nada nem traz de volta o que foi apagado.
 

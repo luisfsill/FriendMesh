@@ -37,7 +37,7 @@ export function CreateUserCard({ onCreate, onClose }: Props) {
     }
   };
 
-  const message = `Olá, ${name.trim()}! Sua conta no Linko está pronta.\nE-mail: ${email.trim()}\nSenha provisória: ${password ?? ""}\nVocê pode trocar a senha em "Esqueci minha senha".`;
+  const message = `Olá, ${name.trim()}! Sua conta no Friend Mesh está pronta.\nE-mail: ${email.trim()}\nSenha provisória: ${password ?? ""}\nVocê pode trocar a senha em "Esqueci minha senha".`;
   const copy = () => {
     // shortcut: copies only on the web (no clipboard module installed); native shares via WhatsApp.
     void navigator.clipboard?.writeText(message).then(() => setCopied(true));

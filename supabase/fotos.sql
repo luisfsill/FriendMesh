@@ -1,4 +1,4 @@
--- Linko: álbuns, fotos com comentários e marcações, e vídeos do YouTube.
+-- Friend Mesh: álbuns, fotos com comentários e marcações, e vídeos do YouTube.
 -- Rode DEPOIS de perfil.sql. Pode rodar de novo sem problema.
 -- O arquivo fica no bucket público "photos", em <id da conta>/<nome aleatório>.jpg: quem tem o link direto abre a foto,
 -- mesmo em álbum só de amigos. As listas passam pelas funções abaixo, que respeitam a privacidade.

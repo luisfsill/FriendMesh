@@ -69,7 +69,7 @@ function DeviceCard() {
       {permission === "undetermined" && <SmallButton label="ligar avisos" loading={action.busy} onPress={() => void action.run(async () => setPermission(await askNotices()))} />}
       {permission === "granted" && <AppText variant="footnote" color="secondaryLabel">Avisos ligados: scraps, depoimentos, pedidos de amizade e mensagens.</AppText>}
       {permission === "denied" && <AppText variant="footnote" color="secondaryLabel">Os avisos estão bloqueados. Para ligar, mude a permissão deste site no navegador.</AppText>}
-      {mode === "prompt" && <SmallButton label="instalar o Linko" onPress={() => void install()} />}
+      {mode === "prompt" && <SmallButton label="instalar o Friend Mesh" onPress={() => void install()} />}
       {mode === "ios" && <AppText variant="footnote" color="secondaryLabel">Para instalar no iPhone: toque em Compartilhar e em “Adicionar à Tela de Início”.</AppText>}
       <ErrorLine text={action.error} />
     </Card>

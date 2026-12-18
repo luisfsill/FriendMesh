@@ -35,7 +35,7 @@ export function EntryFrame({ title, children, aside }: Props) {
       <View style={[styles.columns, wide && styles.row]}>
         <View style={[styles.pitch, cardShadow, wide && styles.pitchWide, { backgroundColor: colors.surface }]}>
           <View style={wide && styles.logo}>
-            <Logo height={wide ? 74 : 48} />
+            <Logo height={wide ? 56 : 36} />
           </View>
           {wide &&
             PITCH.map(([strong, rest]) => (
@@ -58,7 +58,7 @@ export function EntryFrame({ title, children, aside }: Props) {
         </View>
       </View>
       <View role="contentinfo" style={[styles.footer, { backgroundColor: colors.footer }]}>
-        <AppText variant="footnote">Linko</AppText>
+        <AppText variant="footnote">Friend Mesh</AppText>
         <TextLink color="footerText" href="/legal/terms" variant="footnote">
           Termos de uso
         </TextLink>

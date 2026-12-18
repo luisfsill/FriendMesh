@@ -1,7 +1,7 @@
 import { count, isRow, list, str, text } from "./parse";
 
 /** Onde o site está publicado: o link de convite aponta para cá. */
-export const SITE_URL = "https://habitushub.vercel.app";
+export const SITE_URL = "https://linkohub.vercel.app";
 
 /** Códigos têm 10 letras e números (new_invite_code em supabase/convites.sql). */
 export const INVITE_CODE_LENGTH = 10;
@@ -40,7 +40,7 @@ export function inviteLink(code: string, origin = SITE_URL): string {
 /** A mensagem pronta para o WhatsApp, escrita por quem convida. */
 export function inviteMessage(link: string): string {
   return [
-    "Te chamei para o *Linko*: scraps, depoimentos, fãs e comunidades, do jeito que as redes sociais eram. ☺️",
+    "Te chamei para o *Friend Mesh*: scraps, depoimentos, fãs e comunidades, do jeito que as redes sociais eram. ☺️",
     "",
     "Só entra quem é convidado, e cada pessoa só convida 3. Crie a sua conta pelo meu link:",
     link,

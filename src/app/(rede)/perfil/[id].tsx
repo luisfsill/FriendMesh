@@ -78,7 +78,7 @@ function Bonds({ page, remote }: { page: ProfilePage; remote: Remote<ProfilePage
       )}
       {friend && (
         <>
-          <AppText variant="footnote" color="secondaryLabel">{`O que você acha de ${head.name}? Só a média aparece, a partir de 3 votos, e o Linko nunca mostra quem votou.`}</AppText>
+          <AppText variant="footnote" color="secondaryLabel">{`O que você acha de ${head.name}? Só a média aparece, a partir de 3 votos, e o Friend Mesh nunca mostra quem votou.`}</AppText>
           <VoteRow
             vote={vote}
             onVote={(next) =>

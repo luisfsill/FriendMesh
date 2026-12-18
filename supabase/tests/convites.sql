@@ -28,7 +28,7 @@ begin
   perform teste.ok(p -> 1 = 'null', 'código errado não vale');
 
   -- Pelo Auth, conta sem convite não nasce.
-  perform set_config('linko.exigir_convite', 'on', true);
+  perform set_config('friendmesh.exigir_convite', 'on', true);
   perform teste.falha(format(insere, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'sem@example.invalid', '{"name":"Sem"}'), 'só por convite');
 
   -- Até 3 pessoas por conta, somando o link antigo: 1 pelo antigo e 2 pelo novo. A quarta não entra por nenhum.
