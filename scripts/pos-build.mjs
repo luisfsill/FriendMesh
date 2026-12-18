@@ -64,7 +64,7 @@ write("auth/criar/index.html", titled(page, "Crie a sua conta", "Crie a sua cont
 registerHooks({ resolve: (name, context, next) => next(/^\.\/[a-z-]+$/.test(name) ? `${name}.ts` : name, context) });
 const { PRIVACY, TERMS } = await import("../src/domain/legal.ts");
 const safe = (text) => text.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
-const logo = /<svg viewBox="0 -4 362 85"[\s\S]*?<\/svg>/.exec(html)[0];
+const logo = /<svg [^>]*aria-label="Kutuko"[\s\S]*?<\/svg>/.exec(html)[0];
 const STYLE = `<style>
       body { margin: 0; background: #d8e4f4; color: #333; font: 15px/21px Verdana, Tahoma, "DejaVu Sans", sans-serif; }
       a { color: #1f6296; }
@@ -73,7 +73,7 @@ const STYLE = `<style>
       header div { display: flex; align-items: center; gap: 14px; }
       header a { color: #fff; text-decoration: none; padding: 12px 10px; }
       header .logo { background: #fff; padding: 8px 12px; line-height: 0; }
-      header svg { height: 28px; width: 119px; }
+      header svg { height: 28px; width: 135px; }
       main { width: calc(100% - 20px); margin: 10px auto; background: #fff; padding: 18px; border-radius: 6px 40px 6px 6px; box-shadow: 0 1px 2px rgba(50, 90, 140, 0.28); }
       h1 { font-size: 22px; line-height: 28px; font-weight: 400; margin: 0; }
       h2 { font-size: 15px; line-height: 20px; margin: 18px 0 8px; }
