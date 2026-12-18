@@ -133,7 +133,7 @@ export function TopBar({ links, path, onSignOut, email, bare }: Props) {
 
 const styles = StyleSheet.create({
   edge: { borderBottomWidth: 1 },
-  row: { width: "100%", flexDirection: "row", alignItems: "center", gap: space.lg, paddingHorizontal: 10, minHeight: 34 },
+  row: { width: "100%", flexDirection: "row", alignItems: "center", gap: space.lg, paddingRight: 10, minHeight: 34 },
   phoneTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.lg, paddingHorizontal: 10, minHeight: HIT + 4 },
   phoneTools: { flexDirection: "row", alignItems: "center", gap: space.md, flexShrink: 1 },
   logoLink: { alignSelf: "stretch", display: "flex" },

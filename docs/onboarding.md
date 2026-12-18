@@ -12,7 +12,7 @@
 | Regras do convite (um link por conta, 3 pessoas, amizade) | `supabase/convites.sql` e `src/domain/invites.ts` |
 | Selos (metas, níveis, resgate) | `supabase/selos.sql`, `src/domain/badges.ts` e os desenhos em `src/components/badge.tsx` |
 | O que o perfil ou o início mostram | `profile_page` e `home_page` em `supabase/perfil.sql`, e o leitor em `src/domain/pages.ts` |
-| Campos do perfil | `src/domain/profile-fields.ts` |
+| Campos do perfil e as partes da tela de edição | `src/domain/profile-fields.ts` (`PROFILE_SECTIONS` e `EDIT_PARTS`) |
 | Frases da sorte | `src/domain/luck.ts` |
 | Formatação dos recados | `src/domain/rich-text.ts` |
 | Termos e privacidade | `src/domain/legal.ts` (mudou o texto, mude `TERMS_VERSION`) |

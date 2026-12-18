@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { CATEGORIES } from "../community";
-import { choicesFor, columnsFor, PROFILE_SECTIONS, type ProfileField, SENSITIVE, shownFields } from "../profile-fields";
+import { choicesFor, EDIT_PARTS, filledIn, partFields, PROFILE_SECTIONS, type ProfileField, SENSITIVE, shownFields } from "../profile-fields";
 
 const sql = (name: string) => readFileSync(join(__dirname, `../../../supabase/${name}.sql`), "utf8");
 const listIn = (text: string, fn: string) => {
@@ -36,12 +36,21 @@ describe("editar perfil", () => {
     expect(choicesFor({ key: "cidade", label: "cidade" }, "Piumhi")).toEqual([]);
   });
 
-  it("divide em colunas pela largura", () => {
-    expect(columnsFor(0, false)).toBe(1);
-    expect(columnsFor(360, false)).toBe(1);
-    expect(columnsFor(800, false)).toBe(2);
-    expect(columnsFor(1400, false)).toBe(4);
-    expect(columnsFor(800, true)).toBe(1);
-    expect(columnsFor(1400, true)).toBe(3);
+  const parts = EDIT_PARTS.map((_, i) => partFields(i).map((x) => x.key));
+  it("põe cada campo em uma parte, e só em uma", () => {
+    const fields = PROFILE_SECTIONS.flatMap((s) => s.fields.map((x) => x.key));
+    expect(parts.flat().sort()).toEqual([...fields, "aniversario", "idade"].sort());
+    expect(parts.map((p) => p.length)).toEqual(EDIT_PARTS.map((p) => p.keys.length));
+  });
+  it("mostra poucos campos por vez", () => {
+    expect(Math.max(...parts.map((p) => p.length))).toBeLessThanOrEqual(11);
+  });
+  it("junta os dados sensíveis numa parte só, sem mais nada", () => {
+    expect(parts.filter((p) => p.some((k) => SENSITIVE.has(k))).map((p) => [...p].sort())).toEqual([[...SENSITIVE].sort()]);
+  });
+  it("conta o que já tem resposta", () => {
+    expect(filledIn(0, {})).toBe(0);
+    expect(filledIn(0, { genero: "feminino", cidade: "  ", aniversario: "8 de dezembro", humor: "seco" })).toBe(2);
+    expect(filledIn(99, { genero: "feminino" })).toBe(0);
   });
 });

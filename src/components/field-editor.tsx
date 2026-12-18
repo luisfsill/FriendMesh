@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
+import { StyleSheet, View } from "react-native";
 
-import { choicesFor, MAX_FIELD, type ProfileField, SENSITIVE, type Visibility } from "@/domain/profile-fields";
-import { radius, space, useTheme, useWide } from "@/theme";
+import { choicesFor, MAX_FIELD, type ProfileField, type Visibility } from "@/domain/profile-fields";
+import { space, useTheme, useWide } from "@/theme";
 
 import { AppText } from "./app-text";
+import { Select } from "./select";
 import { TextField } from "./text-field";
 
 const AUDIENCE: readonly { value: Visibility; label: string }[] = [
@@ -12,94 +13,70 @@ const AUDIENCE: readonly { value: Visibility; label: string }[] = [
   { value: "me", label: "só eu" },
 ];
 
-/** Quem vê: todos, amigos ou só eu. */
-export function AudiencePicker({ label, value, onChange }: { label: string; value: Visibility; onChange: (v: Visibility) => void }) {
-  const { colors } = useTheme();
-  const wide = useWide();
-  return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={`Quem vê ${label}`} style={styles.audience}>
-      {AUDIENCE.map((a) => {
-        const on = a.value === value;
-        return (
-          <Pressable
-            key={a.value}
-            accessibilityRole="radio"
-            accessibilityState={{ checked: on }}
-            aria-checked={on}
-            accessibilityLabel={`${label}: ${a.label}`}
-            onPress={() => onChange(a.value)}
-            hitSlop={wide ? 2 : 8}
-            style={[styles.option, { minHeight: wide ? 20 : 30, backgroundColor: on ? colors.accent : colors.surface, borderColor: on ? colors.accent : colors.edge }]}>
-            <AppText variant="caption" style={{ color: on ? colors.onAccent : colors.accentText }}>
-              {a.label}
-            </AppText>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
-
 interface Props {
   field: ProfileField;
   value: string;
+  /** Texto que não se edita aqui (aniversário e idade vêm da data de nascimento). */
+  fixed?: string;
   visibility: Visibility;
   onValue: (text: string) => void;
   onVisibility: (v: Visibility) => void;
-  /** A largura da coluna em que o campo fica. */
-  style?: ViewStyle;
+  /** Nome, resposta e quem vê lado a lado; sem isso, a resposta fica embaixo. */
+  inline: boolean;
+  /** Linha de fundo azul-claro. */
+  odd: boolean;
 }
 
-/** Um campo do perfil: opções prontas (tocar de novo desmarca) ou texto, e quem vê. */
-export function FieldEditor({ field, value, visibility, onValue, onVisibility, style }: Props) {
+function Answer({ field, value, fixed, onValue }: Pick<Props, "field" | "value" | "fixed" | "onValue">) {
+  if (fixed !== undefined) return <AppText color="secondaryLabel">{fixed}</AppText>;
+  if (!field.options) {
+    return <TextField bare label={field.label} value={value} onChangeText={(t) => onValue(t.slice(0, field.long ? MAX_FIELD : 120))} multiline={field.long} autoCapitalize="sentences" />;
+  }
+  const options = [{ value: "", label: value ? "(deixar vazio)" : "escolha" }, ...choicesFor(field, value).map((o) => ({ value: o, label: o }))];
+  return <Select label={field.label} value={value} options={options} onChange={onValue} />;
+}
+
+/** Um item do perfil: nome, resposta e quem vê. */
+export function FieldEditor({ field, visibility, onVisibility, inline, odd, ...answer }: Props) {
   const { colors } = useTheme();
   const wide = useWide();
+  const audience = <Select label={`Quem vê ${field.label}`} value={visibility} options={AUDIENCE} onChange={onVisibility} />;
+  if (inline) {
+    return (
+      <View style={[styles.inline, field.long && styles.top, odd && { backgroundColor: colors.fill }]}>
+        <AppText variant="headline" align="right" style={[styles.label, field.long && styles.down]}>
+          {field.label}
+        </AppText>
+        <View style={styles.answer}>
+          <Answer field={field} {...answer} />
+        </View>
+        <View style={styles.audience}>{audience}</View>
+      </View>
+    );
+  }
   return (
-    <View style={[styles.field, { borderColor: colors.separator }, style]}>
+    <View style={[styles.stacked, { borderColor: colors.separator }]}>
       <View style={styles.head}>
         <AppText variant="headline" style={styles.grow}>
           {field.label}
         </AppText>
-        <AudiencePicker label={field.label} value={visibility} onChange={onVisibility} />
+        <View style={wide ? styles.audience : styles.audiencePhone}>{audience}</View>
       </View>
-      {field.options ? (
-        <View style={styles.options}>
-          {choicesFor(field, value).map((o) => {
-            const on = o === value;
-            return (
-              <Pressable
-                key={o}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: on }}
-                aria-checked={on}
-                accessibilityLabel={`${field.label}: ${o}`}
-                onPress={() => onValue(on ? "" : o)}
-                style={[styles.option, { minHeight: wide ? 24 : 38, backgroundColor: on ? colors.zebra : colors.surface, borderColor: on ? colors.accent : colors.separator }]}>
-                <AppText variant="footnote" style={on && styles.bold}>
-                  {o}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
-      ) : (
-        <TextField bare label={field.label} value={value} onChangeText={(t) => onValue(t.slice(0, field.long ? MAX_FIELD : 120))} multiline={field.long} autoCapitalize="sentences" />
-      )}
-      {SENSITIVE.has(field.key) && (
-        <AppText variant="caption" color="secondaryLabel">
-          Dado sensível: só preencha se quiser. Começa visível só para amigos.
-        </AppText>
-      )}
+      <Answer field={field} {...answer} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  field: { gap: space.xs + 1, paddingVertical: space.md, borderTopWidth: 1 },
-  head: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },
-  grow: { flexGrow: 1 },
-  audience: { flexDirection: "row", gap: 3 },
-  options: { flexDirection: "row", flexWrap: "wrap", gap: space.xs },
-  option: { borderWidth: 1, borderRadius: radius.md, paddingHorizontal: space.sm, alignItems: "center", justifyContent: "center" },
-  bold: { fontWeight: "700" },
+  inline: { flexDirection: "row", alignItems: "center", gap: space.lg, paddingVertical: 6, paddingHorizontal: space.md },
+  top: { alignItems: "flex-start" },
+  label: { width: 150 },
+  // Alinha o nome com a primeira linha do campo grande.
+  down: { paddingTop: 6 },
+  answer: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+  audience: { width: 110 },
+  audiencePhone: { width: 124 },
+  stacked: { gap: 6, paddingVertical: space.md, borderBottomWidth: 1 },
+  head: { flexDirection: "row", alignItems: "center", gap: space.md },
+  grow: { flex: 1 },
 });

@@ -45,7 +45,7 @@ Use `useLayout()` e `useWide()`. Não meça a janela nas telas.
 
 ## Componentes de base
 
-`Page` (título, colunas, carregamento), `Card`, `SideMenu`, `Cells` (quadrinhos de 3 por 3), `SmallButton`, `TextLink`, `SegmentedTabs`, `Pager`, `RichView` e `RichEditor`, `ConfirmDialog`, `ReportDialog`. Antes de criar um componente, veja se um destes resolve.
+`Page` (título, colunas, carregamento), `Card`, `SideMenu`, `Cells` (quadrinhos de 3 por 3), `SmallButton`, `Select` (na web, o `<select>` do navegador), `TextLink`, `SegmentedTabs`, `Pager`, `RichView` e `RichEditor`, `ConfirmDialog`, `ReportDialog`. Antes de criar um componente, veja se um destes resolve.
 
 ## Página pública
 

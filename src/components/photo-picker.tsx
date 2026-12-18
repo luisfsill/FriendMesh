@@ -26,7 +26,7 @@ export function PhotoPicker({ url, onChange }: Props) {
   };
   return (
     <View style={styles.row}>
-      <Avatar url={url} size={112} />
+      <Avatar url={url} size={56} />
       <View style={styles.side}>
         <View style={styles.buttons}>
           <SmallButton label={url ? "trocar foto" : "enviar foto"} strong loading={busy} onPress={() => change("library")} />
@@ -39,7 +39,7 @@ export function PhotoPicker({ url, onChange }: Props) {
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", gap: space.lg, alignItems: "flex-start" },
-  side: { flex: 1, gap: space.sm },
+  row: { flexDirection: "row", gap: space.lg, alignItems: "center" },
+  side: { flexShrink: 1, gap: space.sm },
   buttons: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
 });

@@ -90,14 +90,33 @@ export const PROFILE_SECTIONS: readonly { key: SectionKey; title: string; fields
   },
 ];
 
+/** Aniversário e idade vêm da data de nascimento: na edição só se escolhe quem vê. */
+const DATES: readonly ProfileField[] = [f("aniversario", "aniversário"), f("idade", "idade")];
+
+/** As partes da tela "Editar perfil", para mostrar poucos campos por vez. Só organizam a edição: o perfil continua com as três seções. */
+export const EDIT_PARTS: readonly { title: string; keys: readonly string[] }[] = [
+  { title: "o básico", keys: ["genero", "aniversario", "idade", "relacionamento", "interesses", "cidade", "cidade_natal", "pais", "idiomas", "pagina_web"] },
+  { title: "sobre mim", keys: ["quem_sou_eu", "paixoes", "humor", "estilo", "filhos", "moro", "animais", "fumo", "bebo"] },
+  { title: "gostos", keys: ["musicas", "filmes", "tv", "livros", "esportes", "atividades", "cozinhas"] },
+  { title: "crenças e identidade", keys: ["religiao", "visao_politica", "orientacao_sexual", "etnia"] },
+  { title: "estudo e trabalho", keys: ["escolaridade", "escola", "faculdade", "curso", "ano", "ocupacao", "setor", "empresa", "descricao_trabalho", "habilidades", "interesses_profissionais"] },
+  { title: "aparência", keys: ["altura", "olhos", "cabelo", "tipo_fisico", "arte_corpo", "aparencia", "atencao", "gosto_em_mim"] },
+  { title: "encontros", keys: ["titulo", "atrai", "nao_suporto", "primeiro_encontro", "aprendi", "cinco_coisas", "meu_quarto", "par_perfeito"] },
+];
+
+const BY_KEY = new Map([...PROFILE_SECTIONS.flatMap((s) => s.fields), ...DATES].map((x) => [x.key, x]));
+
+/** Os campos de uma parte, na ordem em que aparecem. */
+export const partFields = (part: number): ProfileField[] => (EDIT_PARTS[part]?.keys ?? []).flatMap((k) => BY_KEY.get(k) ?? []);
+
+/** Quantos campos de uma parte já têm resposta. */
+export const filledIn = (part: number, values: Record<string, string>): number => partFields(part).filter((x) => values[x.key]?.trim()).length;
+
 /** As opções de um campo; um valor antigo, escrito à mão antes de o campo virar de clicar, continua aparecendo marcado. */
 export function choicesFor(field: ProfileField, value: string): readonly string[] {
   if (!field.options) return [];
   return value && !field.options.includes(value) ? [...field.options, value] : field.options;
 }
-
-/** Quantas colunas cabem numa largura: campos curtos a partir de 300 pontos cada, textos longos a partir de 460. */
-export const columnsFor = (width: number, long: boolean): number => Math.max(1, Math.floor(width / (long ? 460 : 300)));
 
 /** Dados sensíveis pela LGPD: começam visíveis só para amigos. */
 export const SENSITIVE: ReadonlySet<string> = new Set(["etnia", "religiao", "visao_politica", "orientacao_sexual"]);
