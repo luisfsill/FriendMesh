@@ -1,5 +1,5 @@
 import { Platform, StyleSheet, View } from "react-native";
-import Svg, { Circle, Path, Rect } from "react-native-svg";
+import Svg, { Circle, G, Path, Rect } from "react-native-svg";
 
 import { BADGES, type BadgeKey, badgeHint, type ShownBadge } from "@/domain/badges";
 
@@ -7,7 +7,7 @@ import { BADGES, type BadgeKey, badgeHint, type ShownBadge } from "@/domain/badg
 const TIER_COLORS = ["#C47A3A", "#B8C2CE", "#F2B81C"] as const;
 
 /** Um bonequinho: cabeça e corpo, com o centro em x e a cabeça em y. */
-function Person({ x, y = 5, scale = 1, body }: { x: number; y?: number; scale?: number; body: string }) {
+function Person({ x, y, scale, body }: { x: number; y: number; scale: number; body: string }) {
   const r = 2.6 * scale;
   const w = 4 * scale;
   const top = y + r + 0.8 * scale;
@@ -33,13 +33,11 @@ function Drawing({ badge }: { badge: BadgeKey }) {
         </>
       );
     case "convites":
-      // Uma cartinha ao lado de um bonequinho.
+      // O anel da logo (assets/images/icon.svg), sem o fundo branco.
       return (
         <>
-          <Rect x={0.8} y={7} width={9.4} height={7.2} rx={0.8} fill="#FFFFFF" stroke="#7A8798" strokeWidth={0.8} />
-          <Path d="M1.1 7.4 5.5 11l4.4-3.6" fill="none" stroke="#7A8798" strokeWidth={0.8} strokeLinejoin="round" />
-          <Circle cx={5.5} cy={11.3} r={1.2} fill="#E6258C" />
-          <Person x={13.6} body="#4F86CF" />
+          <Circle cx={9} cy={9} r={6.6} fill="none" stroke="#E6258C" strokeOpacity={0.3} strokeWidth={3.25} />
+          <Circle cx={9} cy={9} r={6.6} fill="none" stroke="#E6258C" strokeWidth={3.25} strokeLinecap="round" strokeDasharray="33.83 41.47" transform="rotate(-90 9 9)" />
         </>
       );
     case "amigos":
@@ -127,6 +125,7 @@ function Drawing({ badge }: { badge: BadgeKey }) {
 /** Um selo. Com o mouse em cima, o navegador mostra o que ele quer dizer. */
 export function Badge({ badge, level, size = 16 }: ShownBadge & { size?: number }) {
   const label = badgeHint({ badge, level });
+  const tiered = BADGES[badge].goals.length > 1;
   return (
     <View
       accessible
@@ -138,8 +137,11 @@ export function Badge({ badge, level, size = 16 }: ShownBadge & { size?: number 
       }}
       style={{ width: size, height: size }}>
       <Svg width={size} height={size} viewBox="0 0 18 18">
-        <Drawing badge={badge} />
-        {BADGES[badge].goals.length > 1 && (
+        {/* Os desenhos com estrela são menores que o escudo e o anel: crescem para ficar do mesmo tamanho. A turma já ocupa a largura toda. */}
+        <G transform={tiered && badge !== "amigos" ? "scale(1.12)" : undefined}>
+          <Drawing badge={badge} />
+        </G>
+        {tiered && (
           <Path
             d="M14.2 9.6 15.32 12.36 18.29 12.57 16.01 14.49 16.73 17.38 14.2 15.8 11.67 17.38 12.39 14.49 10.11 12.57 13.08 12.36Z"
             fill={TIER_COLORS[Math.min(level, 3) - 1]}
