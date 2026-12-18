@@ -21,6 +21,7 @@ import { deleteScraps, postScrap, scrapsOf } from "@/services/scraps";
 import { useMe } from "@/state/use-me";
 import { useAction, useRemote } from "@/state/use-remote";
 import { askReport } from "@/state/use-report";
+import { scrapsSeen } from "@/state/use-scrap-news";
 import { confirm } from "@/state/use-sign-out";
 import { space } from "@/theme";
 
@@ -79,7 +80,11 @@ export default function ScrapsScreen() {
   const [per, setPer] = useState<number>(SIZES[0]);
   const [picked, setPicked] = useState<readonly number[]>([]);
   const action = useAction();
-  const { data, error, reload } = useRemote(`recados:${id}:${page}:${per}`, () => scrapsOf(id, page, per));
+  const { data, error, reload } = useRemote(`recados:${id}:${page}:${per}`, async () => {
+    const found = await scrapsOf(id, page, per);
+    if (id === me) scrapsSeen();
+    return found;
+  });
   if (!data) return <Loading error={error} onRetry={() => void reload()} />;
   const owner = id === me;
   const { head, items, total } = data;

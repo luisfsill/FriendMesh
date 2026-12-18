@@ -1,6 +1,6 @@
 # Friend Mesh: produto
 
-O nome vem de "cutucar", do tupi *kutuk*: chamar a atenção de alguém com um toque. Substituiu Habitus em 17/12/2026.
+Chama-se Friend Mesh desde 18/12/2026. Antes foi Habitus, Kutuko e Linko.
 
 ## Para quem
 
@@ -12,7 +12,7 @@ Este documento diz o que o produto faz hoje. As decisões e os motivos estão no
 
 | Área | Como funciona |
 |---|---|
-| **Início** | Contadores, visualizações do perfil, sorte de hoje, visitantes recentes, pedidos de amizade, depoimentos a aprovar, aniversários, sugestões e o **feed**: posts de quem quiser escrever (texto com formatação e foto) e atualizações da rede toda, só com o que cada um já veria no perfil |
+| **Início** | Contadores, visualizações do perfil, sorte de hoje, visitantes recentes, aviso de scraps e mensagens novas, aniversários, sugestões, pedidos de amizade e depoimentos a aprovar (com aceitar e recusar ali mesmo, entre o bem-vindo e o feed) e o **feed**: posts de quem quiser escrever (texto com formatação e foto) e atualizações da rede toda, só com o que cada um já veria no perfil |
 | **Perfil** | Três abas (social, profissional, pessoal). Cada campo tem visibilidade: todos, amigos ou só eu |
 | **Scraps** (recados) | Página de cada pessoa. Por padrão qualquer conta lê e escreve; o dono restringe a amigos em Configurações. Texto de até 1024 caracteres com negrito, itálico, sublinhado, cor, link e emoticons, e foto |
 | **Depoimentos** | Só de amigos. Ficam pendentes até o dono aceitar. Editar volta para pendente |

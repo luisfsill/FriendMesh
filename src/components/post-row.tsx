@@ -90,5 +90,5 @@ const styles = StyleSheet.create({
   main: { flex: 1, minWidth: 0, gap: 3 },
   head: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.md, rowGap: 2 },
   who: { flexGrow: 1, flexShrink: 1, flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 6 },
-  actions: { flexDirection: "row", flexWrap: "wrap", columnGap: space.lg, rowGap: 4, paddingTop: 2 },
+  actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.lg, rowGap: 4, paddingTop: 2 },
 });

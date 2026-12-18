@@ -140,9 +140,10 @@ const styles = StyleSheet.create({
   logo: { flex: 1, justifyContent: "center", paddingHorizontal: 10 },
   logoPhone: { paddingHorizontal: 0 },
   nav: { flexGrow: 1, flexShrink: 0, flexDirection: "row", gap: space.lg },
-  navPhone: { gap: 0, justifyContent: "space-between", paddingHorizontal: space.xs },
+  // Com números grandes numa tela de 320 px, o último item desce em vez de sair da tela.
+  navPhone: { gap: 0, flexWrap: "wrap", justifyContent: "space-between", paddingHorizontal: space.xs },
   item: { flexDirection: "row", alignItems: "center", gap: 4 },
-  itemPhone: { minHeight: HIT - 2, paddingHorizontal: space.sm },
+  itemPhone: { minHeight: HIT - 2, paddingHorizontal: space.xs },
   link: { paddingVertical: 6 },
   on: { fontWeight: "700" },
   news: { minWidth: 16, height: 16, borderRadius: radius.pill, paddingHorizontal: 4, alignItems: "center", justifyContent: "center" },

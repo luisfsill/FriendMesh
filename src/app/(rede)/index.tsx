@@ -6,7 +6,9 @@ import { AppText } from "@/components/app-text";
 import { Avatar } from "@/components/avatar";
 import { Card } from "@/components/card";
 import { Cells, communityCell, personCell } from "@/components/cells";
+import { FriendRequests } from "@/components/friend-requests";
 import { Empty, ErrorLine, Loading, Notice } from "@/components/load";
+import { PendingTestimonials } from "@/components/pending-testimonials";
 import { PersonPage } from "@/components/person-page";
 import { PixIcon } from "@/components/pix-icon";
 import { PostRow } from "@/components/post-row";
@@ -23,21 +25,22 @@ import { birthdayLabel } from "@/domain/person";
 import { dayKey } from "@/domain/time";
 import { whenLabel } from "@/domain/when";
 import { pickImages } from "@/services/images";
-import { homePage } from "@/services/people";
 import { createPost, deletePost } from "@/services/posts";
+import { answerTestimonial, testimonialsOf } from "@/services/scraps";
 import { useAccess } from "@/state/access";
+import { useRequests } from "@/state/use-friends";
 import { useAction, useRemote } from "@/state/use-remote";
 import { askReport } from "@/state/use-report";
+import { readHome } from "@/state/use-scrap-news";
 import { confirm } from "@/state/use-sign-out";
 import { space } from "@/theme";
 
 const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
 
-function Pending({ data }: { data: HomePage }) {
+/** O quadro amarelo: só o que se lê. O que pede resposta (pedidos e depoimentos) tem cartão próprio, logo abaixo. */
+function News({ data }: { data: HomePage }) {
   const { pending, birthdays, counts, head } = data;
   const lines: { text: string; href: Href }[] = [
-    ...(pending.requests ? [{ text: `Você tem ${many(pending.requests, "pedido", "pedidos")} de amizade.`, href: `/amigos/${head.id}` as const }] : []),
-    ...(pending.testimonials ? [{ text: `Você tem ${many(pending.testimonials, "depoimento", "depoimentos")} para aprovar.`, href: `/depoimentos/${head.id}` as const }] : []),
     ...(pending.scraps ? [{ text: `Você tem ${many(pending.scraps, "scrap novo", "scraps novos")}.`, href: `/recados/${head.id}` as const }] : []),
     ...(counts.messages ? [{ text: `Você tem ${many(counts.messages, "mensagem nova", "mensagens novas")}.`, href: "/mensagens" as const }] : []),
   ];
@@ -87,7 +90,7 @@ function Welcome({ data }: { data: HomePage }) {
         <Stat label="mensagens" icon="mensagens" value={counts.messages} href="/mensagens" />
         <RatingsRow ratings={data.ratings} />
       </StatLine>
-      <Pending data={data} />
+      <News data={data} />
       <Line title="Visualizações de perfil:">
         <AppText variant="body">{`Total: ${views.total.toLocaleString("pt-BR")}, Última semana: ${views.week.toLocaleString("pt-BR")}, Ontem: ${views.yesterday.toLocaleString("pt-BR")}`}</AppText>
       </Line>
@@ -122,6 +125,25 @@ function Welcome({ data }: { data: HomePage }) {
       </Line>
     </Card>
   );
+}
+
+/** Quantos pedidos e depoimentos cabem no Início antes do "ver todos". */
+const FIRST = 5;
+
+function Requests({ me, onChange }: { me: string; onChange: () => Promise<void> }) {
+  const { outgoing: _, ...requests } = useRequests(onChange);
+  return <FriendRequests {...requests} first={{ count: FIRST, all: `/amigos/${me}` }} />;
+}
+
+function Testimonials({ me, onChange }: { me: string; onChange: () => Promise<void> }) {
+  const { data, error, reload } = useRemote(`depoimentos:${me}`, () => testimonialsOf(me));
+  const action = useAction();
+  const answer = (id: number, accept: boolean) =>
+    void action.run(async () => {
+      await answerTestimonial(id, accept);
+      await Promise.all([reload(), onChange()]);
+    });
+  return <PendingTestimonials items={data?.pending ?? []} busy={action.busy} error={action.error ?? error} onAnswer={answer} first={{ count: FIRST, all: `/depoimentos/${me}` }} />;
 }
 
 const pickOne = async () => (await pickImages())[0] ?? null;
@@ -191,7 +213,7 @@ function Feed({ data, me, isAdmin, reload }: { data: HomePage; me: string; isAdm
 export default function HomeScreen() {
   const { profile, isAdmin } = useAccess();
   const me = profile?.id ?? "";
-  const { data, error, reload } = useRemote("home", homePage);
+  const { data, error, reload } = useRemote("home", readHome);
   if (!data) return <Loading error={error} onRetry={() => void reload()} />;
   const { counts } = data;
   const right = [
@@ -212,6 +234,8 @@ export default function HomeScreen() {
   return (
     <PersonPage title="Início" head={data.head} current={null} reload={reload} right={right}>
       <Welcome data={data} />
+      {data.pending.requests > 0 && <Requests me={me} onChange={reload} />}
+      {data.pending.testimonials > 0 && <Testimonials me={me} onChange={reload} />}
       {data.testimonials.length > 0 && (
         <Card title="depoimentos" count={counts.testimonials} more={{ label: "ver todos", href: `/depoimentos/${me}` }}>
           <View>

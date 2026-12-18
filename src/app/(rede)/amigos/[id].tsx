@@ -5,53 +5,27 @@ import { StyleSheet, View } from "react-native";
 import { AppText } from "@/components/app-text";
 import { Card } from "@/components/card";
 import { Crumbs } from "@/components/crumbs";
-import { Empty, ErrorLine, Loading } from "@/components/load";
+import { FriendRequests } from "@/components/friend-requests";
+import { Empty, Loading } from "@/components/load";
 import { Pager } from "@/components/pager";
 import { PersonPage } from "@/components/person-page";
 import { PersonRow } from "@/components/person-row";
 import { SegmentedTabs } from "@/components/segmented-tabs";
-import { SmallButton } from "@/components/small-button";
 import { TextLink } from "@/components/text-link";
 import { GROUPS } from "@/domain/person";
 import { pageCount } from "@/domain/when";
 import { friendsOf, myFriendGroups } from "@/services/people";
-import { cancelFriendRequest, respondFriendRequest } from "@/services/social";
-import { useFriends } from "@/state/use-friends";
+import { useFriends, useRequests } from "@/state/use-friends";
 import { useMe } from "@/state/use-me";
 import { usePresenceMap } from "@/state/use-online";
-import { useAction, useRemote } from "@/state/use-remote";
+import { useRemote } from "@/state/use-remote";
 import { useWide } from "@/theme";
 
 const PER = 30;
 
 /** Pedidos que chegaram e que eu mandei. */
 function Requests({ onChange }: { onChange: () => Promise<void> }) {
-  const { overview, reload } = useFriends();
-  const action = useAction();
-  const act = (work: () => Promise<unknown>) => () =>
-    void action.run(async () => {
-      await work();
-      await Promise.all([reload(), onChange()]);
-    });
-  if (!overview || overview.incoming.length + overview.outgoing.length === 0) return null;
-  return (
-    <Card title="pedidos de amizade" count={overview.incoming.length}>
-      <ErrorLine text={action.error} />
-      <View>
-        {overview.incoming.map((p, i) => (
-          <PersonRow key={p.id} person={p} index={i} detail="quer ser seu amigo">
-            <SmallButton label="aceitar" strong onPress={act(() => respondFriendRequest(p.id, true))} />
-            <SmallButton label="recusar" onPress={act(() => respondFriendRequest(p.id, false))} />
-          </PersonRow>
-        ))}
-        {overview.outgoing.map((p, i) => (
-          <PersonRow key={p.id} person={p} index={overview.incoming.length + i} detail="esperando resposta">
-            <SmallButton label="cancelar pedido" onPress={act(() => cancelFriendRequest(p.id))} />
-          </PersonRow>
-        ))}
-      </View>
-    </Card>
-  );
+  return <FriendRequests {...useRequests(onChange)} />;
 }
 
 /** Os meus amigos, com a bolinha verde de quem está online e o filtro por grupo. */

@@ -3,7 +3,9 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 import type { FriendsOverview } from "@/domain/friends";
 import { log } from "@/services/log";
-import { myFriends } from "@/services/social";
+import { cancelFriendRequest, myFriends, respondFriendRequest } from "@/services/social";
+
+import { useAction } from "./use-remote";
 
 // The last overview read, shared so the tab bar badge follows what the Amigos tab shows.
 let shared: FriendsOverview | null = null;
@@ -62,4 +64,23 @@ export function useFriends() {
   );
 
   return { overview, loading, error, reload };
+}
+
+/** Os pedidos dos dois lados e as respostas. `onChange`: o que mais reler na tela depois de uma resposta. */
+export function useRequests(onChange: () => Promise<void>) {
+  const { overview, reload } = useFriends();
+  const { busy, error, run } = useAction();
+  const act = (work: () => Promise<unknown>) =>
+    void run(async () => {
+      await work();
+      await Promise.all([reload(), onChange()]);
+    });
+  return {
+    incoming: overview?.incoming ?? [],
+    outgoing: overview?.outgoing ?? [],
+    busy,
+    error,
+    onAnswer: (id: string, accept: boolean) => act(() => respondFriendRequest(id, accept)),
+    onCancel: (id: string) => act(() => cancelFriendRequest(id)),
+  };
 }

@@ -6,10 +6,10 @@ import { AppText } from "@/components/app-text";
 import { Card } from "@/components/card";
 import { Crumbs } from "@/components/crumbs";
 import { Empty, ErrorLine, Loading } from "@/components/load";
+import { PendingTestimonials } from "@/components/pending-testimonials";
 import { PersonPage } from "@/components/person-page";
 import { PostRow } from "@/components/post-row";
 import { RichEditor } from "@/components/rich-editor";
-import { SmallButton } from "@/components/small-button";
 import { TextAction } from "@/components/text-link";
 import type { Testimonial } from "@/domain/pages";
 import { answerTestimonial, deleteTestimonial, editTestimonial, testimonialsOf, writeTestimonial } from "@/services/scraps";
@@ -64,12 +64,8 @@ export default function TestimonialsScreen() {
         tag={t.pending ? "esperando aprovação" : undefined}
         actions={
           <>
-            {owner && t.pending && <SmallButton label="aceitar" strong onPress={() => then(() => answerTestimonial(t.id, true))} />}
-            {owner && t.pending && (
-              <SmallButton label="recusar" onPress={() => confirm("Recusar o depoimento?", `${t.author.name} não fica sabendo. O texto é apagado.`, "Recusar", () => then(() => answerTestimonial(t.id, false)))} />
-            )}
             {mine && <TextAction label="editar" variant="footnote" onPress={() => setEditing(t.id)} />}
-            {(mine || (owner && !t.pending)) && <TextAction label="apagar" variant="footnote" onPress={() => remove(t)} />}
+            {(mine || owner) && <TextAction label="apagar" variant="footnote" onPress={() => remove(t)} />}
             {!mine && <TextAction label="denunciar" variant="footnote" color="secondaryLabel" onPress={() => askReport("testimonial", t.id, "este depoimento")} />}
           </>
         }
@@ -80,14 +76,7 @@ export default function TestimonialsScreen() {
   return (
     <PersonPage title={`Depoimentos de ${head.name}`} head={head} current="depoimentos" reload={reload}>
       <ErrorLine text={action.error ?? error} />
-      {data.pending.length > 0 && (
-        <Card title="esperando a sua aprovação" count={data.pending.length}>
-          <AppText variant="footnote" color="secondaryLabel">
-            Só você lê estes depoimentos até aceitar.
-          </AppText>
-          <View>{data.pending.map(row)}</View>
-        </Card>
-      )}
+      <PendingTestimonials items={data.pending} busy={action.busy} onAnswer={(tid, accept) => then(() => answerTestimonial(tid, accept))} />
       <Card main>
         <AppText variant="title1" accessibilityRole="header" aria-level={1}>
           {owner ? "Meus depoimentos" : `Depoimentos de ${head.name}`}

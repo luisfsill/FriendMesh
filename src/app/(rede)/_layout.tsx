@@ -13,6 +13,7 @@ import { useIncomingCount } from "@/state/use-friends";
 import { useOnlineSharing } from "@/state/use-online";
 import { useLoadPrefs } from "@/state/use-prefs";
 import { useReportHost } from "@/state/use-report";
+import { useScrapNews } from "@/state/use-scrap-news";
 import { useSignOut } from "@/state/use-sign-out";
 import { colors } from "@/theme";
 
@@ -24,6 +25,7 @@ export default function NetworkLayout() {
   const signOut = useSignOut();
   const requests = useIncomingCount();
   const unread = useUnreadCount();
+  const scraps = useScrapNews(me, path);
   const [report, closeReport] = useReportHost();
   useOnlineSharing();
   useLoadPrefs();
@@ -36,7 +38,7 @@ export default function NetworkLayout() {
   const chat = /^\/mensagens\/.+/.test(path);
   const links = [
     { label: "Início", href: "/" as const, news: unread },
-    { label: "Scraps", href: `/recados/${me}` as const },
+    { label: "Scraps", href: `/recados/${me}` as const, news: scraps },
     { label: "Amigos", href: `/amigos/${me}` as const, news: requests },
     { label: "Comunidades", href: "/comunidades" as const },
   ];
