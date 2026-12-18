@@ -96,7 +96,7 @@ Buckets públicos `avatars`, `wall` (fotos de recados) e `photos`, em `<id da co
 
 ## Acesso
 
-- O Kutuko é gratuito. `AccessProvider` (`src/state/access.tsx`) lê o próprio perfil ao abrir e ao voltar ao primeiro plano, e guarda uma cópia local. Sem cópia e sem rede, mostra "Sem conexão".
+- O Linko é gratuito. `AccessProvider` (`src/state/access.tsx`) lê o próprio perfil ao abrir e ao voltar ao primeiro plano, e guarda uma cópia local. Sem cópia e sem rede, mostra "Sem conexão".
 - No servidor, `has_access()` continua existindo, sempre verdadeiro porque `app_settings.free_access` está ligado. Não há tela para desligar.
 - Edge Functions em Deno: `admin-users` (criar usuário, trocar e-mail, gerar senha) e `push-send`. A chave `service_role` só existe no Supabase.
 - Os pagamentos saíram do código em 17/12/2026. O banco de produção ainda guarda as tabelas `payments`, `billing_info`, `app_config` e `plans`, sem uso. As funções `pix-checkout` e `pagbank-webhook` foram apagadas da produção no mesmo dia.

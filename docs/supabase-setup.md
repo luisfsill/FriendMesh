@@ -1,4 +1,4 @@
-# Configurar o Supabase do Kutuko
+# Configurar o Supabase do Linko
 
 São dois casos:
 
@@ -60,28 +60,28 @@ Os modelos ficam em [`supabase/email/`](../supabase/email), na identidade do app
 
 | Modelo no Supabase | Assunto | Arquivo |
 |---|---|---|
-| **Confirm signup** | `Seu código do Kutuko` | [`confirm-signup.html`](../supabase/email/confirm-signup.html) |
-| **Reset password** | `Código para trocar a senha do Kutuko` | [`reset-password.html`](../supabase/email/reset-password.html) |
+| **Confirm signup** | `Seu código do Linko` | [`confirm-signup.html`](../supabase/email/confirm-signup.html) |
+| **Reset password** | `Código para trocar a senha do Linko` | [`reset-password.html`](../supabase/email/reset-password.html) |
 
 Clique em **Save changes** em cada modelo. Se chegar um e-mail em inglês "Confirm your email address" com um link em vez do código, o modelo não foi salvo: volte aqui. O Supabase só deixa editar os modelos com SMTP próprio ligado ("Set up custom SMTP to edit templates"): faça antes o passo 4 e depois volte.
 
 ## 4. Envio de e-mails pelo Gmail
 
-O envio padrão do Supabase só entrega para os e-mails da equipe do projeto, e poucos por hora. Serve para testar com o seu próprio e-mail. Para outras pessoas receberem o código, configure um Gmail só do Kutuko.
+O envio padrão do Supabase só entrega para os e-mails da equipe do projeto, e poucos por hora. Serve para testar com o seu próprio e-mail. Para outras pessoas receberem o código, configure um Gmail só do Linko.
 
-1. Crie a conta Gmail do Kutuko.
+1. Crie a conta Gmail do Linko.
 2. Em [myaccount.google.com/security](https://myaccount.google.com/security), ligue a **Verificação em duas etapas**.
 3. Em [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), crie uma **senha de app** com o nome "Supabase". O Google mostra 16 letras: copie (sem os espaços).
 4. No Supabase (se já estava configurado, só troque o **Sender name**), **Authentication → Emails → SMTP Settings**, ligue **Enable custom SMTP** e preencha:
-   - **Sender email**: o Gmail do Kutuko
-   - **Sender name**: `Kutuko`
+   - **Sender email**: o Gmail do Linko
+   - **Sender name**: `Linko`
    - **Host**: `smtp.gmail.com`
    - **Port**: `465`
-   - **Username**: o Gmail do Kutuko
+   - **Username**: o Gmail do Linko
    - **Password**: a senha de app do passo 3
 5. Salve. Em **Authentication → Rate Limits**, ajuste "emails sent per hour" para algo como `100`.
 
-A senha de app é só sua: ela fica no painel do Supabase e nunca entra no código. O Gmail permite cerca de 500 e-mails por dia. Quando o Kutuko tiver usuários, compre um domínio e troque para um serviço como o Resend.
+A senha de app é só sua: ela fica no painel do Supabase e nunca entra no código. O Gmail permite cerca de 500 e-mails por dia. Quando o Linko tiver usuários, compre um domínio e troque para um serviço como o Resend.
 
 ## 5. Conferir
 
@@ -111,7 +111,7 @@ A função usa a chave secreta que o próprio Supabase fornece a ela. Você não
 
 ## 7. Avisos com o app fechado (Web Push)
 
-Sem este passo, pedido de amizade, recado, depoimento e mensagem só aparecem com o Kutuko aberto. Faça uma vez:
+Sem este passo, pedido de amizade, recado, depoimento e mensagem só aparecem com o Linko aberto. Faça uma vez:
 
 1. **Gere as chaves.** Na pasta do projeto, rode o comando abaixo. Ele mostra duas linhas, `VAPID_PUBLIC_KEY=…` e `VAPID_PRIVATE_KEY=…`. Guarde as duas; a privada é segredo.
 
@@ -126,7 +126,7 @@ Sem este passo, pedido de amizade, recado, depoimento e mensagem só aparecem co
    - `VAPID_SUBJECT`: `mailto:` seguido do seu e-mail (ex.: `mailto:seu_email@gmail.com`).
 4. **Publique a função.** **Edge Functions → Deploy a new function → Via Editor**, nome `push-send` (exatamente assim), cole todo o conteúdo de [`supabase/functions/push-send/index.ts`](../supabase/functions/push-send/index.ts) e clique em **Deploy**. Depois, nos detalhes da função, **desligue "Verify JWT"** (ou "Enforce JWT verification"): quem chama é o agendador do banco, sem login. Ela só envia avisos que já estão na fila, então isso não abre brecha.
 5. **Banco e agendador.** Abra [`supabase/push.sql`](../supabase/push.sql), troque `SEU_PROJECT_REF` pelo **Reference ID** do projeto (**Project Settings → General**), cole no **SQL Editor** e clique em **Run**. Se aparecer erro de permissão nas extensões, ligue `pg_cron` e `pg_net` em **Database → Extensions** e rode de novo.
-6. **Teste.** Abra o Kutuko (no iPhone, instalado na Tela de Início), vá em **Configurações** e ligue os avisos. Em **Table Editor → push_subscriptions** deve aparecer uma linha. Feche o app e peça para um amigo deixar um recado.
+6. **Teste.** Abra o Linko (no iPhone, instalado na Tela de Início), vá em **Configurações** e ligue os avisos. Em **Table Editor → push_subscriptions** deve aparecer uma linha. Feche o app e peça para um amigo deixar um recado.
 
 Os avisos não esperam o agendador: `push.sql` cria `kick_push()`, que chama `push-send` na hora (o endereço vem do próprio agendamento). Ao rodar `push.sql` de novo, troque o `SEU_PROJECT_REF` outra vez.
 
@@ -146,7 +146,7 @@ Feche e abra o app: **equipe** aparece no menu da esquerda da página inicial. L
 
 Troca o app de hábitos, que está no ar, pela rede social. As contas, os `@`, as amizades, as conversas, os bloqueios, as fotos de perfil e os pagamentos continuam. O mural antigo vira recado (só para amigos) e depoimento.
 
-Só o último passo apaga dados. Os passos 1 a 3 mantêm o app antigo funcionando, mas os avisos e os e-mails já saem com o nome Kutuko: faça os passos 2 a 5 no mesmo dia.
+Só o último passo apaga dados. Os passos 1 a 3 mantêm o app antigo funcionando, mas os avisos e os e-mails já saem com o nome Linko: faça os passos 2 a 5 no mesmo dia.
 
 1. **Cópia de segurança.** Em **Project Settings → Database**, copie a connection string do *Session pooler*. Rode na pasta do projeto, trocando `SUA_CONNECTION_STRING`, e guarde os dois arquivos fora do repositório:
 

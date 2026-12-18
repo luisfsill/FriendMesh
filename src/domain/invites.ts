@@ -40,7 +40,7 @@ export function inviteLink(code: string, origin = SITE_URL): string {
 /** A mensagem pronta para o WhatsApp, escrita por quem convida. */
 export function inviteMessage(link: string): string {
   return [
-    "Te chamei para o *Kutuko*: scraps, depoimentos, fãs e comunidades, do jeito que as redes sociais eram. ☺️",
+    "Te chamei para o *Linko*: scraps, depoimentos, fãs e comunidades, do jeito que as redes sociais eram. ☺️",
     "",
     "Só entra quem é convidado, e cada pessoa só convida 3. Crie a sua conta pelo meu link:",
     link,

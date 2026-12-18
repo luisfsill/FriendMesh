@@ -1,4 +1,4 @@
--- Kutuko: lembretes por Web Push (chegam com o app fechado no iPhone e no Android).
+-- Linko: lembretes por Web Push (chegam com o app fechado no iPhone e no Android).
 -- Cole tudo no SQL Editor do Supabase e clique em Run. Pode rodar de novo sem problema.
 -- Antes, troque SEU_PROJECT_REF (no fim do arquivo) pelo Reference ID do projeto.
 

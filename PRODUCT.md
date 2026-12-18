@@ -1,4 +1,4 @@
-# Kutuko: produto
+# Linko: produto
 
 O nome vem de "cutucar", do tupi *kutuk*: chamar a atenção de alguém com um toque. Substituiu Habitus em 17/12/2026.
 
@@ -35,14 +35,14 @@ Este documento diz o que o produto faz hoje. As decisões e os motivos estão no
 - Bloqueio vale nos dois sentidos e em todas as telas. O que a pessoa bloqueada deixou na página, nas fotos ou nos depoimentos de quem bloqueou some para todo mundo. Há duas exceções, nas comunidades: a mensagem anônima continua visível, porque sumir com ela revelaria o autor, e quem modera continua vendo quem o bloqueou.
 - Quem desliga "Aparecer na busca" some, para quem não é amigo, da busca, das sugestões e das listas.
 - Conta suspensa some para todos. O dono ainda entra para ver o aviso e excluir a conta.
-- Se o dono de uma comunidade sai do Kutuko, ela passa para o moderador mais antigo ou, sem moderador, para o membro mais antigo.
+- Se o dono de uma comunidade sai do Linko, ela passa para o moderador mais antigo ou, sem moderador, para o membro mais antigo.
 - Gratuito para todos. Não há planos nem cobrança.
 
 ## Antes de divulgar
 
 - **Idade.** O cadastro pede a data de nascimento e barra menores de 18. Isso é autodeclaração, que a Lei 15.211/2025 (ECA Digital), segundo as reportagens consultadas, não aceita. É preciso escolher uma forma de verificação com orientação jurídica. O campo `profiles.age_verified_at` já existe para guardar o resultado.
 - **Marca.** Nome, logo, ícones e frases são próprios. O nome da rede que serviu de referência não aparece no app nem nas páginas públicas. A semelhança do layout é um risco que só um advogado avalia.
-- **Nome.** Uma busca na internet em 17/12/2026 não achou marca nem app "Kutuko". O INPI não foi consultado. Na mesma data, `kutuko.com.br` estava livre e `kutuko.com`, ocupado. Quando houver domínio, troque `SITE_URL` (`src/domain/invites.ts`), `SITE` (`scripts/pos-build.mjs`) e o endereço em `public/` (`index.html`, `robots.txt`, `sitemap.xml`).
+- **Nome.** Em 17/12/2026 o nome mudou de Kutuko para Linko. Marca, INPI e domínio de "Linko" não foram pesquisados. Quando houver domínio, troque `SITE_URL` (`src/domain/invites.ts`), `SITE` (`scripts/pos-build.mjs`) e o endereço em `public/` (`index.html`, `robots.txt`, `sitemap.xml`).
 - **Responsável legal.** `LEGAL_OWNER` e `LEGAL_CONTACT`, em `src/domain/legal.ts`, precisam dos dados reais.
 
 ## Fora do escopo

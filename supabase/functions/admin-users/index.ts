@@ -1,4 +1,4 @@
-// Kutuko: ações do painel que exigem a API de administração do Supabase.
+// Linko: ações do painel que exigem a API de administração do Supabase.
 // Roda no Supabase (Deno). A chave service_role vem do ambiente da função, nunca do app.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -47,7 +47,7 @@ Deno.serve(async (req) => {
       const name = typeof body.name === "string" ? body.name.trim().slice(0, 80) : "";
       if (!name || !email.includes("@")) return reply({ error: "Informe nome e e-mail válidos." }, 400);
       const password = provisionalPassword();
-      // O Kutuko é só por convite (convites.sql): a equipe gera um convite de uso único para a conta que está criando.
+      // O Linko é só por convite (convites.sql): a equipe gera um convite de uso único para a conta que está criando.
       const invite = await admin.rpc("staff_invite");
       if (invite.error) return reply({ error: "Não foi possível criar a conta." }, 400);
       const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { name, invite: invite.data } });

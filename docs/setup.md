@@ -23,5 +23,5 @@ O `pg_cron` e o `pg_net` não entram no banco local: `scripts/banco-local.mjs` c
 ## Pendências
 
 1. Testar em aparelhos Android e iOS nativos. Depois da mudança para rede social, só a web foi testada.
-2. O identificador das lojas passou a ser `br.com.kutuko.app`. Confirme o domínio antes da primeira publicação: depois ele não muda.
+2. O identificador das lojas passou a ser `br.com.linko.app`. Confirme o domínio antes da primeira publicação: depois ele não muda.
 3. Os itens de **Antes de divulgar** em [PRODUCT.md](../PRODUCT.md).

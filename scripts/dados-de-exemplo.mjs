@@ -21,7 +21,7 @@ const PESSOAS = [
 
 async function conta([at, name, birth_date, details]) {
   const email = `${at}@exemplo.local`;
-  // O Kutuko é só por convite: a chave de serviço gera um convite de uso único para cada conta de exemplo.
+  // O Linko é só por convite: a chave de serviço gera um convite de uso único para cada conta de exemplo.
   const invite = await admin.rpc("staff_invite");
   if (invite.error) throw invite.error;
   const { error } = await admin.auth.admin.createUser({ email, password: SENHA, email_confirm: true, user_metadata: { name, birth_date, invite: invite.data } });

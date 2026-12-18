@@ -1,4 +1,4 @@
--- Kutuko: conversas 1:1 entre amigos (texto, figurinha e "chamar atenção").
+-- Linko: conversas 1:1 entre amigos (texto, figurinha e "chamar atenção").
 -- Rode DEPOIS de social.sql (push.sql é opcional): cole tudo no SQL Editor do Supabase e clique em Run.
 -- Pode rodar de novo sem problema.
 -- Ninguém grava direto: tudo entra pelas funções abaixo. A leitura direta de messages passa pelo RLS.

@@ -1,4 +1,4 @@
--- Kutuko: perfil completo, fãs, avaliações, visitas, grupos de amigos, paqueras, atualizações e página inicial.
+-- Linko: perfil completo, fãs, avaliações, visitas, grupos de amigos, paqueras, atualizações e página inicial.
 -- Rode DEPOIS de social.sql, chat.sql e selos.sql. Pode rodar de novo sem problema.
 -- Cada função "página" devolve um JSON pronto para a tela. Nenhuma tabela daqui tem leitura direta.
 -- profile_page e home_page leem também recados.sql, fotos.sql e comunidades.sql: rode os quatro antes de abrir o app.
@@ -125,7 +125,7 @@ declare me uuid := auth.uid();
 begin
   perform public.require_access();
   if exists (select 1 from public.profiles where id = me and (birth_date is null or public.is_minor(birth_date))) then
-    raise exception 'O Kutuko é só para maiores de 18 anos, com a data de nascimento informada.' using errcode = '42501';
+    raise exception 'O Linko é só para maiores de 18 anos, com a data de nascimento informada.' using errcode = '42501';
   end if;
   if not exists (select 1 from public.profiles where id = me and username is not null) then
     raise exception 'Escolha seu @ antes de continuar.' using errcode = '42501';

@@ -87,7 +87,7 @@ export function TopBar({ links, path, onSignOut, email, bare }: Props) {
     </View>
   );
   const logo = (
-    <Link href="/" accessibilityLabel="Kutuko, página inicial" style={styles.logoLink}>
+    <Link href="/" accessibilityLabel="Linko, página inicial" style={styles.logoLink}>
       <View style={[styles.logo, { backgroundColor: colors.surface }]}>
         <Logo height={phone ? 26 : 22} />
       </View>

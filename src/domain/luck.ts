@@ -1,6 +1,6 @@
 import { dayKey } from "./time";
 
-/** Sorte de hoje: frases escritas para o Kutuko. */
+/** Sorte de hoje: frases escritas para o Linko. */
 export const LUCK: readonly string[] = [
   "Quem rega amizade todo dia colhe risada o ano inteiro.",
   "Uma mensagem que você adiou vai ser bem recebida hoje.",

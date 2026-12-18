@@ -3,11 +3,11 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>Kutuko: amigos, scraps e comunidades</title>
-    <meta name="description" content="Reencontre os amigos, deixe scraps e depoimentos, participe de comunidades e guarde suas fotos. O Kutuko é a rede social do jeito que era." />
+    <title>Linko: amigos, scraps e comunidades</title>
+    <meta name="description" content="Reencontre os amigos, deixe scraps e depoimentos, participe de comunidades e guarde suas fotos. O Linko é a rede social do jeito que era." />
     <link rel="canonical" href="https://habitushub.vercel.app/" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Kutuko: amigos, scraps e comunidades" />
+    <meta property="og:title" content="Linko: amigos, scraps e comunidades" />
     <meta property="og:description" content="Reencontre os amigos, deixe scraps e depoimentos e participe de comunidades." />
     <meta property="og:url" content="https://habitushub.vercel.app/" />
     <meta property="og:image" content="https://habitushub.vercel.app/icon-512.png" />
@@ -19,7 +19,7 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-title" content="Kutuko" />
+    <meta name="apple-mobile-web-app-title" content="Linko" />
     <!-- A página passa por baixo do relógio; a faixa #status-bar pinta esse pedaço de branco, como o topo do app. -->
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <script>
@@ -36,7 +36,7 @@
         if (window.__entrada) document.documentElement.classList.add("com-entrada");
         if (signup) {
           document.documentElement.classList.add("com-cadastro");
-          document.title = "Crie a sua conta - Kutuko";
+          document.title = "Crie a sua conta - Linko";
         }
         // Enviou antes de o app terminar de carregar: a tela do app assume com o que foi digitado e envia (entry-html.ts).
         document.addEventListener("submit", function (event) {
@@ -80,7 +80,7 @@
           true,
         );
       })();
-      // O Chrome avisa uma vez, às vezes antes de o app carregar: guarda para o botão "instalar o Kutuko".
+      // O Chrome avisa uma vez, às vezes antes de o app carregar: guarda para o botão "instalar o Linko".
       window.addEventListener("beforeinstallprompt", (event) => {
         event.preventDefault();
         window.__habitusInstall = event;
@@ -125,7 +125,7 @@
       #entrada a:hover { text-decoration: underline; }
       #entrada .colunas { display: grid; gap: 10px; }
       #entrada .marca { background: #fff; border-radius: 6px; padding: 18px; box-shadow: 0 1px 2px rgba(50, 90, 140, 0.28); text-align: center; }
-      #entrada .marca svg { display: block; height: 48px; width: auto; aspect-ratio: 346.3 / 71.8; margin: 0 auto; }
+      #entrada .marca svg { display: block; height: 48px; width: auto; aspect-ratio: 260.4 / 78.7; margin: 0 auto; }
       #entrada .marca p { display: none; margin: 10px 0 0; }
       #entrada .marca b { color: #b8136f; }
       #entrada .caixa { background: #eaf0fa; border: 2px solid #fff; border-radius: 6px; padding: 14px; box-shadow: 0 1px 2px rgba(50, 90, 140, 0.28); }
@@ -159,14 +159,14 @@
       <main>
         <div class="colunas">
           <div class="marca">
-            <svg viewBox="4 -70 346.3 71.8" role="img" aria-label="Kutuko"><path fill="#E6258C" d="M26.1 0H5V-65.9L26.1 -69V-34.7L49.6 -53.8L60.4 -39.9L46.3 -28.1Q47.7 -21 50.4 -18.1Q53.1 -15.3 57.4 -15.3Q59.2 -15.3 61.7 -15.9L60.2 0.2Q58.3 0.6 56.8 0.7Q55.3 0.8 53.9 0.8Q44 0.8 38.2 -4Q32.5 -8.7 29.8 -17.9L26.1 -14.7ZM93.1 0.8Q80.4 0.8 73.2 -5.7Q66.1 -12.1 66.1 -23.5V-50.1H86.7V-22.6Q86.7 -18.6 88.5 -16.7Q90.2 -14.8 93.2 -14.8Q96.1 -14.8 97.8 -16.7Q99.4 -18.6 99.4 -22.6V-50.1H119.6V-23.5Q119.6 -12 112.7 -5.6Q105.7 0.8 93.1 0.8ZM150.5 0.8Q143.4 0.8 138.9 -1.6Q134.5 -4 132.5 -8.1Q130.5 -12.2 130.5 -17.3V-37.7H124.1V-50.1H132L141.3 -65.9H151.6V-50.1H163.2V-37.7H151.6V-20.2Q151.6 -17.9 153.1 -16.7Q154.6 -15.4 157 -15.4Q159.4 -15.4 161.8 -16.6L163.3 -2.7Q160.9 -1 157.2 -0.1Q153.5 0.8 150.5 0.8ZM197 0.8Q184.3 0.8 177.2 -5.7Q170 -12.1 170 -23.5V-50.1H190.6V-22.6Q190.6 -18.6 192.3 -16.7Q194.1 -14.8 197.1 -14.8Q200 -14.8 201.7 -16.7Q203.3 -18.6 203.3 -22.6V-50.1H223.5V-23.5Q223.5 -12 216.6 -5.6Q209.6 0.8 197 0.8ZM254.1 0H233V-65.9L254.1 -69V-34.7L277.6 -53.8L288.4 -39.9L274.3 -28.1Q275.7 -21 278.4 -18.1Q281.1 -15.3 285.4 -15.3Q287.2 -15.3 289.7 -15.9L288.2 0.2Q286.3 0.6 284.8 0.7Q283.3 0.8 281.9 0.8Q272 0.8 266.2 -4Q260.5 -8.7 257.8 -17.9L254.1 -14.7ZM320.4 0.8Q311.9 0.8 305.4 -2.5Q298.9 -5.8 295.2 -11.7Q291.6 -17.5 291.6 -25.1Q291.6 -32.9 295.4 -38.7Q299.1 -44.4 305.6 -47.6Q312.1 -50.8 320.5 -50.8Q329.1 -50.8 335.6 -47.6Q342.1 -44.3 345.7 -38.6Q349.3 -32.8 349.3 -25.1Q349.3 -17.4 345.6 -11.6Q342 -5.7 335.5 -2.5Q329 0.8 320.4 0.8ZM320.6 -14.2Q324.7 -14.2 327.4 -17.2Q330 -20.3 330 -25.1Q330 -29.9 327.4 -33Q324.8 -36 320.8 -36Q316.5 -36 313.9 -33Q311.2 -29.9 311.2 -25.1Q311.2 -20.3 313.9 -17.2Q316.5 -14.2 320.6 -14.2Z" /></svg>
+            <svg viewBox="3.7 -76.9 260.4 78.7" role="img" aria-label="Linko"><path fill="#E6258C" d="M24.7 0.8Q17.6 0.8 13.2 -1.6Q8.7 -4 6.7 -8.1Q4.7 -12.2 4.7 -17.3V-67.9L25.8 -71V-20.2Q25.8 -17.9 27.3 -16.7Q28.8 -15.4 31.2 -15.4Q33.6 -15.4 36 -16.6L37.5 -2.7Q35.1 -1 31.4 -0.1Q27.7 0.8 24.7 0.8ZM61 0.8Q54.3 0.8 50.1 -1.6Q46 -4 44.1 -8.1Q42.2 -12.2 42.2 -17.3V-50.1H63.3V-20.2Q63.3 -17.9 64.7 -16.7Q66 -15.4 67.9 -15.4Q69.9 -15.4 72 -16.6L73.1 -2.7Q70.9 -1 67.4 -0.1Q63.9 0.8 61 0.8ZM52.8 -55.6Q48.2 -55.6 44.9 -58.5Q41.6 -61.5 41.6 -65.8Q41.6 -68.8 43.2 -71Q44.8 -73.3 47.4 -74.6Q50 -75.9 52.8 -75.9Q55.9 -75.9 58.5 -74.5Q61 -73.1 62.5 -70.8Q64.1 -68.5 64.1 -65.8Q64.1 -62.8 62.4 -60.5Q60.8 -58.2 58.2 -56.9Q55.7 -55.6 52.8 -55.6ZM78.2 0V-50.1H99V-39.2Q101.3 -44.8 105.9 -47.8Q110.4 -50.8 116.7 -50.8Q126.5 -50.8 131.9 -44.1Q137.3 -37.3 137.3 -25V0H116.2V-26.1Q116.2 -35 109 -35Q104.7 -35 102 -31.9Q99.3 -28.7 99.3 -23.4V0ZM167.9 0H146.8V-65.9L167.9 -69V-34.7L191.4 -53.8L202.2 -39.9L188.1 -28.1Q189.5 -21 192.2 -18.1Q194.9 -15.3 199.2 -15.3Q201 -15.3 203.5 -15.9L202 0.2Q200.1 0.6 198.6 0.7Q197.1 0.8 195.7 0.8Q185.8 0.8 180.1 -4Q174.3 -8.7 171.6 -17.9L167.9 -14.7ZM234.2 0.8Q225.7 0.8 219.2 -2.5Q212.7 -5.8 209.1 -11.7Q205.4 -17.5 205.4 -25.1Q205.4 -32.9 209.2 -38.7Q212.9 -44.4 219.4 -47.6Q225.9 -50.8 234.3 -50.8Q242.9 -50.8 249.4 -47.6Q255.9 -44.3 259.5 -38.6Q263.1 -32.8 263.1 -25.1Q263.1 -17.4 259.5 -11.6Q255.8 -5.7 249.3 -2.5Q242.8 0.8 234.2 0.8ZM234.4 -14.2Q238.5 -14.2 241.2 -17.2Q243.8 -20.3 243.8 -25.1Q243.8 -29.9 241.2 -33Q238.6 -36 234.6 -36Q230.3 -36 227.7 -33Q225 -29.9 225 -25.1Q225 -20.3 227.7 -17.2Q230.3 -14.2 234.4 -14.2Z" /></svg>
             <p><b>Reencontre</b> os amigos de sempre e deixe um scrap na página deles</p>
             <p><b>Participe</b> de comunidades sobre tudo o que você gosta</p>
             <p><b>Guarde</b> fotos, vídeos e depoimentos em um lugar só seu</p>
           </div>
           <div class="entrar">
             <form class="caixa">
-              <h1>Entre no Kutuko com a sua conta</h1>
+              <h1>Entre no Linko com a sua conta</h1>
               <label>E-mail<input id="entrada-email" data-campo="E-mail" type="email" autocomplete="email" autocapitalize="none" required /></label>
               <label>Senha<input id="entrada-senha" data-campo="Senha" type="password" autocomplete="current-password" required /></label>
               <button type="submit">Entrar</button>
@@ -181,7 +181,7 @@
           <div class="cadastrar">
             <div class="caixa aviso">
               <h1>Só por convite</h1>
-              <p>O Kutuko é só por convite.</p>
+              <p>O Linko é só por convite.</p>
               <p>Para criar a sua conta, peça um convite a um amigo que já está aqui. O link dele fica em convidar, no menu do perfil, e cada pessoa só convida 3.</p>
               <p>Quando o link chegar, é só tocar nele.</p>
             </div>
@@ -189,9 +189,9 @@
           </div>
         </div>
       </main>
-      <footer><span>Kutuko</span><a href="/legal/terms">Termos de uso</a><a href="/legal/privacy">Privacidade</a></footer>
+      <footer><span>Linko</span><a href="/legal/terms">Termos de uso</a><a href="/legal/privacy">Privacidade</a></footer>
     </div>
-    <noscript>Para usar o Kutuko, ligue o JavaScript no navegador.</noscript>
+    <noscript>Para usar o Linko, ligue o JavaScript no navegador.</noscript>
     <div id="status-bar"></div>
     <div id="root"></div>
   </body>

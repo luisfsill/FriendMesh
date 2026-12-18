@@ -1,4 +1,4 @@
-"""Gera todos os ícones do Kutuko a partir do mesmo desenho: o anel de progresso rosa sobre branco.
+"""Gera todos os ícones do Linko a partir do mesmo desenho: o anel de progresso rosa sobre branco.
 Uso: python scripts/icones.py (precisa do Pillow). O vetor está em assets/images/icon.svg e, no iOS 26, em assets/expo.icon."""
 import math
 from pathlib import Path

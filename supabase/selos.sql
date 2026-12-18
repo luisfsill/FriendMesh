@@ -1,4 +1,4 @@
--- Kutuko: selos ao lado do nome. A pessoa cumpre o requisito, resgata o selo na página "selos" e escolhe se ele aparece.
+-- Linko: selos ao lado do nome. A pessoa cumpre o requisito, resgata o selo na página "selos" e escolhe se ele aparece.
 -- Rode DEPOIS de push.sql e ANTES de perfil.sql (person_head mostra os selos). Pode rodar de novo sem problema.
 -- Os requisitos contam coisas de convites, recados, perfil, fotos e comunidades; como a função que conta é plpgsql, só precisa
 -- dessas tabelas na hora de usar.

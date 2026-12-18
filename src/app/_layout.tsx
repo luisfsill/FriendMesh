@@ -62,7 +62,7 @@ function RootStack() {
   if (!ready) return null;
   if (offline) {
     return (
-      <Notice title="Sem conexão" text="Conecte-se à internet para abrir o Kutuko.">
+      <Notice title="Sem conexão" text="Conecte-se à internet para abrir o Linko.">
         <PrimaryButton label="Tentar de novo" onPress={() => void refresh()} />
       </Notice>
     );

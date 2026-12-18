@@ -44,7 +44,7 @@ export function ReportDialog({ what, onSend, onClose }: Props) {
           </AppText>
           {state === "sent" ? (
             <>
-              <AppText variant="body">Denúncia enviada. A equipe do Kutuko vai olhar.</AppText>
+              <AppText variant="body">Denúncia enviada. A equipe do Linko vai olhar.</AppText>
               <SmallButton label="fechar" strong onPress={onClose} />
             </>
           ) : (

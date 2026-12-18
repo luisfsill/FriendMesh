@@ -1,4 +1,4 @@
-// Kutuko service worker: fast loads, offline fallback, server push notices and notification taps.
+// Linko service worker: fast loads, offline fallback, server push notices and notification taps.
 // Bundles and assets have a content hash in their path, so a cached copy is always right: cache-first.
 // Pages stay network-first, so a new deploy is picked up on the next load; a slow network falls back to the cache.
 // v3: drops the copies of the old habits app.
@@ -57,7 +57,7 @@ self.addEventListener("push", (event) => {
     data = { body: event.data ? event.data.text() : "" };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "Kutuko", {
+    self.registration.showNotification(data.title || "Linko", {
       body: data.body || "",
       icon: "/icon-192.png",
       tag: data.tag,

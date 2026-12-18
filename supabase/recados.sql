@@ -1,4 +1,4 @@
--- Kutuko: recados (a página pública de cada pessoa) e depoimentos (só de amigos, com aprovação).
+-- Linko: recados (a página pública de cada pessoa) e depoimentos (só de amigos, com aprovação).
 -- Rode DEPOIS de perfil.sql. Pode rodar de novo sem problema.
 -- As fotos dos recados ficam no bucket público "wall" (o do mural antigo), em <id de quem escreveu>/<nome aleatório>.jpg.
 

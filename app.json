@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Kutuko",
-    "slug": "kutuko",
+    "name": "Linko",
+    "slug": "linko",
     "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/images/icon.png",
-    "scheme": "kutuko",
+    "scheme": "linko",
     "userInterfaceStyle": "light",
     "ios": {
       "icon": "./assets/expo.icon",
-      "bundleIdentifier": "br.com.kutuko.app",
+      "bundleIdentifier": "br.com.linko.app",
       "supportsTablet": true,
       "infoPlist": {
         "CFBundleDevelopmentRegion": "pt-BR"
@@ -23,7 +23,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "br.com.kutuko.app"
+      "package": "br.com.linko.app"
     },
     "web": {
       "output": "single",
@@ -52,7 +52,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "O Kutuko usa as fotos que você escolher no perfil, nos álbuns, nos recados e nas comunidades.",
+          "photosPermission": "O Linko usa as fotos que você escolher no perfil, nos álbuns, nos recados e nas comunidades.",
           "cameraPermission": false,
           "microphonePermission": false
         }

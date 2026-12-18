@@ -15,7 +15,7 @@ export function AppFrame({ bar, children, footer = true }: { bar: ReactNode; chi
       <View style={web ? styles.grow : styles.flex}>{children}</View>
       {footer && (
         <View role="contentinfo" style={[styles.footer, { backgroundColor: colors.footer }]}>
-          <AppText variant="footnote">Kutuko</AppText>
+          <AppText variant="footnote">Linko</AppText>
           <TextLink color="footerText" href="/legal/terms" variant="footnote">
             Termos de uso
           </TextLink>

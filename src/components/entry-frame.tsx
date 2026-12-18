@@ -58,7 +58,7 @@ export function EntryFrame({ title, children, aside }: Props) {
         </View>
       </View>
       <View role="contentinfo" style={[styles.footer, { backgroundColor: colors.footer }]}>
-        <AppText variant="footnote">Kutuko</AppText>
+        <AppText variant="footnote">Linko</AppText>
         <TextLink color="footerText" href="/legal/terms" variant="footnote">
           Termos de uso
         </TextLink>

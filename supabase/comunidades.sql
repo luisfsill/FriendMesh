@@ -1,4 +1,4 @@
--- Kutuko: comunidades (membros, fórum, enquetes, eventos e relacionadas).
+-- Linko: comunidades (membros, fórum, enquetes, eventos e relacionadas).
 -- Rode DEPOIS de fotos.sql (a foto usa o bucket "photos"). Pode rodar de novo sem problema.
 
 create table if not exists public.communities (

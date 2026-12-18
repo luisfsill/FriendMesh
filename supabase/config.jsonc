@@ -28,8 +28,8 @@
       "otp_length": 6,
       "otp_expiry": 3600,
       "template": {
-        "confirmation": { "subject": "Seu código do Kutuko", "content_path": "./supabase/email/confirm-signup.html" },
-        "recovery": { "subject": "Código para trocar a senha do Kutuko", "content_path": "./supabase/email/reset-password.html" }
+        "confirmation": { "subject": "Seu código do Linko", "content_path": "./supabase/email/confirm-signup.html" },
+        "recovery": { "subject": "Código para trocar a senha do Linko", "content_path": "./supabase/email/reset-password.html" }
       }
     }
   },

@@ -1,4 +1,4 @@
--- Kutuko: planos, perfis e administração.
+-- Linko: planos, perfis e administração.
 -- Rode DEPOIS de schema.sql: cole tudo no SQL Editor do Supabase e clique em Run.
 -- Pode rodar de novo sem problema.
 

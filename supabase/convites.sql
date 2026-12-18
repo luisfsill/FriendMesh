@@ -1,4 +1,4 @@
--- Kutuko: convites entre membros. Só entra quem recebe um link de alguém que já está na rede.
+-- Linko: convites entre membros. Só entra quem recebe um link de alguém que já está na rede.
 -- Rode DEPOIS de moderacao.sql. Pode rodar de novo sem problema.
 -- Usa as tabelas invites e invite_redemptions de admin.sql. Os convites de licença antigos (sem created_by) continuam valendo.
 
@@ -99,8 +99,8 @@ declare
   claimed jsonb := public.claim_invite(new.raw_user_meta_data ->> 'invite', new.id);
   inviter uuid := (claimed ->> 'by')::uuid;
 begin
-  if claimed is null and (session_user = 'supabase_auth_admin' or current_setting('kutuko.exigir_convite', true) = 'on') then
-    raise exception 'O Kutuko é só por convite.' using errcode = '42501';
+  if claimed is null and (session_user = 'supabase_auth_admin' or current_setting('linko.exigir_convite', true) = 'on') then
+    raise exception 'O Linko é só por convite.' using errcode = '42501';
   end if;
   insert into public.profiles (id, name, email, plan, unlimited, access_until)
   values (new.id, left(trim(coalesce(new.raw_user_meta_data ->> 'name', '')), 80), new.email, 'paid', true, null)

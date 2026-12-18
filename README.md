@@ -1,4 +1,4 @@
-# Kutuko
+# Linko
 
 > Chamava-se Habitus. O repositório, o endereço `habitushub.vercel.app` e os nomes internos (`habitus:*` no armazenamento, `habitus-push` no agendador, o contêiner local) continuam com o nome antigo de propósito: trocá-los quebraria o que já está instalado.
 

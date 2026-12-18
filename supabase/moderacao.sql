@@ -1,4 +1,4 @@
--- Kutuko: busca geral, denúncias e ferramentas da equipe (suspender conta, corrigir data de nascimento, apagar arquivos).
+-- Linko: busca geral, denúncias e ferramentas da equipe (suspender conta, corrigir data de nascimento, apagar arquivos).
 -- Rode DEPOIS de comunidades.sql. Pode rodar de novo sem problema.
 
 create table if not exists public.reports (
