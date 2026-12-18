@@ -12,7 +12,7 @@ export interface ShownBadge {
 
 /** O nome de cada selo, as metas de cada nível e o que ele diz com o mouse em cima. */
 export const BADGES: Record<BadgeKey, { name: string; goals: readonly number[]; hint: (goal: number) => string; task: (goal: number) => string }> = {
-  staff: { name: "Staff", goals: [], hint: () => "Faz parte da staff do Kutuko", task: () => "Só para a equipe do Kutuko. Aparece sempre." },
+  staff: { name: "Fundador", goals: [], hint: () => "Fundador do Kutuko", task: () => "Você é fundador do Kutuko. Este selo aparece sempre." },
   convites: { name: "Trouxe a turma", goals: [3], hint: (g) => `Convidou ${g} amigos para o Kutuko`, task: (g) => `Convide ${g} pessoas que criem conta pelo seu link.` },
   amigos: { name: "Turma grande", goals: [100, 500, 1000], hint: (g) => `Tem ${num(g)} amigos`, task: (g) => `Tenha ${num(g)} amigos.` },
   scraps: { name: "Caixa cheia", goals: [100, 1000, 10000], hint: (g) => `Recebeu ${num(g)} scraps`, task: (g) => `Receba ${num(g)} scraps de outras pessoas.` },

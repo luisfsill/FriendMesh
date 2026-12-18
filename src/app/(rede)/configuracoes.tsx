@@ -43,7 +43,7 @@ function PrivacyCard() {
           <Checkbox label="Só amigos leem os meus scraps" checked={data.scrapsRead === "friends"} onToggle={() => save({ scrapsRead: data.scrapsRead === "friends" ? "all" : "friends" })} />
           <Checkbox label="Só amigos deixam scraps na minha página" checked={data.scrapsWrite === "friends"} onToggle={() => save({ scrapsWrite: data.scrapsWrite === "friends" ? "all" : "friends" })} />
           <Checkbox label="Mostrar minhas visitas (e ver quem me visita)" checked={data.showVisits} onToggle={() => save({ showVisits: !data.showVisits })} />
-          <Checkbox label="Mostrar minhas atualizações para os amigos" checked={data.shareUpdates} onToggle={() => save({ shareUpdates: !data.shareUpdates })} />
+          <Checkbox label="Mostrar minhas atualizações no feed" checked={data.shareUpdates} onToggle={() => save({ shareUpdates: !data.shareUpdates })} />
           <Checkbox label="Aparecer na busca (e poder pesquisar pessoas)" checked={profile?.searchable !== false} onToggle={() => void action.run(() => setSearchable(profile?.searchable === false))} />
         </View>
       )}

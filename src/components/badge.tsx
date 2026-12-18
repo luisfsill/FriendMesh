@@ -22,10 +22,14 @@ function Person({ x, y = 5, scale = 1, body }: { x: number; y?: number; scale?: 
 function Drawing({ badge }: { badge: BadgeKey }) {
   switch (badge) {
     case "staff":
+      // Fundador: escudo de borda dourada, campo azul em dois tons e estrela branca.
       return (
         <>
-          <Path d="M9 .8 16 3.4v5.4c0 4.3-3 7.4-7 8.6-4-1.2-7-4.3-7-8.6V3.4Z" fill="#2F62A0" />
-          <Path d="m5.8 9.2 2.4 2.4 4.2-5" fill="none" stroke="#FFFFFF" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" />
+          <Path d="M9 .5 16.6 3.2v5.7c0 4.4-3.2 7.6-7.6 8.8C4.6 16.5 1.4 13.3 1.4 8.9V3.2Z" fill="#F2B81C" stroke="#8A5E08" strokeWidth={0.6} strokeLinejoin="round" />
+          <Path d="M9 2.3 14.8 4.4v4.5c0 3.4-2.4 6-5.8 7C5.6 14.9 3.2 12.3 3.2 8.9V4.4Z" fill="#2F62A0" />
+          <Path d="M9 2.3 14.8 4.4v4.5c0 3.4-2.4 6-5.8 7Z" fill="#4479C0" />
+          <Path d="M9 5.4 9.82 7.57 12.14 7.68 10.33 9.13 10.94 11.37 9 10.1 7.06 11.37 7.67 9.13 5.86 7.68 8.18 7.57Z" fill="#FFFFFF" />
+          <Path d="M4.4 5.2c1.4-.6 2.9-1.1 4.6-1.6" fill="none" stroke="#FFFFFF" strokeOpacity={0.45} strokeWidth={0.7} strokeLinecap="round" />
         </>
       );
     case "convites":

@@ -1,5 +1,5 @@
 import type { Update } from "./pages";
-import { count, text } from "./parse";
+import { count, photoUrl, text } from "./parse";
 
 export type Piece = string | { label: string; to: string };
 
@@ -23,5 +23,10 @@ export function updateLine(u: Update): Piece[] {
       return [who, " recebeu um depoimento de ", person(u.other)];
     case "avatar":
       return [who, " trocou a foto do perfil"];
+    case "post":
+      return [who, " publicou um post"];
   }
 }
+
+/** O texto e a foto de um post do feed. */
+export const postOf = (u: Update): { body: string; imageUrl: string | null } => ({ body: text(u.data.body), imageUrl: photoUrl(u.data.image_url) });

@@ -108,7 +108,7 @@ export const PRIVACY: LegalDocument = {
       paragraphs: [
         "Da conta: e-mail, senha (guardada de forma protegida; nem nós conseguimos lê-la), nome, @ e data de nascimento.",
         "Do perfil: a foto e os campos que você preencher. Todos são opcionais.",
-        "Do uso: scraps, depoimentos, mensagens, fotos, vídeos, comentários, amizades, grupos, votos, paqueras, comunidades, visitas a perfis e denúncias.",
+        "Do uso: scraps, depoimentos, posts do feed, mensagens, fotos, vídeos, comentários, amizades, grupos, votos, paqueras, comunidades, visitas a perfis e denúncias.",
         "Do convite: quem convidou você e os links que você gerou, com quem entrou por eles.",
         "Do aceite: a data e a versão destes documentos quando você os aceitou.",
       ],
@@ -124,6 +124,7 @@ export const PRIVACY: LegalDocument = {
       paragraphs: [
         "Nome, @, foto, número de amigos, fãs, comunidades e depoimentos aceitos aparecem para qualquer pessoa com conta. Em cada campo do perfil você escolhe: todos, amigos ou só eu. A sua idade começa visível só para você.",
         "Sua página de scraps é aberta para quem tem conta. Em Configurações você pode deixar só para amigos, tanto para ler quanto para escrever.",
+        "Os seus posts e as suas atualizações (fotos novas, comunidades, novas amizades e foto do perfil) aparecem no feed de toda a rede. Foto de álbum só para amigos aparece só para amigos. Em Configurações você tira as suas atualizações do feed.",
         "Álbuns podem ser só para amigos. Mesmo assim, quem tiver o endereço direto de uma foto consegue abri-la: ele é longo e aleatório, mas não é protegido por senha.",
         "Mensagens são só entre as duas pessoas. A equipe do Kutuko lê uma mensagem se quem a recebeu denunciar.",
         "Ao visitar um perfil, seu nome aparece para a pessoa por 30 dias. Para visitar sem aparecer, desligue as visitas em Configurações; nesse caso você também não vê quem visitou você.",

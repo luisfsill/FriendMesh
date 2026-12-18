@@ -6,23 +6,29 @@ import { AppText } from "@/components/app-text";
 import { Avatar } from "@/components/avatar";
 import { Card } from "@/components/card";
 import { Cells, communityCell, personCell } from "@/components/cells";
-import { Empty, Loading, Notice } from "@/components/load";
+import { Empty, ErrorLine, Loading, Notice } from "@/components/load";
 import { PersonPage } from "@/components/person-page";
 import { PixIcon } from "@/components/pix-icon";
 import { PostRow } from "@/components/post-row";
+import { RichEditor } from "@/components/rich-editor";
 import { RatingsRow } from "@/components/ratings";
 import { Stripe } from "@/components/rows";
 import { Stat, StatLine } from "@/components/stat-line";
-import { TextLink } from "@/components/text-link";
+import { TextAction, TextLink } from "@/components/text-link";
+import { TrashButton } from "@/components/trash-button";
 import { luckOf } from "@/domain/luck";
 import type { HomePage } from "@/domain/pages";
-import { updateLine } from "@/domain/updates";
+import { postOf, updateLine } from "@/domain/updates";
 import { birthdayLabel } from "@/domain/person";
 import { dayKey } from "@/domain/time";
 import { whenLabel } from "@/domain/when";
+import { pickImages } from "@/services/images";
 import { homePage } from "@/services/people";
+import { createPost, deletePost } from "@/services/posts";
 import { useAccess } from "@/state/access";
-import { useRemote } from "@/state/use-remote";
+import { useAction, useRemote } from "@/state/use-remote";
+import { askReport } from "@/state/use-report";
+import { confirm } from "@/state/use-sign-out";
 import { space } from "@/theme";
 
 const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
@@ -118,39 +124,72 @@ function Welcome({ data }: { data: HomePage }) {
   );
 }
 
-function Updates({ data }: { data: HomePage }) {
+const pickOne = async () => (await pickImages())[0] ?? null;
+
+/** O feed: um campo para postar e, embaixo, os posts e as atualizações da rede toda. */
+function Feed({ data, me, isAdmin, reload }: { data: HomePage; me: string; isAdmin: boolean; reload: () => Promise<void> }) {
+  const action = useAction();
+  const remove = (id: number) =>
+    confirm("Apagar o post?", "Ele some do feed e não há como desfazer.", "Apagar", () =>
+      void action.run(async () => {
+        await deletePost(id);
+        await reload();
+      }),
+    );
   return (
-    <Card title="atualizações dos amigos">
-      {data.updates.length === 0 && <Empty>Quando seus amigos fizerem alguma coisa, aparece aqui.</Empty>}
+    <Card title="feed">
+      <RichEditor
+        label="O que você está pensando?"
+        submit="publicar"
+        onPickImage={pickOne}
+        onSubmit={async (body, image) => {
+          await createPost(me, body, image);
+          await reload();
+        }}
+      />
+      <ErrorLine text={action.error} />
+      {data.updates.length === 0 && <Empty>Ainda não há nada no feed. Escreva o primeiro post!</Empty>}
       <View>
-      {data.updates.map((u, i) => (
-        <Stripe key={u.id} index={i}>
-          <Avatar url={u.actor.avatarUrl} size={32} />
-          <View style={styles.shrink}>
-            <AppText variant="body">
-              {updateLine(u).map((piece, n) =>
-                typeof piece === "string" ? (
-                  piece
-                ) : (
-                  <TextLink key={n} href={piece.to as Href}>
-                    {piece.label}
-                  </TextLink>
-                ),
-              )}
-            </AppText>
-            <AppText variant="caption" color="secondaryLabel">
-              {whenLabel(u.createdAt, new Date())}
-            </AppText>
-          </View>
-        </Stripe>
-      ))}
+        {data.updates.map((u, i) =>
+          u.kind === "post" ? (
+            <PostRow
+              key={`p${u.id}`}
+              index={i}
+              author={u.actor}
+              {...postOf(u)}
+              createdAt={u.createdAt}
+              side={(u.actor.id === me || isAdmin) && <TrashButton label="Apagar o post" onPress={() => remove(u.id)} />}
+              actions={u.actor.id !== me && <TextAction label="denunciar" variant="footnote" color="secondaryLabel" onPress={() => askReport("post", u.id, "este post")} />}
+            />
+          ) : (
+            <Stripe key={`u${u.id}`} index={i}>
+              <Avatar url={u.actor.avatarUrl} size={32} />
+              <View style={styles.shrink}>
+                <AppText variant="body">
+                  {updateLine(u).map((piece, n) =>
+                    typeof piece === "string" ? (
+                      piece
+                    ) : (
+                      <TextLink key={n} href={piece.to as Href}>
+                        {piece.label}
+                      </TextLink>
+                    ),
+                  )}
+                </AppText>
+                <AppText variant="caption" color="secondaryLabel">
+                  {whenLabel(u.createdAt, new Date())}
+                </AppText>
+              </View>
+            </Stripe>
+          ),
+        )}
       </View>
     </Card>
   );
 }
 
 export default function HomeScreen() {
-  const { profile } = useAccess();
+  const { profile, isAdmin } = useAccess();
   const me = profile?.id ?? "";
   const { data, error, reload } = useRemote("home", homePage);
   if (!data) return <Loading error={error} onRetry={() => void reload()} />;
@@ -182,7 +221,7 @@ export default function HomeScreen() {
           </View>
         </Card>
       )}
-      <Updates data={data} />
+      <Feed data={data} me={me} isAdmin={isAdmin} reload={reload} />
     </PersonPage>
   );
 }

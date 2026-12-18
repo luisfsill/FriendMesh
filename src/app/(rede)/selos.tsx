@@ -74,9 +74,9 @@ export default function BadgesScreen() {
                 <Badge badge="staff" level={1} size={36} />
               </View>
               <View style={styles.grow}>
-                <AppText variant="headline">Staff</AppText>
+                <AppText variant="headline">{BADGES.staff.name}</AppText>
                 <AppText variant="footnote" color="secondaryLabel">
-                  Você faz parte da staff do Kutuko. Este selo aparece sempre.
+                  {BADGES.staff.task(0)}
                 </AppText>
               </View>
             </Stripe>

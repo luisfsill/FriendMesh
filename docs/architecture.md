@@ -39,6 +39,7 @@ Toda regra vive em funções Postgres `security definer` com `search_path` vazio
 | `fotos.sql` | Álbuns, fotos, marcações, comentários e vídeos |
 | `comunidades.sql` | Comunidades, fórum, enquetes e eventos |
 | `moderacao.sql` | Busca, denúncias e ferramentas da equipe |
+| `feed.sql` | Posts do feed do Início (o feed em si sai de `home_page`, em `perfil.sql`) |
 | `convites.sql` | Convite obrigatório para criar conta, links dos membros e amizade automática |
 | `virada.sql` | Liga `network_open` e copia o mural antigo |
 | `limpeza-habitos.sql` | Apaga os dados do app de hábitos. Irreversível |
@@ -81,10 +82,16 @@ Buckets públicos `avatars`, `wall` (fotos de recados) e `photos`, em `<id da co
 - A equipe (administradores, `unlimited_inviter`) convida sem limite pelo próprio link. Para criar usuário pelo painel, `admin-users` pede um convite de uso único a `staff_invite()`, que só a chave de serviço chama. Os dados de exemplo fazem o mesmo.
 - Os convites de licença antigos (sem `created_by`) continuam valendo até vencer.
 
+## Feed
+
+- O feed do Início (`home_page`, campo `updates`) junta os posts de `posts` (`feed.sql`) e as atualizações de `updates` da rede toda, até 40, mais novos primeiro.
+- Só entra o que a pessoa já veria: autor visível e sem bloqueio, foto de álbum só para amigos só para amigos e, na amizade nova, uma linha por par. Quem desliga "Mostrar minhas atualizações no feed" para de gerar atualizações e apaga as que tinha.
+- Posts seguem as regras do scrap (1024 caracteres visíveis, foto da pasta `wall`, 10 por hora). Apaga quem escreveu ou a equipe; dá para denunciar (`post`).
+
 ## Selos
 
 - O catálogo e as metas de cada nível ficam em `badge_list()` e `badge_goals()` (`supabase/selos.sql`); `src/domain/badges.ts` repete nomes e metas (há teste que compara). `badge_progress` conta cada requisito na hora, e `claim_badge` só grava o nível que a pessoa já alcançou.
-- O que foi resgatado fica em `badges` (sem leitura direta). `person_head` devolve os selos à mostra; o da staff vem de `profiles.role` e aparece sempre.
+- O que foi resgatado fica em `badges` (sem leitura direta). `person_head` devolve os selos à mostra; o Fundador (chave `staff`) vem de `profiles.role = 'admin'` e aparece sempre.
 - Selo novo: uma entrada em `badge_list`, `badge_goals` e `badge_progress`, outra em `BADGES` e um desenho em `src/components/badge.tsx`.
 
 ## Acesso

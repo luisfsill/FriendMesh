@@ -728,17 +728,39 @@ begin
     'friends', public.friends_grid(me, me),
     'communities', public.communities_grid(me, me),
     'testimonials', public.testimonials_list(me, me, 'accepted', 3),
+    -- O feed: posts (feed.sql) e atualizações da rede toda, só de quem a pessoa pode ver e só o que ela já veria no
+    -- perfil (foto de álbum só para amigos continua só para amigos).
     'updates', coalesce((
-      select jsonb_agg(jsonb_build_object(
-        'id', u.id, 'kind', u.kind, 'data', u.data, 'created_at', u.created_at, 'actor', public.person(me, u.actor),
-        'other', case when u.other is not null then public.person(me, u.other) end
-      ) order by u.created_at desc)
-      from (
-        select * from public.updates
-        where actor in (select public.friend_ids(me)) and public.author_ok(actor, me)
-          and (other is null or (other <> me and public.visible_to(other, me)))
-        order by created_at desc limit 30
-      ) u
+      select jsonb_agg(f.item order by f.at desc) from (
+        select * from (
+          select jsonb_build_object(
+            'id', u.id, 'kind', u.kind, 'data', u.data, 'created_at', u.created_at, 'actor', public.person(me, u.actor),
+            'other', case when u.other is not null then public.person(me, u.other) end
+          ) as item, u.created_at as at
+          from public.updates u
+          where public.author_ok(u.actor, me) and public.visible_to(u.actor, me)
+            and (u.other is null or (u.other <> me and public.visible_to(u.other, me)))
+            -- Amizade nova gera uma atualização de cada lado: o feed mostra uma só.
+            and (u.kind <> 'friend' or u.actor < u.other or not exists (
+              select 1 from public.updates m where m.kind = 'friend' and m.actor = u.other and m.other = u.actor
+            ))
+            and (u.kind <> 'photo' or exists (
+              select 1 from public.albums a where a.id = (u.data ->> 'album')::bigint and public.album_open(a, me)
+            ))
+          order by u.created_at desc limit 40
+        ) ups
+        union all
+        select * from (
+          select jsonb_build_object(
+            'id', p.id, 'kind', 'post', 'data', jsonb_build_object('body', p.body, 'image_url', p.image_url),
+            'created_at', p.created_at, 'actor', public.person(me, p.author), 'other', null
+          ), p.created_at
+          from public.posts p
+          where public.author_ok(p.author, me) and public.visible_to(p.author, me)
+          order by p.created_at desc limit 40
+        ) ps
+        order by at desc limit 40
+      ) f
     ), '[]')
   );
 end;

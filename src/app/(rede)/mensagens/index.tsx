@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 
 import { AppText } from "@/components/app-text";
 import { Card } from "@/components/card";
@@ -10,7 +10,7 @@ import { Empty, ErrorLine } from "@/components/load";
 import { MyPage } from "@/components/my-page";
 import { Stripe } from "@/components/rows";
 import { SmallButton } from "@/components/small-button";
-import { STATUS_OPTIONS, StatusMenuModal } from "@/components/status-menu-modal";
+import { StatusMenu } from "@/components/status-menu";
 import type { ChatStatus } from "@/domain/access";
 import { type Message, previewOf } from "@/domain/chat";
 import { addDays, dayKey, formatTime, minutesOfDay } from "@/domain/time";
@@ -34,29 +34,17 @@ function whenOf(m: Message, now: Date): string {
   return `${d.getDate()}/${String(d.getMonth() + 1).padStart(2, "0")}`;
 }
 
-/** Meu status com a bolinha da cor; tocar troca entre Disponível, Ausente e Invisível. */
+/** Meu status: Disponível, Ausente ou Invisível, num menu logo abaixo do botão. */
 function MyStatus() {
   const { profile, refresh } = useAccess();
-  const [menu, setMenu] = useState(false);
   const action = useAction();
   if (!profile) return null;
-  const current = STATUS_OPTIONS.find((o) => o.value === profile.chatStatus) ?? STATUS_OPTIONS[0];
   const pick = (status: ChatStatus) =>
-    void action
-      .run(async () => {
-        await setMyChatStatus(status);
-        await refresh();
-      })
-      .then(() => setMenu(false));
-  return (
-    <>
-      <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={`Meu status: ${current.label}. Trocar`} hitSlop={6} style={styles.status}>
-        <View style={[styles.dot, { backgroundColor: current.color }]} />
-        <AppText variant="footnote" color="accentText">{`${current.label} ▾`}</AppText>
-      </Pressable>
-      <StatusMenuModal visible={menu} current={profile.chatStatus} busy={action.busy} onPick={pick} onClose={() => setMenu(false)} />
-    </>
-  );
+    void action.run(async () => {
+      await setMyChatStatus(status);
+      await refresh();
+    });
+  return <StatusMenu current={profile.chatStatus} busy={action.busy} onPick={pick} />;
 }
 
 /** No computador, a lista ocupa um terço e a conversa escolhida abre ao lado (?com=id); no celular, abre na tela inteira. */
@@ -131,13 +119,12 @@ export default function MessagesScreen() {
 }
 
 const styles = StyleSheet.create({
-  head: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.md, paddingRight: space.xl, paddingBottom: space.sm },
+  // Acima das conversas, para o menu de status abrir por cima delas.
+  head: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.md, paddingRight: space.xl, paddingBottom: space.sm, zIndex: 10 },
   split: { flexDirection: "row", gap: space.lg, alignItems: "stretch" },
-  list: { width: "33%", minWidth: 280 },
+  list: { width: "33%", minWidth: 280, zIndex: 2 },
   chat: { flex: 1, borderWidth: 1, borderRadius: 6, overflow: "hidden" },
   picked: { borderLeftWidth: 3 },
   pick: { marginTop: 120 },
   grow: { flex: 1 },
-  status: { flexDirection: "row", alignItems: "center", gap: space.xs },
-  dot: { width: 10, height: 10, borderRadius: 5 },
 });

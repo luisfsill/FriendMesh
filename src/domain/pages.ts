@@ -26,7 +26,7 @@ export interface ProfilePage {
   full: boolean;
 }
 
-export type UpdateKind = "friend" | "photo" | "video" | "community" | "testimonial" | "avatar";
+export type UpdateKind = "friend" | "photo" | "video" | "community" | "testimonial" | "avatar" | "post";
 export interface Update { id: number; kind: UpdateKind; actor: Person; other: Person | null; data: Row; createdAt: string }
 
 export interface HomePage {
@@ -106,7 +106,7 @@ function withExtra<T>(value: unknown, extra: (r: Row) => T): (Person & T)[] {
   });
 }
 
-const KINDS: readonly string[] = ["friend", "photo", "video", "community", "testimonial", "avatar"];
+const KINDS: readonly string[] = ["friend", "photo", "video", "community", "testimonial", "avatar", "post"];
 
 export function parseHomePage(v: unknown): HomePage | null {
   const r = row(v);
@@ -186,7 +186,7 @@ export function parseSearch(v: unknown): SearchResults {
 }
 
 export const REPORT_REASONS = ["Spam ou golpe", "Ofensa ou assédio", "Nudez ou conteúdo sexual", "Violência ou ódio", "Perfil falso", "Menor de idade", "Outro motivo"] as const;
-export type ReportKind = "profile" | "scrap" | "testimonial" | "photo" | "photo_comment" | "community" | "topic" | "reply" | "message";
+export type ReportKind = "profile" | "scrap" | "testimonial" | "photo" | "photo_comment" | "community" | "topic" | "reply" | "message" | "post";
 export interface Report {
   id: number;
   kind: ReportKind;

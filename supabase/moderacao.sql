@@ -4,7 +4,7 @@
 create table if not exists public.reports (
   id bigint generated always as identity primary key,
   reporter uuid not null references auth.users (id) on delete cascade,
-  kind text not null check (kind in ('profile', 'scrap', 'testimonial', 'photo', 'photo_comment', 'community', 'topic', 'reply', 'message')),
+  kind text not null check (kind in ('profile', 'scrap', 'testimonial', 'photo', 'photo_comment', 'community', 'topic', 'reply', 'message', 'post')),
   ref text not null,
   -- Quem escreveu o que foi denunciado. Some com a conta; a denúncia fica sem alvo.
   target uuid references auth.users (id) on delete set null,
@@ -16,6 +16,9 @@ create table if not exists public.reports (
   handled_at timestamptz,
   unique (reporter, kind, ref)
 );
+-- Tabela que já existia: o tipo "post" (feed.sql) entra na regra.
+alter table public.reports drop constraint if exists reports_kind_check;
+alter table public.reports add constraint reports_kind_check check (kind in ('profile', 'scrap', 'testimonial', 'photo', 'photo_comment', 'community', 'topic', 'reply', 'message', 'post'));
 create index if not exists reports_status on public.reports (status, created_at);
 create index if not exists reports_target on public.reports (target);
 alter table public.reports enable row level security;
@@ -86,6 +89,7 @@ begin
     when 'topic' then (select jsonb_build_object('who', author, 'text', title || E'\n' || body) from public.topics where id = n)
     when 'reply' then (select jsonb_build_object('who', author, 'text', body) from public.topic_replies where id = n)
     when 'message' then (select jsonb_build_object('who', sender, 'text', body) from public.messages where id = u and recipient = auth.uid())
+    when 'post' then (select jsonb_build_object('who', author, 'text', body, 'image', image_url) from public.posts where id = n)
   end;
 end;
 $$;
@@ -176,6 +180,7 @@ begin
       when 'topic' then delete from public.topics where id = r.ref::bigint;
       when 'reply' then delete from public.topic_replies where id = r.ref::bigint;
       when 'message' then delete from public.messages where id = r.ref::uuid;
+      when 'post' then delete from public.posts where id = r.ref::bigint;
       else raise exception 'Para um perfil, suspenda a conta.' using errcode = '42501';
     end case;
   end if;
