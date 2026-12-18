@@ -13,7 +13,7 @@ export type PersonPage = "perfil" | "recados" | "fotos" | "videos" | "depoimento
 
 /** Os dois menus da coluna da esquerda de uma pessoa, com o que cada item faz. */
 export function usePersonMenu(head: PersonHead | null, current: PersonPage | null, reload: () => Promise<void>): { actions: MenuItem[]; menu: MenuItem[]; error: string | null } {
-  const { profile } = useAccess();
+  const { profile, isAdmin } = useAccess();
   const action = useAction();
   if (!head) return { actions: [], menu: [], error: null };
   const { id, name } = head;
@@ -42,6 +42,7 @@ export function usePersonMenu(head: PersonHead | null, current: PersonPage | nul
         { label: "convidar", icon: "mais_amigo", href: "/convidar", on: current === "convidar" },
         { label: "selos", icon: "selos", href: "/selos", on: current === "selos" },
         { label: "configurações", icon: "configuracoes", href: "/configuracoes", on: current === "configuracoes" },
+        ...(isAdmin ? [{ label: "equipe", icon: "amigos" as const, href: "/admin" as const }] : []),
       ],
     };
   }

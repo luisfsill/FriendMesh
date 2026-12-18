@@ -2,7 +2,7 @@
 // 1. A entrada e o cadastro em HTML aparecem sozinhos e o app só carrega quando precisa. Com conta aberta ou em outro
 //    endereço, carrega na hora; neles, no primeiro toque, tecla ou foco.
 // 2. Termos e privacidade viram páginas prontas, sem o app.
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 
 const DIST = new URL("../dist/", import.meta.url);
@@ -11,6 +11,9 @@ const html = readFileSync(new URL("index.html", DIST), "utf8");
 const TAG = /\s*<script\b[^>]*\bsrc="(\/_expo\/static\/js\/web\/[^"]+)"[^>]*><\/script>/g;
 const files = [...html.matchAll(TAG)].map((m) => m[1]);
 if (files.length === 0) throw new Error("pos-build: nenhum arquivo do app encontrado em dist/index.html");
+// Tela em arquivo separado é baixada só no clique; se a rede falha nessa hora, a página fica vazia.
+const apart = readdirSync(new URL("_expo/static/js/web/", DIST)).filter((f) => f.endsWith(".js") && !files.some((src) => src.endsWith(`/${f}`)));
+if (apart.length) throw new Error(`pos-build: telas fora do arquivo principal (asyncRoutes em app.json): ${apart.join(", ")}`);
 
 /** Troca um trecho que precisa existir: se o index.html mudar, o build para aqui em vez de publicar errado. */
 function swap(text, from, to) {

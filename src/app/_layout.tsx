@@ -1,4 +1,4 @@
-import { DefaultTheme, Stack, ThemeProvider } from "expo-router";
+import { DefaultTheme, type ErrorBoundaryProps, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { Fragment, type ReactNode, useEffect } from "react";
@@ -9,6 +9,7 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { PrimaryButton } from "@/components/primary-button";
 import { isAdult } from "@/domain/person";
 import { removeEntry } from "@/services/entry-html";
+import { log } from "@/services/log";
 import { clearOldData } from "@/services/storage";
 import { AccessProvider, useAccess } from "@/state/access";
 import { AuthProvider, useAuth } from "@/state/auth";
@@ -112,6 +113,19 @@ function MissingConfig() {
     removeEntry();
   }, []);
   return <Notice title="Configuração do servidor ausente" text="Defina EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY e gere o app de novo." />;
+}
+
+/** Uma tela quebrou ao desenhar: sem isto, a página inteira some e fica só o fundo azul. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => {
+    removeEntry();
+    log.error("screen crashed", error);
+  }, [error]);
+  return (
+    <Notice title="Algo deu errado" text="Não foi possível mostrar esta página.">
+      <PrimaryButton label="Voltar ao início" onPress={() => void retry()} />
+    </Notice>
+  );
 }
 
 /** Trocar de conta remonta tudo com os dados da conta nova. */
