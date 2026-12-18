@@ -24,12 +24,14 @@ describe("convites", () => {
     expect(inviteStatus(mine)).toBe("Você ainda pode convidar 2 de 3 pessoas.");
     expect(inviteStatus({ ...mine, used: 2 })).toBe("Você ainda pode convidar 1 de 3 pessoas.");
     expect(inviteStatus({ ...mine, code: null, used: 3 })).toBe("Você já convidou 3 pessoas. Seus convites acabaram.");
+    expect(inviteStatus({ ...mine, used: 40, limit: null })).toBe("Você é da equipe: pode convidar quantas pessoas quiser.");
   });
 
   it("lê a resposta do servidor", () => {
     const data = parseMyInvite({ code: null, used: 3, limit: 3, people: [{ id: "u2", name: "Nova", username: null }, { name: "sem id" }] });
     expect(data).toEqual({ code: null, used: 3, limit: 3, people: [{ id: "u2", name: "Nova", username: null }] });
     expect(parseMyInvite({ code: "AB2CD3EF4G", used: 0, limit: 0 })).toBeNull();
+    expect(parseMyInvite({ code: "AB2CD3EF4G", used: 9, limit: null })?.limit).toBeNull();
     expect(parseMyInvite(null)).toBeNull();
   });
 });

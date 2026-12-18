@@ -6,6 +6,7 @@ import { Card } from "@/components/card";
 import { AudiencePicker, FieldEditor } from "@/components/field-editor";
 import { ErrorLine } from "@/components/load";
 import { MyPage } from "@/components/my-page";
+import { PhotoCrop } from "@/components/photo-crop";
 import { PhotoPicker } from "@/components/photo-picker";
 import { SegmentedTabs } from "@/components/segmented-tabs";
 import { SmallButton } from "@/components/small-button";
@@ -28,6 +29,7 @@ function Identity() {
   const { value, status, change } = useUsernameCheck(isAdmin, profile?.username ?? "");
   const action = useAction();
   const [saved, setSaved] = useState(false);
+  const [picked, setPicked] = useState<Awaited<ReturnType<typeof pickAvatar>>>(null);
   const newName = name.trim() !== "" && name.trim() !== profile?.name;
   const newAt = value !== profile?.username && status === "available";
   const save = () =>
@@ -43,10 +45,20 @@ function Identity() {
         url={profile?.avatarUrl ?? null}
         onChange={async (choice) => {
           if (choice !== "library") return setAvatar(choice);
-          const picked = await pickAvatar();
-          if (picked) await setAvatar(picked);
+          setPicked(await pickAvatar());
         }}
       />
+      {picked && (
+        <PhotoCrop
+          key={picked.uri}
+          photo={picked}
+          onCancel={() => setPicked(null)}
+          onDone={async (crop) => {
+            await setAvatar(picked, crop);
+            setPicked(null);
+          }}
+        />
+      )}
       <View style={styles.pair}>
         <TextField label="Nome" value={name} onChangeText={(t) => setNameText(t.slice(0, 80))} autoComplete="name" autoCapitalize="words" />
         <View style={styles.at}>

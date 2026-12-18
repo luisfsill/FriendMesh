@@ -31,7 +31,7 @@ export function EntryFrame({ title, children, aside }: Props) {
   usePageTitle(title);
   const box = [styles.box, cardShadow, { backgroundColor: "#EAF0FA" }];
   const body = (
-    <View role="main" style={[styles.page, { paddingTop: insets.top + (wide ? 60 : space.lg), paddingBottom: insets.bottom + space.xl }]}>
+    <View role="main" style={[styles.page, { paddingTop: insets.top + space.lg, paddingBottom: insets.bottom + space.xl }]}>
       <View style={[styles.columns, wide && styles.row]}>
         <View style={[styles.pitch, cardShadow, wide && styles.pitchWide, { backgroundColor: colors.surface }]}>
           <View style={wide && styles.logo}>
@@ -80,9 +80,9 @@ const styles = StyleSheet.create({
   logo: { marginBottom: 14 },
   flex: { flex: 1 },
   grow: { flexGrow: 1, flexShrink: 0, flexBasis: "auto" },
-  page: { width: "100%", maxWidth: 860, alignSelf: "center", paddingHorizontal: 10, gap: 10 },
+  page: { flexGrow: 1, width: "100%", paddingHorizontal: 10, gap: 10 },
   columns: { gap: 10 },
-  row: { flexDirection: "row", alignItems: "stretch" },
+  row: { flexGrow: 1, flexDirection: "row", alignItems: "stretch" },
   pitch: { borderRadius: radius.lg, padding: space.xl, alignItems: "center", justifyContent: "center", gap: space.md },
   pitchWide: { flex: 1, minHeight: 320 },
   side: { gap: 10 },

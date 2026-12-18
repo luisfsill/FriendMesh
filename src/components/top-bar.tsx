@@ -117,7 +117,7 @@ export function TopBar({ links, path, onSignOut, email, bare }: Props) {
         {!bare && (
           <View style={styles.account}>
             {!!email && (
-              <AppText variant="footnote" color="onAccent" numberOfLines={1} style={styles.email}>
+              <AppText variant="footnote" color="barText" numberOfLines={1} style={styles.email}>
                 {email}
               </AppText>
             )}

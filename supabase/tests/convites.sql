@@ -48,6 +48,24 @@ begin
   p := public.my_invite();
   perform teste.ok(p ->> 'code' is null and (p ->> 'used')::int = 3 and jsonb_array_length(p -> 'people') = 3 and p -> 'people' -> 0 ->> 'name' = 'Nova', 'convites acabaram e mostra quem entrou');
 
+  -- A equipe convida sem limite: 4 pessoas pelo mesmo link, e o link continua.
+  reset role;
+  update public.profiles set role = 'admin' where id = bia;
+  set local role authenticated;
+  perform teste.como(bia);
+  link := public.my_invite() ->> 'code';
+  reset role;
+  for i in 1..4 loop
+    execute format(insere, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', 'equipe' || i || '@example.invalid', jsonb_build_object('name', 'Equipe ' || i, 'invite', link));
+  end loop;
+  set local role authenticated;
+  perform teste.como(bia);
+  p := public.my_invite();
+  perform teste.ok(p ->> 'code' = link and (p ->> 'used')::int = 4 and p -> 'limit' = 'null', 'a equipe convida sem limite');
+  reset role;
+  update public.profiles set role = 'user' where id = bia;
+  set local role authenticated;
+
   -- Convite de quem foi suspenso deixa de valer.
   perform teste.como(bia);
   link := public.my_invite() ->> 'code';

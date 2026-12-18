@@ -1,6 +1,8 @@
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 
+import type { CropRect } from "@/domain/crop";
+
 import { serviceError } from "./profile";
 import { requireSupabase } from "./supabase";
 
@@ -8,17 +10,17 @@ const BUCKET = "avatars";
 /** Side of the saved square photo, in pixels: sharp at the largest avatar (112 pt at 3x is 336). */
 const SIDE = 512;
 
-/** Lets the person pick a photo from the library; null when they cancel. Crops to a square where the OS can. */
+/** Lets the person pick a photo from the library; null when they cancel. The app's own crop window comes next. */
 export async function pickAvatar(): Promise<ImagePicker.ImagePickerAsset | null> {
-  const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 1 });
+  const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
   return result.canceled ? null : (result.assets[0] ?? null);
 }
 
-/** Center square, 512 px, JPEG: the web picker has no crop step, so this also squares a photo picked there. */
-async function squareJpeg({ uri, width, height }: ImagePicker.ImagePickerAsset): Promise<ArrayBuffer> {
+/** The chosen square (the center one when none), 512 px, JPEG. */
+async function squareJpeg({ uri, width, height }: ImagePicker.ImagePickerAsset, crop?: CropRect): Promise<ArrayBuffer> {
   const side = Math.min(width, height);
   const context = ImageManipulator.manipulate(uri)
-    .crop({ originX: Math.floor((width - side) / 2), originY: Math.floor((height - side) / 2), width: side, height: side })
+    .crop(crop ?? { originX: Math.floor((width - side) / 2), originY: Math.floor((height - side) / 2), width: side, height: side })
     .resize({ width: SIDE, height: SIDE });
   const image = await context.renderAsync();
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: 0.8 });
@@ -34,9 +36,9 @@ function pathOf(url: string | null): string | null {
 }
 
 /** Uploads the photo under a new random name, points the profile at it and deletes the old file. */
-export async function uploadAvatar(userId: string, asset: ImagePicker.ImagePickerAsset, previous: string | null): Promise<void> {
+export async function uploadAvatar(userId: string, asset: ImagePicker.ImagePickerAsset, previous: string | null, crop?: CropRect): Promise<void> {
   const client = requireSupabase();
-  const body = await squareJpeg(asset);
+  const body = await squareJpeg(asset, crop);
   // A new name each time: no stale cached photo, and the link cannot be guessed from the account id.
   const path = `${userId}/${Date.now().toString(36)}${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}.jpg`;
   const upload = await client.storage.from(BUCKET).upload(path, body, { contentType: "image/jpeg" });

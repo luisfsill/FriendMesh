@@ -69,7 +69,7 @@ const STYLE = `<style>
       body { margin: 0; background: #d8e4f4; color: #333; font: 15px/21px Verdana, Tahoma, "DejaVu Sans", sans-serif; }
       a { color: #1f6296; }
       header { background: #4672aa; }
-      header div, main { box-sizing: border-box; max-width: 1000px; margin: 0 auto; }
+      header div, main { box-sizing: border-box; }
       header div { display: flex; align-items: center; gap: 14px; }
       header a { color: #fff; text-decoration: none; padding: 12px 10px; }
       header .logo { background: #fff; padding: 8px 12px; line-height: 0; }

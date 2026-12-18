@@ -13,11 +13,11 @@ export interface Joined {
   username: string | null;
 }
 
-/** O meu convite: o link (null quando as vagas acabaram), quantas pessoas já entraram, o limite e quem entrou. */
+/** O meu convite: o link (null quando as vagas acabaram), quantas pessoas já entraram, o limite (null: a equipe, sem limite) e quem entrou. */
 export interface MyInvite {
   code: string | null;
   used: number;
-  limit: number;
+  limit: number | null;
   people: Joined[];
 }
 
@@ -51,6 +51,7 @@ export function inviteMessage(link: string): string {
 
 /** "Você ainda pode convidar 2 de 3 pessoas." ou, sem vaga, "Você já convidou 3 pessoas. Seus convites acabaram." */
 export function inviteStatus(invite: MyInvite): string {
+  if (invite.limit === null) return "Você é da equipe: pode convidar quantas pessoas quiser.";
   const people = invite.limit === 1 ? "pessoa" : "pessoas";
   const left = Math.max(0, invite.limit - invite.used);
   if (left === 0) return `Você já convidou ${invite.limit} ${people}. Seus convites acabaram.`;
@@ -63,6 +64,6 @@ function parseJoined(p: unknown): Joined | null {
 
 /** A resposta de my_invite, ou null quando não é uma. */
 export function parseMyInvite(value: unknown): MyInvite | null {
-  if (!isRow(value) || count(value.limit) < 1) return null;
-  return { code: str(value.code) ? value.code : null, used: count(value.used), limit: count(value.limit), people: list(value.people, parseJoined) };
+  if (!isRow(value) || (value.limit !== null && count(value.limit) < 1)) return null;
+  return { code: str(value.code) ? value.code : null, used: count(value.used), limit: value.limit === null ? null : count(value.limit), people: list(value.people, parseJoined) };
 }

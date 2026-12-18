@@ -28,7 +28,7 @@ Este documento diz o que o produto faz hoje. As decisões e os motivos estão no
 
 ## Regras que valem em tudo
 
-- Só entra quem é convidado. Na página **convidar**, cada conta tem um link de convite só, que serve para 3 pessoas, e manda pelo WhatsApp ou copia. Depois que 3 pessoas entram, a conta não convida mais ninguém (a equipe também não: ela cria contas pelo painel). Quem entra pelo link já vira amigo de quem convidou.
+- Só entra quem é convidado. Na página **convidar**, cada conta tem um link de convite só, que serve para 3 pessoas, e manda pelo WhatsApp ou copia. Depois que 3 pessoas entram, a conta não convida mais ninguém (a equipe convida sem limite). Quem entra pelo link já vira amigo de quem convidou.
 - Conta obrigatória, com e-mail confirmado por código de 6 dígitos.
 - Só para maiores de 18 anos.
 - Bloqueio vale nos dois sentidos e em todas as telas. O que a pessoa bloqueada deixou na página, nas fotos ou nos depoimentos de quem bloqueou some para todo mundo. Há duas exceções, nas comunidades: a mensagem anônima continua visível, porque sumir com ela revelaria o autor, e quem modera continua vendo quem o bloqueou.

@@ -30,8 +30,9 @@ export default function InviteScreen() {
           Convidar
         </AppText>
         <AppText variant="body">
-          O Kutuko é só por convite. Cada conta tem um link de convite só, e ele serve para 3 pessoas. Depois que 3 pessoas entram pelo seu link,
-          você não pode convidar mais ninguém. Quem entra pelo seu link já vira seu amigo.
+          {data?.limit === null
+            ? "O Kutuko é só por convite. Cada conta tem um link de convite só. Quem entra pelo seu link já vira seu amigo."
+            : `O Kutuko é só por convite. Cada conta tem um link de convite só, e ele serve para ${data?.limit ?? 3} pessoas. Depois que elas entram pelo seu link, você não pode convidar mais ninguém. Quem entra pelo seu link já vira seu amigo.`}
         </AppText>
         {data && (
           <AppText variant="headline" color={link ? "accentText" : "warm"}>

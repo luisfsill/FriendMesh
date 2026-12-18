@@ -2,6 +2,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import type { ImagePickerAsset } from "expo-image-picker";
 import { AppState } from "react-native";
 
+import type { CropRect } from "@/domain/crop";
 import type { Profile } from "@/domain/access";
 import { removeAvatar, uploadAvatar } from "@/services/avatar";
 import { log } from "@/services/log";
@@ -27,8 +28,8 @@ interface AccessValue {
   /** "AAAA-MM-DD"; a pessoa informa uma vez só. */
   setBirthDate: (born: string) => Promise<void>;
   setSearchable: (on: boolean) => Promise<void>;
-  /** A new photo from the picker, or null to go back to the silhouette. */
-  setAvatar: (choice: ImagePickerAsset | null) => Promise<void>;
+  /** A new photo from the picker with the square chosen in the crop window, or null to go back to the silhouette. */
+  setAvatar: (choice: ImagePickerAsset | null, crop?: CropRect) => Promise<void>;
 }
 
 const Context = createContext<AccessValue | null>(null);
@@ -115,9 +116,9 @@ export function AccessProvider({ userId, children }: { userId: string | null; ch
         await setMySearchable(on);
         await refresh();
       },
-      async setAvatar(choice) {
+      async setAvatar(choice, crop) {
         if (!profile) return;
-        await (choice ? uploadAvatar(profile.id, choice, profile.avatarUrl) : removeAvatar(profile.avatarUrl));
+        await (choice ? uploadAvatar(profile.id, choice, profile.avatarUrl, crop) : removeAvatar(profile.avatarUrl));
         await refresh();
       },
     }),

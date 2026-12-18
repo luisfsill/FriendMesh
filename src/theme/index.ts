@@ -12,6 +12,8 @@ export const colors = {
   barTop: "#4F7BB6",
   barDeep: "#426DA6",
   barEdge: "#355C90",
+  /** E-mail da conta na barra do topo: azul-escuro. */
+  barText: "#0E2A52",
   /** Cartões, campos e janelas. */
   surface: "#FFFFFF",
   /** Linhas alternadas do perfil e das listas. */

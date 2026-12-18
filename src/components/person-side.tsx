@@ -33,7 +33,7 @@ export function PersonSide({ head, actions, menu }: Props) {
       ))}
       {head.isAdmin && (
         <AppText variant="footnote" color="pinkText" style={styles.team}>
-          equipe Kutuko
+          STAFF
         </AppText>
       )}
     </View>

@@ -274,7 +274,7 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   // The web page scrolls the document; the chat instead fills the window below the header and scrolls only its own list.
   web: { ...pinned, left: 0, right: 0 },
-  column: { flex: 1, width: "100%", maxWidth: 640, alignSelf: "center" },
+  column: { flex: 1, width: "100%" },
   list: { paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.xs },
   day: { paddingVertical: space.sm },
   header: { flexDirection: "row", alignItems: "center", gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.xs },

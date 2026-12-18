@@ -33,7 +33,7 @@ Tudo em [`src/theme/index.ts`](../src/theme/index.ts).
 |---|---|
 | até 639 px | Uma coluna. O menu da esquerda vira uma faixa com quebra de linha |
 | 640 a 959 px | Menu à esquerda e miolo. Amigos e comunidades descem, lado a lado |
-| a partir de 960 px | Três colunas, com miolo de até 1000 px |
+| a partir de 960 px | Três colunas na largura toda da janela. Entrada, conta e textos legais também ocupam a janela toda |
 
 Use `useLayout()` e `useWide()`. Não meça a janela nas telas.
 

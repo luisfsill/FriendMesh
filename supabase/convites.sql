@@ -38,14 +38,25 @@ as $$
   select count(*)::int from public.invite_redemptions r join public.invites i on i.code = r.code where i.created_by = who;
 $$;
 
--- Vale se existe, não venceu, ainda tem vaga e quem convidou continua na rede (não suspenso nem menor de idade) e não
--- chegou às 3 pessoas.
+-- A equipe (administradores) convida quantas pessoas quiser.
+create or replace function public.unlimited_inviter(who uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select exists (select 1 from public.profiles p where p.id = who and p.role = 'admin');
+$$;
+
+-- Vale se existe, não venceu e quem convidou continua na rede (não suspenso nem menor de idade). Link de membro: até 3
+-- pessoas no total por conta. Link da equipe: sem limite. Convite sem dono (staff_invite): o limite do próprio link.
 create or replace function public.invite_usable(i public.invites)
 returns boolean language sql stable security definer set search_path = ''
 as $$
-  select i.expires_at > now()
-    and (select count(*) from public.invite_redemptions r where r.code = i.code) < i.max_uses
-    and (i.created_by is null or (not public.hidden_account(i.created_by) and public.invited_count(i.created_by) < public.invite_uses()));
+  select i.expires_at > now() and case
+    when i.created_by is null then (select count(*) from public.invite_redemptions r where r.code = i.code) < i.max_uses
+    when public.hidden_account(i.created_by) then false
+    when public.unlimited_inviter(i.created_by) then true
+    else (select count(*) from public.invite_redemptions r where r.code = i.code) < i.max_uses
+      and public.invited_count(i.created_by) < public.invite_uses()
+  end;
 $$;
 
 -- Gasta a vaga para a conta nova: {"days": n | null, "by": quem convidou | null}, ou null se não vale.
@@ -109,19 +120,20 @@ $$;
 
 -- Funções do app ----------------------------------------------------------------------------------
 
--- O meu convite: o link (criado na primeira vez), quantas pessoas já entraram, o limite e quem entrou. Sem vaga, o
--- link não vem: a página só mostra quem entrou.
+-- O meu convite: o link (criado na primeira vez), quantas pessoas já entraram, o limite (null para a equipe) e quem
+-- entrou. Sem vaga, o link não vem: a página só mostra quem entrou.
 create or replace function public.my_invite()
 returns jsonb language plpgsql security definer set search_path = ''
 as $$
 declare
   me uuid := public.require_member();
+  free boolean := public.unlimited_inviter(me);
   used int;
   c text;
 begin
   perform pg_advisory_xact_lock(hashtextextended('invite:' || me::text, 0));
   used := public.invited_count(me);
-  if used < public.invite_uses() then
+  if free or used < public.invite_uses() then
     select i.code into c from public.invites i where i.created_by = me and i.expires_at = 'infinity' order by i.created_at limit 1;
     if c is null then
       c := public.new_invite_code();
@@ -129,7 +141,7 @@ begin
     end if;
   end if;
   return jsonb_build_object(
-    'code', c, 'used', used, 'limit', public.invite_uses(),
+    'code', c, 'used', used, 'limit', case when free then null else public.invite_uses() end,
     'people', coalesce((
       select jsonb_agg(jsonb_build_object('id', p.id, 'name', p.name, 'username', p.username) order by r.used_at)
       from public.invite_redemptions r join public.invites i on i.code = r.code join public.profiles p on p.id = r.user_id
@@ -154,7 +166,7 @@ $$;
 do $$
 declare f text;
 begin
-  foreach f in array array['invite_uses()', 'invited_count(uuid)', 'new_invite_code()', 'invite_usable(public.invites)', 'claim_invite(text, uuid)', 'handle_new_user()', 'staff_invite()'] loop
+  foreach f in array array['invite_uses()', 'invited_count(uuid)', 'unlimited_inviter(uuid)', 'new_invite_code()', 'invite_usable(public.invites)', 'claim_invite(text, uuid)', 'handle_new_user()', 'staff_invite()'] loop
     execute format('revoke execute on function public.%s from public, anon, authenticated', f);
   end loop;
   grant execute on function public.staff_invite() to service_role;
