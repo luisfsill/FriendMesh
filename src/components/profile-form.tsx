@@ -1,4 +1,4 @@
-import { type ComponentRef, type Ref, useEffect, useRef, useState } from "react";
+import { type ComponentRef, type ReactNode, type Ref, useEffect, useRef, useState } from "react";
 import { Platform, Pressable, StyleSheet, View } from "react-native";
 
 import type { MyDetails } from "@/domain/pages";
@@ -71,23 +71,29 @@ function useOpenPart(side: boolean) {
   return { part: side ? (open ?? 0) : open, go, headRef, title };
 }
 
+export type DetailsChange = Pick<MyDetails, "details" | "visibility">;
+
 interface Props {
   initial: MyDetails;
+  /** A primeira parte, "foto e nome", que quem usa o formulário desenha e guarda. */
+  identity: { count: string; changed: boolean; problem: string | null; content: ReactNode };
   busy: boolean;
   error: string | null;
-  /** Devolve se salvou. */
-  onSave: (details: MyDetails["details"], visibility: MyDetails["visibility"]) => Promise<boolean>;
+  /** Recebe os campos, ou null se só a primeira parte mudou. Devolve se salvou. */
+  onSave: (change: DetailsChange | null) => Promise<boolean>;
 }
 
+const TITLES = ["foto e nome", ...EDIT_PARTS.map((p) => p.title)];
+
 /** Os campos do perfil em partes, uma aberta por vez. No computador as partes ficam à esquerda; abaixo disso, cada uma abre no lugar. */
-export function ProfileForm({ initial, busy, error, onSave }: Props) {
+export function ProfileForm({ initial, identity, busy, error, onSave }: Props) {
   const { colors } = useTheme();
   const side = useLayout() === "desktop";
   const { part, go, headRef, title } = useOpenPart(side);
   const [details, setDetails] = useState(initial.details);
   const [visibility, setVisibility] = useState(initial.visibility);
   const [state, setState] = useState<"igual" | "mudou" | "enviando" | "salvo">("igual");
-  const unsaved = state === "mudou" || state === "enviando";
+  const unsaved = state === "mudou" || state === "enviando" || identity.changed;
   const dates: Record<string, string> = {
     aniversario: birthdayLabel(initial.birthDate?.slice(5) ?? null) ?? "",
     idade: initial.birthDate ? "calculada pela data de nascimento" : "",
@@ -96,16 +102,19 @@ export function ProfileForm({ initial, busy, error, onSave }: Props) {
   useLeaveWarning(unsaved);
 
   const save = () => {
+    const before = state;
     setState("enviando");
-    void onSave(details, visibility).then((ok) => setState((now) => (now === "enviando" ? (ok ? "salvo" : "mudou") : now)));
+    // Se a pessoa mexeu em algo enquanto enviava, continua "mudou".
+    void onSave(before === "mudou" ? { details, visibility } : null).then((ok) => setState((now) => (now === "enviando" ? (ok ? "salvo" : before) : now)));
   };
 
-  const count = (i: number) => `${filledIn(i, { ...details, ...dates })} de ${partFields(i).length}`;
+  const count = (i: number) => (i === 0 ? identity.count : `${filledIn(i - 1, { ...details, ...dates })} de ${partFields(i - 1).length}`);
+  const message = identity.problem ?? (unsaved ? "Há mudanças por salvar." : state === "salvo" ? "Salvo." : "");
   const button = (i: number) => (
     <PartButton
-      key={EDIT_PARTS[i].title}
+      key={TITLES[i]}
       ref={headRef(i)}
-      title={EDIT_PARTS[i].title}
+      title={TITLES[i]}
       count={count(i)}
       on={i === part}
       side={side}
@@ -113,9 +122,10 @@ export function ProfileForm({ initial, busy, error, onSave }: Props) {
     />
   );
   const body = (i: number) => {
-    const fields = partFields(i);
+    const fields = i === 0 ? [] : partFields(i - 1);
     return (
       <>
+        {i === 0 && identity.content}
         {fields.some((f) => SENSITIVE.has(f.key)) && (
           <AppText variant="footnote" color="secondaryLabel" style={styles.note}>
             Dados sensíveis: só preencha se quiser. Começam visíveis só para amigos.
@@ -141,10 +151,10 @@ export function ProfileForm({ initial, busy, error, onSave }: Props) {
           />
         ))}
         <View style={styles.save}>
-          <SmallButton label="salvar perfil" strong disabled={!unsaved} loading={busy} onPress={save} />
-          {i + 1 < EDIT_PARTS.length && <SmallButton label={`próxima parte: ${EDIT_PARTS[i + 1].title} »`} onPress={() => go(i + 1)} />}
-          <AppText variant="footnote" color={state === "salvo" ? "successText" : "warm"} accessibilityLiveRegion="polite">
-            {state === "salvo" ? "Salvo." : unsaved ? "Há mudanças por salvar." : ""}
+          <SmallButton label="salvar perfil" strong disabled={!unsaved || identity.problem !== null} loading={busy} onPress={save} />
+          {i + 1 < TITLES.length && <SmallButton label={`próxima parte: ${TITLES[i + 1]} »`} onPress={() => go(i + 1)} />}
+          <AppText variant="footnote" color={message === "Salvo." ? "successText" : "warm"} accessibilityLiveRegion="polite">
+            {message}
           </AppText>
           <ErrorLine text={error} />
         </View>
@@ -155,8 +165,8 @@ export function ProfileForm({ initial, busy, error, onSave }: Props) {
   if (!side) {
     return (
       <View style={styles.list}>
-        {EDIT_PARTS.map((p, i) => (
-          <View key={p.title}>
+        {TITLES.map((t, i) => (
+          <View key={t}>
             {button(i)}
             {i === part && <View style={[styles.opened, { borderColor: colors.accent }]}>{body(i)}</View>}
           </View>
@@ -168,12 +178,12 @@ export function ProfileForm({ initial, busy, error, onSave }: Props) {
   return (
     <View style={styles.sides}>
       <View accessibilityRole="tablist" aria-label="Partes do perfil" style={styles.parts}>
-        {EDIT_PARTS.map((_, i) => button(i))}
+        {TITLES.map((_, i) => button(i))}
       </View>
       <View style={styles.form}>
         <View ref={title} style={[styles.title, { borderColor: colors.accent }]}>
           <AppText variant="title3" accessibilityRole="header" aria-level={2} style={styles.grow}>
-            {EDIT_PARTS[now].title}
+            {TITLES[now]}
           </AppText>
           <AppText variant="footnote" color="secondaryLabel" style={styles.who}>
             quem vê

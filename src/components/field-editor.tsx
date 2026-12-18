@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { choicesFor, MAX_FIELD, type ProfileField, type Visibility } from "@/domain/profile-fields";
@@ -38,18 +39,42 @@ function Answer({ field, value, fixed, onValue }: Pick<Props, "field" | "value" 
 
 /** Um item do perfil: nome, resposta e quem vê. */
 export function FieldEditor({ field, visibility, onVisibility, inline, odd, ...answer }: Props) {
+  return (
+    <FieldRow
+      label={field.label}
+      inline={inline}
+      odd={odd}
+      tall={field.long}
+      audience={<Select label={`Quem vê ${field.label}`} value={visibility} options={AUDIENCE} onChange={onVisibility} />}>
+      <Answer field={field} {...answer} />
+    </FieldRow>
+  );
+}
+
+interface RowProps extends Pick<Props, "inline"> {
+  label?: string;
+  audience: ReactNode;
+  odd?: boolean;
+  /** Campo de várias linhas: o nome acompanha a primeira. */
+  tall?: boolean;
+  children: ReactNode;
+}
+
+/** A linha de um item: nome, resposta e quem vê. Estreita, a resposta vai para baixo do nome. */
+export function FieldRow({ label, audience, inline, odd, tall, children }: RowProps) {
   const { colors } = useTheme();
   const wide = useWide();
-  const audience = <Select label={`Quem vê ${field.label}`} value={visibility} options={AUDIENCE} onChange={onVisibility} />;
   if (inline) {
     return (
-      <View style={[styles.inline, field.long && styles.top, odd && { backgroundColor: colors.fill }]}>
-        <AppText variant="headline" align="right" style={[styles.label, field.long && styles.down]}>
-          {field.label}
-        </AppText>
-        <View style={styles.answer}>
-          <Answer field={field} {...answer} />
+      <View style={[styles.inline, tall && styles.top, odd && { backgroundColor: colors.fill }]}>
+        <View style={[styles.label, tall && styles.down]}>
+          {!!label && (
+            <AppText variant="headline" align="right">
+              {label}
+            </AppText>
+          )}
         </View>
+        <View style={styles.answer}>{children}</View>
         <View style={styles.audience}>{audience}</View>
       </View>
     );
@@ -57,12 +82,16 @@ export function FieldEditor({ field, visibility, onVisibility, inline, odd, ...a
   return (
     <View style={[styles.stacked, { borderColor: colors.separator }]}>
       <View style={styles.head}>
-        <AppText variant="headline" style={styles.grow}>
-          {field.label}
-        </AppText>
-        <View style={wide ? styles.audience : styles.audiencePhone}>{audience}</View>
+        {label ? (
+          <AppText variant="headline" style={styles.grow}>
+            {label}
+          </AppText>
+        ) : (
+          <View style={styles.grow}>{children}</View>
+        )}
+        <View style={label && (wide ? styles.audience : styles.audiencePhone)}>{audience}</View>
       </View>
-      <Answer field={field} {...answer} />
+      {!!label && children}
     </View>
   );
 }

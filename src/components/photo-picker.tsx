@@ -3,18 +3,21 @@ import { StyleSheet, View } from "react-native";
 
 import { space } from "@/theme";
 
-import { Avatar } from "./avatar";
+import { AppText } from "./app-text";
 import { ErrorLine } from "./load";
 import { SmallButton } from "./small-button";
 
 interface Props {
-  url: string | null;
+  /** Já tem foto: troca ou tira. Sem foto, só envia. */
+  has: boolean;
+  /** O que acabou de acontecer ("Foto trocada."): a foto em si fica na coluna da esquerda. */
+  note: string;
   /** "library" abre a galeria; null tira a foto e volta para a silhueta. */
   onChange: (choice: "library" | null) => Promise<void>;
 }
 
-/** A foto do perfil: enviar ou tirar. Sem foto, fica a silhueta. */
-export function PhotoPicker({ url, onChange }: Props) {
+/** Os botões da foto do perfil. Valem na hora, sem salvar. */
+export function PhotoPicker({ has, note, onChange }: Props) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const change = (choice: "library" | null) => {
@@ -26,20 +29,16 @@ export function PhotoPicker({ url, onChange }: Props) {
   };
   return (
     <View style={styles.row}>
-      <Avatar url={url} size={56} />
-      <View style={styles.side}>
-        <View style={styles.buttons}>
-          <SmallButton label={url ? "trocar foto" : "enviar foto"} strong loading={busy} onPress={() => change("library")} />
-          {url && <SmallButton label="tirar foto" disabled={busy} onPress={() => change(null)} />}
-        </View>
-        <ErrorLine text={error} />
-      </View>
+      <SmallButton label={has ? "trocar foto" : "enviar foto"} loading={busy} onPress={() => change("library")} />
+      {has && <SmallButton label="tirar foto" disabled={busy} onPress={() => change(null)} />}
+      <AppText variant="footnote" color="successText" accessibilityLiveRegion="polite">
+        {error ? "" : note}
+      </AppText>
+      <ErrorLine text={error} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", gap: space.lg, alignItems: "center" },
-  side: { flexShrink: 1, gap: space.sm },
-  buttons: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm },
 });

@@ -1,4 +1,5 @@
 import {
+  identityProblem,
   isSocialPushId,
   normalizeQuery,
   usernameCandidates,
@@ -21,6 +22,18 @@ describe("usernameCandidates", () => {
   it("nome vazio ou curto ainda sugere", () => expect(usernameCandidates("")[0]).toBe("usuario"));
   it("pula reservados", () => expect(usernameCandidates("Friend Mesh")[0]).not.toMatch(/mesh/));
   it("devolve 10 sugestões", () => expect(usernameCandidates("João Silva")).toHaveLength(10));
+});
+describe("identityProblem", () => {
+  it("deixa salvar quando o @ é o mesmo ou está livre", () => {
+    expect(identityProblem("Ana", "ana.silva", "ana.silva", "taken")).toBeNull();
+    expect(identityProblem("Ana", "ana.nova", "ana.silva", "available")).toBeNull();
+  });
+  it.each(["checking", "taken", "idle", "Esse @ é reservado. Escolha outro."])("não deixa salvar um @ novo com %s", (status) =>
+    expect(identityProblem("Ana", "ana.nova", "ana.silva", status)).toMatch(/@/));
+  it("não deixa apagar o nome nem o @", () => {
+    expect(identityProblem("  ", "ana.silva", "ana.silva", "idle")).toMatch(/nome/);
+    expect(identityProblem("Ana", "", "ana.silva", "idle")).toMatch(/@/);
+  });
 });
 describe("normalizeQuery", () => {
   it("remove @ e acento", () => expect(normalizeQuery("  @João ")).toBe("joao"));

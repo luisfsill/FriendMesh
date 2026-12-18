@@ -36,6 +36,13 @@ export function usernameError(username: string, isAdmin: boolean): string | null
   return null;
 }
 
+/** O que impede salvar o nome e o @; null quando está tudo certo. `status` é o da verificação do @ digitado. */
+export function identityProblem(name: string, username: string, current: string, status: string): string | null {
+  if (!name.trim()) return "Escreva o seu nome, em foto e nome.";
+  if (username === current || status === "available") return null;
+  return status === "checking" ? "Verificando o @..." : "Confira o @ da busca, em foto e nome.";
+}
+
 export function usernameCandidates(name: string): string[] {
   const words = normalizeSearch(name).split(/\s+/).map((w) => w.replace(/[^a-z0-9]/g, "")).filter(Boolean);
   let base = words.length > 1 ? `${words[0]}.${words[words.length - 1]}` : (words[0] ?? "");
