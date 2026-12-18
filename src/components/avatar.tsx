@@ -30,19 +30,18 @@ type Ring = Presence | "invisible";
 export const PRESENCE_COLORS: Record<Ring, string> = { online: "#22C55E", away: "#F5B400", offline: "#EF4444", invisible: "#C7C7CC" };
 const PRESENCE_LABELS: Record<Ring, string> = { online: "Online", away: "Ausente", offline: "Offline", invisible: "Invisível" };
 
-/** The avatar inside a frame in the friend's presence colour (green, yellow or red), like MSN. */
+/** The avatar with a dot in the friend's presence colour (green, yellow or red) at the bottom right corner. */
 export function PresenceAvatar({ url, size, presence }: { url: string | null; size: number; presence: Ring }) {
-  const ring = Math.max(2, Math.round(size / 16));
+  const dot = Math.max(10, Math.round(size * 0.28));
   return (
-    <View
-      accessible
-      accessibilityLabel={PRESENCE_LABELS[presence]}
-      style={{ padding: ring, borderRadius: 4, borderWidth: ring, borderColor: PRESENCE_COLORS[presence] }}>
-      <Avatar url={url} size={size - ring * 4} />
+    <View accessible accessibilityLabel={PRESENCE_LABELS[presence]} style={{ width: size, height: size }}>
+      <Avatar url={url} size={size} />
+      <View style={[styles.dot, { width: dot, height: dot, borderRadius: dot / 2, backgroundColor: PRESENCE_COLORS[presence] }]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   box: { alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  dot: { position: "absolute", right: -2, bottom: -2, borderWidth: 2, borderColor: "#FFFFFF" },
 });

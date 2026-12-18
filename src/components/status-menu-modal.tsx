@@ -8,7 +8,7 @@ import { PRESENCE_COLORS } from "./avatar";
 import { Glass } from "./glass";
 import { Icon } from "./icon";
 
-const OPTIONS: readonly { value: ChatStatus; label: string; detail: string; color: string }[] = [
+export const STATUS_OPTIONS: readonly { value: ChatStatus; label: string; detail: string; color: string }[] = [
   { value: "online", label: "Disponível", detail: "Seus amigos veem você online.", color: PRESENCE_COLORS.online },
   { value: "away", label: "Ausente", detail: "Online, mas sem responder agora.", color: PRESENCE_COLORS.away },
   { value: "invisible", label: "Invisível", detail: "Você aparece offline para todos.", color: PRESENCE_COLORS.invisible },
@@ -33,7 +33,7 @@ export function StatusMenuModal({ visible, current, busy, onPick, onClose }: Pro
           <AppText variant="title3" accessibilityRole="header">
             Meu status
           </AppText>
-          {OPTIONS.map((o) => (
+          {STATUS_OPTIONS.map((o) => (
             <Pressable
               key={o.value}
               onPress={() => onPick(o.value)}

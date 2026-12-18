@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View, type ViewStyle } from "react-native";
 
-import { MAX_FIELD, type ProfileField, SENSITIVE, type Visibility } from "@/domain/profile-fields";
+import { choicesFor, MAX_FIELD, type ProfileField, SENSITIVE, type Visibility } from "@/domain/profile-fields";
 import { radius, space, useTheme, useWide } from "@/theme";
 
 import { AppText } from "./app-text";
@@ -46,14 +46,16 @@ interface Props {
   visibility: Visibility;
   onValue: (text: string) => void;
   onVisibility: (v: Visibility) => void;
+  /** A largura da coluna em que o campo fica. */
+  style?: ViewStyle;
 }
 
 /** Um campo do perfil: opções prontas (tocar de novo desmarca) ou texto, e quem vê. */
-export function FieldEditor({ field, value, visibility, onValue, onVisibility }: Props) {
+export function FieldEditor({ field, value, visibility, onValue, onVisibility, style }: Props) {
   const { colors } = useTheme();
   const wide = useWide();
   return (
-    <View style={[styles.field, { borderColor: colors.separator }]}>
+    <View style={[styles.field, { borderColor: colors.separator }, style]}>
       <View style={styles.head}>
         <AppText variant="headline" style={styles.grow}>
           {field.label}
@@ -62,7 +64,7 @@ export function FieldEditor({ field, value, visibility, onValue, onVisibility }:
       </View>
       {field.options ? (
         <View style={styles.options}>
-          {field.options.map((o) => {
+          {choicesFor(field, value).map((o) => {
             const on = o === value;
             return (
               <Pressable

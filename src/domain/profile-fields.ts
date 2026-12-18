@@ -26,12 +26,12 @@ export const PROFILE_SECTIONS: readonly { key: SectionKey; title: string; fields
       f("interesses", "interesses na rede", ["amigos", "companheiros para atividades", "contatos profissionais", "namoro"]),
       long("quem_sou_eu", "quem sou eu"),
       f("filhos", "filhos", ["não", "sim, moram comigo", "sim, não moram comigo", "quero ter", "não quero ter"]),
-      f("etnia", "etnia"),
+      f("etnia", "etnia", ["amarelo(a)", "branco(a)", "indígena", "pardo(a)", "preto(a)", "outra"]),
       f("idiomas", "idiomas"),
-      f("religiao", "religião"),
-      f("visao_politica", "visão política"),
+      f("religiao", "religião", ["católica", "evangélica", "espírita", "umbanda ou candomblé", "judaica", "islâmica", "budista", "sem religião", "outra"]),
+      f("visao_politica", "visão política", ["esquerda", "centro-esquerda", "centro", "centro-direita", "direita", "não me interesso"]),
       f("humor", "humor", ["extrovertido", "seco", "sarcástico", "inteligente", "pateta", "misterioso", "simpático"]),
-      f("orientacao_sexual", "orientação sexual"),
+      f("orientacao_sexual", "orientação sexual", ["heterossexual", "gay", "lésbica", "bissexual", "pansexual", "assexual", "prefiro não dizer"]),
       f("estilo", "estilo", ["alternativo", "casual", "clássico", "contemporâneo", "moderno", "natural", "urbano"]),
       f("fumo", "fumo", YES_NO),
       f("bebo", "bebo", ["não", "socialmente", "às vezes", "sim"]),
@@ -58,8 +58,8 @@ export const PROFILE_SECTIONS: readonly { key: SectionKey; title: string; fields
       f("faculdade", "faculdade"),
       f("curso", "curso"),
       f("ano", "ano"),
-      f("ocupacao", "ocupação"),
-      f("setor", "setor"),
+      f("ocupacao", "ocupação", ["estudante", "estagiário(a)", "empregado(a)", "autônomo(a)", "empresário(a)", "servidor(a) público(a)", "aposentado(a)", "procurando emprego"]),
+      f("setor", "setor", ["administração", "agronegócio", "comércio", "comunicação", "construção", "educação", "finanças", "indústria", "jurídico", "saúde", "serviços", "serviço público", "tecnologia", "transporte", "turismo e gastronomia", "outro"]),
       f("empresa", "empresa"),
       long("descricao_trabalho", "descrição do trabalho"),
       long("habilidades", "habilidades"),
@@ -72,7 +72,7 @@ export const PROFILE_SECTIONS: readonly { key: SectionKey; title: string; fields
     fields: [
       f("titulo", "título"),
       f("atencao", "o que mais chama atenção em mim", ["olhos", "sorriso", "cabelo", "voz", "mãos", "bom humor"]),
-      f("altura", "altura"),
+      f("altura", "altura", ["até 1,59 m", "1,60 a 1,69 m", "1,70 a 1,79 m", "1,80 a 1,89 m", "1,90 m ou mais"]),
       f("olhos", "cor dos olhos", ["castanhos", "pretos", "verdes", "azuis", "mel"]),
       f("cabelo", "cor do cabelo", ["preto", "castanho", "loiro", "ruivo", "grisalho", "colorido", "careca"]),
       f("tipo_fisico", "tipo físico", ["magro", "atlético", "na média", "robusto", "cheio de curvas"]),
@@ -89,6 +89,15 @@ export const PROFILE_SECTIONS: readonly { key: SectionKey; title: string; fields
     ],
   },
 ];
+
+/** As opções de um campo; um valor antigo, escrito à mão antes de o campo virar de clicar, continua aparecendo marcado. */
+export function choicesFor(field: ProfileField, value: string): readonly string[] {
+  if (!field.options) return [];
+  return value && !field.options.includes(value) ? [...field.options, value] : field.options;
+}
+
+/** Quantas colunas cabem numa largura: campos curtos a partir de 300 pontos cada, textos longos a partir de 460. */
+export const columnsFor = (width: number, long: boolean): number => Math.max(1, Math.floor(width / (long ? 460 : 300)));
 
 /** Dados sensíveis pela LGPD: começam visíveis só para amigos. */
 export const SENSITIVE: ReadonlySet<string> = new Set(["etnia", "religiao", "visao_politica", "orientacao_sexual"]);

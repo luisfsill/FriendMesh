@@ -22,7 +22,8 @@ Este documento diz o que o produto faz hoje. As decisões e os motivos estão no
 | **Paqueras** | Lista particular. Os dois só ficam sabendo se marcarem um ao outro |
 | **Comunidades** | Públicas ou moderadas, conteúdo aberto ou só para membros, fórum com opção de mensagem anônima, enquetes, eventos e relacionadas. Papéis: dono, moderador e membro |
 | **Fotos e vídeos** | Álbuns para todos ou para amigos, legendas, comentários, marcações e vídeos do YouTube. Até 100 fotos por conta |
-| **Mensagens** | Conversa entre amigos com figurinhas, "chamar atenção", "digitando" e status |
+| **Mensagens** | Conversa entre amigos com figurinhas, "chamar atenção", "digitando" e status (bolinha verde, amarela ou vermelha no canto da foto). No computador, a lista ocupa um terço e a conversa abre ao lado; no celular, abre na tela inteira |
+| **Selos** | Desenhos ao lado do nome. A pessoa cumpre o requisito, resgata o selo na página **selos** e escolhe se ele aparece. Trouxe a turma (3 convites) tem um nível; os outros (amigos, scraps, depoimentos, fãs, comunidades, fotos, fórum, visitas e tempo de casa) têm bronze, prata e ouro. A staff tem o escudo, sempre à mostra |
 | **Busca** | Pessoas, comunidades e tópicos |
 | **Denúncias** | Em perfil, recado, depoimento, foto, comentário, comunidade, tópico e resposta. A equipe apaga, suspende ou arquiva |
 

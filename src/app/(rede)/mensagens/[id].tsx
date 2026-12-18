@@ -1,4 +1,4 @@
-import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { type ComponentProps, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, StyleSheet, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
@@ -6,7 +6,7 @@ import Animated, { Easing, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AppText } from "@/components/app-text";
-import { PresenceAvatar } from "@/components/avatar";
+import { Avatar } from "@/components/avatar";
 import { ChatBubble } from "@/components/chat-bubble";
 import { ChatComposer } from "@/components/chat-composer";
 import { ShakeView } from "@/components/shake-view";
@@ -19,12 +19,11 @@ import { useConversation, useConversations } from "@/state/use-chat";
 import { useFriends } from "@/state/use-friends";
 import { useKeyboard } from "@/state/use-keyboard";
 import { useNudgeShake } from "@/state/use-nudge-shake";
-import { usePresence } from "@/state/use-online";
 import { usePageTitle } from "@/state/use-page-title";
 import { useStickerDance } from "@/state/use-sticker-dance";
 import { askReport } from "@/state/use-report";
 import { Icon } from "@/components/icon";
-import { HIT, pinned, space, useTheme, useWide } from "@/theme";
+import { HIT, pinned, space, useLayout, useTheme, useWide } from "@/theme";
 
 const web = Platform.OS === "web";
 /** Altura da barra azul: no computador a conversa abre embaixo dela; no celular, por cima de tudo. */
@@ -48,14 +47,14 @@ function rowsOf(messages: Message[]): Row[] {
 
 const goBack = () => (router.canGoBack() ? router.back() : router.replace("/mensagens"));
 
-/** The chat's own top bar, like a direct message: back to the list, then the friend (opens the profile). */
-function ChatHeader({ id, peer }: { id: string; peer: { name: string; avatarUrl: string | null } | undefined }) {
+/** The chat's own top bar, like a direct message: back to the list (not beside it, on the computer), then the friend. */
+function ChatHeader({ id, peer, embedded }: { id: string; peer: { name: string; avatarUrl: string | null } | undefined; embedded: boolean }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.header, { backgroundColor: colors.barDeep }]}>
-      <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel="Voltar para Mensagens" hitSlop={8} style={({ pressed }) => [styles.back, { opacity: pressed ? 0.6 : 1 }]}>
+    <View style={[styles.header, { backgroundColor: colors.barDeep }, embedded && styles.embeddedHeader]}>
+      {!embedded && <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel="Voltar para Mensagens" hitSlop={8} style={({ pressed }) => [styles.back, { opacity: pressed ? 0.6 : 1 }]}>
         <Icon ios="chevron.left" android="chevron_left" size={24} color={colors.onAccent} />
-      </Pressable>
+      </Pressable>}
       <PeerTitle id={id} peer={peer} />
     </View>
   );
@@ -63,14 +62,13 @@ function ChatHeader({ id, peer }: { id: string; peer: { name: string; avatarUrl:
 
 /** Photo and name (opens the profile). */
 function PeerTitle({ id, peer }: { id: string; peer: { name: string; avatarUrl: string | null } | undefined }) {
-  const presence = usePresence(id);
   return (
     <Pressable
       onPress={() => router.push(`/perfil/${id}`)}
       accessibilityRole="link"
       accessibilityLabel={`${peer?.name ?? "Perfil"}. Abrir perfil`}
       style={({ pressed }) => [styles.title, { opacity: pressed ? 0.6 : 1 }]}>
-      <PresenceAvatar url={peer?.avatarUrl ?? null} size={40} presence={presence} />
+      <Avatar url={peer?.avatarUrl ?? null} size={40} />
       <AppText variant="headline" color="onAccent" numberOfLines={1} style={styles.grow}>
         {peer?.name ?? ""}
       </AppText>
@@ -137,18 +135,18 @@ function Footer({ error, ended, composer }: { error: string | null; ended: boole
 }
 
 /** Web: the document must not scroll under the chat, or a wheel outside the list moves the page instead. */
-function useLockedPage() {
+function useLockedPage(lock: boolean) {
   // Only while the chat is the screen in front: a profile opened on top must scroll again.
   useFocusEffect(
     useCallback(() => {
-      if (!web) return;
+      if (!web || !lock) return;
       const root = document.documentElement;
       const before = root.style.overflow;
       root.style.overflow = "hidden";
       return () => {
         root.style.overflow = before;
       };
-    }, []),
+    }, [lock]),
   );
 }
 
@@ -181,9 +179,15 @@ function boxStyle(wide: boolean, keyboard: { shown: boolean; top: number; height
   return [styles.web, { top: wide ? BAR : 0, bottom: 0 }];
 }
 
+/** No computador a conversa abre ao lado da lista, em Mensagens; no celular, na tela inteira. */
 export default function ChatScreen() {
-  const params = useLocalSearchParams<{ id: string }>();
-  const id = params.id.toLowerCase();
+  const { id } = useLocalSearchParams<{ id: string }>();
+  if (useLayout() === "desktop") return <Redirect href={{ pathname: "/mensagens", params: { com: id } }} />;
+  return <ChatPanel id={id.toLowerCase()} />;
+}
+
+/** A conversa. `embedded`: dentro de Mensagens, ao lado da lista (que dá a altura), sem o botão de voltar. */
+export function ChatPanel({ id, embedded = false }: { id: string; embedded?: boolean }) {
   const me = useAccess().profile?.id ?? null;
   const { conversation, peer } = usePeer(id);
   const chat = useConversation(id);
@@ -195,7 +199,7 @@ export default function ChatScreen() {
   const keyboard = useKeyboard();
   const wide = useWide();
   const { colors } = useTheme();
-  useLockedPage();
+  useLockedPage(!embedded);
   usePageTitle(peer ? `Conversa com ${peer.name}` : "Conversa");
 
   const { shakes, sentNudge } = useShakes(id, messages, onScreen);
@@ -234,9 +238,9 @@ export default function ChatScreen() {
   };
   // The keyboard padding (KeyboardAvoidingView) replaces the home indicator room.
   const room = keyboard.shown ? space.sm : insets.bottom + space.sm;
-  const header = <ChatHeader id={id} peer={peer} />;
+  const header = <ChatHeader id={id} peer={peer} embedded={embedded} />;
   return (
-    <View style={[styles.root, { backgroundColor: colors.background }, boxStyle(wide, keyboard)]}>
+    <View style={embedded ? styles.embedded : [styles.root, { backgroundColor: colors.background }, boxStyle(wide, keyboard)]}>
       <ShakeView trigger={shakes} style={styles.root}>
         {/* O Android vai de borda a borda (a janela não encolhe), então também abre espaço para o teclado. */}
         <KeyboardAvoidingView style={[styles.column, { backgroundColor: colors.surface, paddingTop: wide ? 0 : insets.top }]} behavior="padding">
@@ -278,6 +282,8 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: space.lg, paddingVertical: space.sm, gap: space.xs },
   day: { paddingVertical: space.sm },
   header: { flexDirection: "row", alignItems: "center", gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.xs },
+  embeddedHeader: { paddingLeft: space.md, borderTopRightRadius: 6 },
+  embedded: { flex: 1, overflow: "hidden" },
   back: { minWidth: HIT, minHeight: HIT, alignItems: "center", justifyContent: "center" },
   title: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: HIT },
   grow: { flex: 1 },

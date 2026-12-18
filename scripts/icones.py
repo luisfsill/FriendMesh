@@ -8,7 +8,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parent.parent
 PINK, WHITE = (230, 37, 140), (255, 255, 255)
 S = 2048  # desenha grande e reduz: bordas lisas
-RADIUS, STROKE, SWEEP = 160 / 512, 44 / 512, 360 * 820 / 1005.3
+RADIUS, STROKE, SWEEP = 146 / 512, 72 / 512, 360 * 748.3 / 917.3
 
 
 def ring(scale=1.0, color=PINK):

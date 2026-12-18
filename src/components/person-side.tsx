@@ -1,11 +1,13 @@
 import { StyleSheet, View } from "react-native";
 
+import { badgesOf } from "@/domain/badges";
 import type { PersonHead } from "@/domain/person";
 import { personLine } from "@/domain/person";
 import { space, useTheme, useWide } from "@/theme";
 
 import { AppText } from "./app-text";
 import { Avatar } from "./avatar";
+import { Badges } from "./badge";
 import { Card } from "./card";
 import { type MenuItem, SideMenu } from "./side-menu";
 import { TextLink } from "./text-link";
@@ -23,19 +25,17 @@ export function PersonSide({ head, actions, menu }: Props) {
   const wide = useWide();
   const name = (
     <View style={styles.name}>
-      <TextLink href={`/perfil/${head.id}`} variant="headline">
-        {head.name}
-      </TextLink>
+      <View style={styles.nameRow}>
+        <TextLink href={`/perfil/${head.id}`} variant="headline">
+          {head.name}
+        </TextLink>
+        <Badges badges={badgesOf(head)} size={15} />
+      </View>
       {personLine(head).map((line) => (
         <AppText key={line} variant="footnote" color="secondaryLabel">
           {line}
         </AppText>
       ))}
-      {head.isAdmin && (
-        <AppText variant="footnote" color="pinkText" style={styles.team}>
-          STAFF
-        </AppText>
-      )}
     </View>
   );
   return (
@@ -61,6 +61,6 @@ export function PersonSide({ head, actions, menu }: Props) {
 const styles = StyleSheet.create({
   row: { flexDirection: "row", gap: space.md, alignItems: "flex-start" },
   name: { flexShrink: 1, gap: 1 },
-  team: { fontWeight: "700" },
+  nameRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 4 },
   line: { height: 1 },
 });

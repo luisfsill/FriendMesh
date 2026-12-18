@@ -30,13 +30,14 @@ Para cada arquivo abaixo, nesta ordem: abra **SQL Editor → New query**, cole t
 3. [`social.sql`](../supabase/social.sql)
 4. [`chat.sql`](../supabase/chat.sql)
 5. [`push.sql`](../supabase/push.sql), só depois de trocar `SEU_PROJECT_REF` (passo 7)
-6. [`perfil.sql`](../supabase/perfil.sql)
-7. [`recados.sql`](../supabase/recados.sql)
-8. [`fotos.sql`](../supabase/fotos.sql)
-9. [`comunidades.sql`](../supabase/comunidades.sql)
-10. [`moderacao.sql`](../supabase/moderacao.sql)
-11. [`convites.sql`](../supabase/convites.sql), que deixa a criação de conta só por convite
-12. [`virada.sql`](../supabase/virada.sql), que liga a exigência de idade em todas as funções. Sem ele, conta sem data de nascimento ainda usa as amizades e as mensagens.
+6. [`selos.sql`](../supabase/selos.sql), os selos ao lado do nome
+7. [`perfil.sql`](../supabase/perfil.sql)
+8. [`recados.sql`](../supabase/recados.sql)
+9. [`fotos.sql`](../supabase/fotos.sql)
+10. [`comunidades.sql`](../supabase/comunidades.sql)
+11. [`moderacao.sql`](../supabase/moderacao.sql)
+12. [`convites.sql`](../supabase/convites.sql), que deixa a criação de conta só por convite
+13. [`virada.sql`](../supabase/virada.sql), que liga a exigência de idade em todas as funções. Sem ele, conta sem data de nascimento ainda usa as amizades e as mensagens.
 
 Se aparecer erro dizendo que `extensions.unaccent` não existe, a extensão foi ligada em outro esquema: em **Database → Extensions**, desligue `unaccent` e rode o arquivo de novo.
 

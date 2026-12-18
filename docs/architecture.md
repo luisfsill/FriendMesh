@@ -33,6 +33,7 @@ Toda regra vive em funções Postgres `security definer` com `search_path` vazio
 | `social.sql` | `@`, amizades, bloqueios, visibilidade, idade e suspensão |
 | `chat.sql` | Mensagens, visto, "digitando" e status |
 | `push.sql` | Fila de avisos e agendador |
+| `selos.sql` | Selos: metas, progresso, resgate e mostrar ou ocultar (`person_head` traz os que aparecem) |
 | `perfil.sql` | Perfil, privacidade, fãs, avaliações, visitas, grupos, paqueras e início |
 | `recados.sql` | Recados e depoimentos |
 | `fotos.sql` | Álbuns, fotos, marcações, comentários e vídeos |
@@ -79,6 +80,12 @@ Buckets públicos `avatars`, `wall` (fotos de recados) e `photos`, em `<id da co
 - Quem entrou por convite de um membro já vira amigo dele. Se a lista de quem convidou estiver lotada, a conta nasce sem a amizade.
 - A equipe (administradores, `unlimited_inviter`) convida sem limite pelo próprio link. Para criar usuário pelo painel, `admin-users` pede um convite de uso único a `staff_invite()`, que só a chave de serviço chama. Os dados de exemplo fazem o mesmo.
 - Os convites de licença antigos (sem `created_by`) continuam valendo até vencer.
+
+## Selos
+
+- O catálogo e as metas de cada nível ficam em `badge_list()` e `badge_goals()` (`supabase/selos.sql`); `src/domain/badges.ts` repete nomes e metas (há teste que compara). `badge_progress` conta cada requisito na hora, e `claim_badge` só grava o nível que a pessoa já alcançou.
+- O que foi resgatado fica em `badges` (sem leitura direta). `person_head` devolve os selos à mostra; o da staff vem de `profiles.role` e aparece sempre.
+- Selo novo: uma entrada em `badge_list`, `badge_goals` e `badge_progress`, outra em `BADGES` e um desenho em `src/components/badge.tsx`.
 
 ## Acesso
 

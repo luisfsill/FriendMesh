@@ -3,18 +3,21 @@ import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { AppText } from "@/components/app-text";
+import { Badges } from "@/components/badge";
 import { Card } from "@/components/card";
 import { Cells, communityCell, personCell } from "@/components/cells";
 import { Checkbox } from "@/components/checkbox";
 import { Empty, ErrorLine, Loading } from "@/components/load";
 import { PersonPage } from "@/components/person-page";
 import { PixIcon } from "@/components/pix-icon";
+import { PostRow } from "@/components/post-row";
 import { RatingsRow, VoteRow } from "@/components/ratings";
 import { FieldRows } from "@/components/rows";
 import { SegmentedTabs } from "@/components/segmented-tabs";
 import { SmallButton } from "@/components/small-button";
 import { Stat, StatLine } from "@/components/stat-line";
 import { TextLink } from "@/components/text-link";
+import { badgesOf } from "@/domain/badges";
 import type { ProfilePage } from "@/domain/pages";
 import { birthdayLabel, GROUPS } from "@/domain/person";
 import { PROFILE_SECTIONS, type SectionKey, shownFields } from "@/domain/profile-fields";
@@ -149,9 +152,12 @@ export default function ProfileScreen() {
   return (
     <PersonPage title={head.name} head={head} current="perfil" reload={reload} right={right}>
       <Card main>
-        <AppText variant="largeTitle" accessibilityRole="header" aria-level={1}>
-          {head.name}
-        </AppText>
+        <View style={styles.inline}>
+          <AppText variant="largeTitle" accessibilityRole="header" aria-level={1}>
+            {head.name}
+          </AppText>
+          <Badges badges={badgesOf(head)} size={20} />
+        </View>
         <AppText variant="footnote" color="secondaryLabel">{`@${head.username}`}</AppText>
         <StatLine>
           <Stat label="scraps" icon="recados" value={counts.scraps} href={`/recados/${id}`} />
@@ -161,6 +167,15 @@ export default function ProfileScreen() {
           <RatingsRow ratings={data.ratings} />
         </StatLine>
         <Details page={data} me={mine} />
+      </Card>
+      {/* Os depoimentos logo abaixo das informações, como era: os mais recentes e o link para todos. */}
+      <Card title="depoimentos" count={counts.testimonials} more={{ label: counts.testimonials || mine ? "ver todos" : "escrever um depoimento", href: `/depoimentos/${id}` }}>
+        {data.testimonials.length === 0 && <Empty>Nenhum depoimento ainda.</Empty>}
+        <View>
+          {data.testimonials.map((t, i) => (
+            <PostRow key={t.id} index={i} author={t.author} body={t.body} imageUrl={t.imageUrl} createdAt={t.createdAt} />
+          ))}
+        </View>
       </Card>
       {!mine && <Bonds page={data} remote={remote} />}
     </PersonPage>

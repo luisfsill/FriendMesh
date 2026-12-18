@@ -1,5 +1,5 @@
 -- Kutuko: perfil completo, fãs, avaliações, visitas, grupos de amigos, paqueras, atualizações e página inicial.
--- Rode DEPOIS de social.sql e chat.sql. Pode rodar de novo sem problema.
+-- Rode DEPOIS de social.sql, chat.sql e selos.sql. Pode rodar de novo sem problema.
 -- Cada função "página" devolve um JSON pronto para a tela. Nenhuma tabela daqui tem leitura direta.
 -- profile_page e home_page leem também recados.sql, fotos.sql e comunidades.sql: rode os quatro antes de abrir o app.
 
@@ -506,7 +506,7 @@ create or replace function public.person_head(viewer uuid, uid uuid)
 returns jsonb language sql stable security definer set search_path = ''
 as $$
   select public.person(viewer, uid) || jsonb_build_object(
-    'relation', public.relation_of(viewer, uid), 'is_admin', p.role = 'admin',
+    'relation', public.relation_of(viewer, uid), 'is_admin', p.role = 'admin', 'badges', public.shown_badges(uid),
     'line', (
       select jsonb_object_agg(e.key, e.value) from jsonb_each_text(d.details) e
       where e.key in ('genero', 'relacionamento', 'cidade', 'pais')

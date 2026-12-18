@@ -64,7 +64,7 @@ function ToolButton({ label, icon, onPress, disabled, active }: { label: string;
 }
 
 /** The text field inside the pill; grows with the text from one line to about five. */
-function MessageField({ onFocused, ref, ...input }: Pick<TextInputProps, "value" | "onChangeText" | "onKeyPress" | "editable"> & { onFocused: (on: boolean) => void; ref: RefObject<ComponentRef<typeof TextInput> | null> }) {
+function MessageField({ ref, ...input }: Pick<TextInputProps, "value" | "onChangeText" | "onKeyPress" | "editable"> & { ref: RefObject<ComponentRef<typeof TextInput> | null> }) {
   const { colors } = useTheme();
   // Web does not grow a multiline field by itself; native does, within the min and max height.
   const [height, setHeight] = useState(MIN_INPUT);
@@ -74,11 +74,10 @@ function MessageField({ onFocused, ref, ...input }: Pick<TextInputProps, "value"
       ref={ref}
       multiline
       onContentSizeChange={(e) => setHeight(Math.min(MAX_INPUT, Math.max(MIN_INPUT, e.nativeEvent.contentSize.height)))}
-      onFocus={() => onFocused(true)}
-      onBlur={() => onFocused(false)}
       placeholder="Mensagem..."
       placeholderTextColor={colors.secondaryLabel}
       accessibilityLabel="Mensagem"
+      nativeID="campo-mensagem"
       style={[styles.input, type.body, { color: colors.label }, Platform.OS === "web" && [styles.webInput, { height }]]}
     />
   );
@@ -146,7 +145,6 @@ export function ChatComposer({ onSendText, onSendSticker, onNudge, nudgeWaitMs, 
   const inFlight = useRef(false);
   const waitLeft = useWaitLeft(nudgeWaitMs);
   // The pill's edge lights up while typing (the browser's own focus ring is turned off inside it).
-  const [focused, setFocused] = useState(false);
 
   const problem = textProblem(text);
   const locked = disabled || sending;
@@ -189,8 +187,8 @@ export function ChatComposer({ onSendText, onSendSticker, onNudge, nudgeWaitMs, 
     <View style={styles.wrap}>
       {stickers && <StickerPicker onPick={(id) => run(() => onSendSticker(id), () => setStickers(false))} disabled={locked} />}
       {reply && <ReplyStrip name={reply.name} text={reply.text} onCancel={onCancelReply} />}
-      <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: focused ? colors.accent : colors.edge }]}>
-        <MessageField ref={field} value={text} onChangeText={change} onKeyPress={enterSends} onFocused={setFocused} editable={!disabled} />
+      <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: colors.edge }]}>
+        <MessageField ref={field} value={text} onChangeText={change} onKeyPress={enterSends} editable={!disabled} />
         {text === "" ? (
           <>
             <ToolButton label={stickers ? "Fechar figurinhas" : "Figurinhas"} icon={{ ios: "face.smiling", android: "mood" }} onPress={() => setStickers((s) => !s)} disabled={disabled} active={stickers} />

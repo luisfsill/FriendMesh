@@ -14,13 +14,13 @@ import { TextField } from "@/components/text-field";
 import { UsernameField } from "@/components/username-field";
 import type { MyDetails } from "@/domain/pages";
 import { birthdayLabel } from "@/domain/person";
-import { defaultVisibility, PROFILE_SECTIONS, type SectionKey, type Visibility } from "@/domain/profile-fields";
+import { columnsFor, defaultVisibility, PROFILE_SECTIONS, type SectionKey, type Visibility } from "@/domain/profile-fields";
 import { pickAvatar } from "@/services/avatar";
 import { myDetails, saveMyDetails } from "@/services/people";
 import { useAccess } from "@/state/access";
 import { useAction, useFresh, useRemote } from "@/state/use-remote";
 import { useUsernameCheck } from "@/state/use-username-check";
-import { space } from "@/theme";
+import { space, useTheme } from "@/theme";
 
 /** Nome, @ e foto, que salvam separados do resto. */
 function Identity() {
@@ -79,11 +79,14 @@ function Identity() {
 }
 
 function Fields({ initial }: { initial: MyDetails }) {
+  const { colors } = useTheme();
   const [tab, setTab] = useState<SectionKey>("social");
   const [details, setDetails] = useState(initial.details);
   const [visibility, setVisibility] = useState(initial.visibility);
   const [dirty, setDirty] = useState(false);
+  const [width, setWidth] = useState(0);
   const action = useAction();
+  const cell = (long: boolean) => ({ width: `${100 / columnsFor(width, long)}%` as const, paddingRight: space.lg });
   const section = PROFILE_SECTIONS.find((s) => s.key === tab) ?? PROFILE_SECTIONS[0];
   const audienceOf = (key: string): Visibility => visibility[key] ?? defaultVisibility(key);
   const touch = (run: () => void) => {
@@ -129,10 +132,10 @@ function Fields({ initial }: { initial: MyDetails }) {
       <SegmentedTabs options={PROFILE_SECTIONS.map((s) => ({ value: s.key, label: s.title }))} value={tab} onChange={setTab} />
       {bar}
       <ErrorLine text={action.error} />
-      <View>
+      <View style={styles.grid} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
         {tab === "social" &&
           dates.map((d) => (
-            <View key={d.key} style={styles.date}>
+            <View key={d.key} style={[styles.date, cell(false), { borderColor: colors.separator }]}>
               <View style={styles.grow}>
                 <AppText variant="headline">{d.label}</AppText>
                 <AppText variant="footnote" color="secondaryLabel">
@@ -142,16 +145,21 @@ function Fields({ initial }: { initial: MyDetails }) {
               <AudiencePicker label={d.label} value={audienceOf(d.key)} onChange={(v) => touch(() => setVisibility({ ...visibility, [d.key]: v }))} />
             </View>
           ))}
-        {section.fields.map((f) => (
-          <FieldEditor
-            key={f.key}
-            field={f}
-            value={details[f.key] ?? ""}
-            visibility={audienceOf(f.key)}
-            onValue={(t) => touch(() => setDetails({ ...details, [f.key]: t }))}
-            onVisibility={(v) => touch(() => setVisibility({ ...visibility, [f.key]: v }))}
-          />
-        ))}
+        {[false, true].map((long) =>
+          section.fields
+            .filter((f) => !!f.long === long)
+            .map((f) => (
+              <FieldEditor
+                key={f.key}
+                field={f}
+                style={cell(long)}
+                value={details[f.key] ?? ""}
+                visibility={audienceOf(f.key)}
+                onValue={(t) => touch(() => setDetails({ ...details, [f.key]: t }))}
+                onVisibility={(v) => touch(() => setVisibility({ ...visibility, [f.key]: v }))}
+              />
+            )),
+        )}
       </View>
       {bar}
     </Card>
@@ -174,6 +182,8 @@ const styles = StyleSheet.create({
   pair: { flexDirection: "row", flexWrap: "wrap", gap: space.lg },
   at: { flexGrow: 1, flexBasis: 160 },
   save: { flexDirection: "row", alignItems: "center", gap: space.md },
-  date: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm, paddingVertical: space.sm },
+  // A margem negativa compensa o respiro à direita da última coluna.
+  grid: { flexDirection: "row", flexWrap: "wrap", marginRight: -space.lg },
+  date: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: space.sm, paddingVertical: space.md, borderTopWidth: 1 },
   grow: { flexGrow: 1 },
 });

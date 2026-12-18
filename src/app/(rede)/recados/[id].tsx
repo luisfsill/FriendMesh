@@ -13,6 +13,7 @@ import { PostRow } from "@/components/post-row";
 import { RichEditor } from "@/components/rich-editor";
 import { SmallButton } from "@/components/small-button";
 import { TextAction } from "@/components/text-link";
+import { TrashButton } from "@/components/trash-button";
 import type { Scrap } from "@/domain/pages";
 import { pageCount } from "@/domain/when";
 import { pickImages } from "@/services/images";
@@ -21,7 +22,7 @@ import { useMe } from "@/state/use-me";
 import { useAction, useRemote } from "@/state/use-remote";
 import { askReport } from "@/state/use-report";
 import { confirm } from "@/state/use-sign-out";
-import { space, useWide } from "@/theme";
+import { space } from "@/theme";
 
 const SIZES = [10, 20, 30] as const;
 const pickOne = async () => (await pickImages())[0] ?? null;
@@ -29,7 +30,6 @@ const pickOne = async () => (await pickImages())[0] ?? null;
 function ScrapRow({ scrap, index, me, owner, picked, onPick, onDelete }: { scrap: Scrap; index: number; me: string; owner: boolean; picked: boolean; onPick: () => void; onDelete: () => void }) {
   const [answering, setAnswering] = useState(false);
   const [sent, setSent] = useState(false);
-  const wide = useWide();
   const mine = scrap.author.id === me;
   return (
     <View>
@@ -42,14 +42,13 @@ function ScrapRow({ scrap, index, me, owner, picked, onPick, onDelete }: { scrap
         tag={scrap.friendsOnly ? "só amigos" : undefined}
         side={
           <View style={styles.side}>
-            {wide && (owner || mine) && <SmallButton label="apagar" onPress={onDelete} />}
+            {(owner || mine) && <TrashButton label="Apagar o scrap" onPress={onDelete} />}
             {owner && <Checkbox label={`Selecionar o scrap de ${scrap.author.name}`} checked={picked} onToggle={onPick} bare />}
           </View>
         }
         actions={
           <>
             {!mine && scrap.author.open && <TextAction label={sent ? "respondido" : "responder"} variant="footnote" onPress={() => setAnswering((a) => !a)} />}
-            {!wide && (owner || mine) && <TextAction label="apagar" variant="footnote" onPress={onDelete} />}
             {!mine && <TextAction label="denunciar" variant="footnote" color="secondaryLabel" onPress={() => askReport("scrap", scrap.id, "este scrap")} />}
           </>
         }

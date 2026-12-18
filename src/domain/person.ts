@@ -1,4 +1,5 @@
 import { photoLink } from "./access";
+import { parseShownBadge, type ShownBadge } from "./badges";
 import { count, flag, isRow, list, str, text, texts } from "./parse";
 import { MONTHS } from "./time";
 
@@ -6,7 +7,7 @@ export type Relation = "none" | "outgoing" | "incoming" | "friends";
 /** Alguém em uma lista ou ao lado do que escreveu. `open`: dá para abrir o perfil. */
 export interface Person { id: string; name: string; username: string; avatarUrl: string | null; friends: number; open: boolean }
 /** A pessoa dona de uma página, com o que a coluna da esquerda mostra. */
-export interface PersonHead extends Person { relation: Relation; isAdmin: boolean; line: Record<string, string> }
+export interface PersonHead extends Person { relation: Relation; isAdmin: boolean; line: Record<string, string>; badges: ShownBadge[] }
 
 export const ADULT = 18;
 export const MAX_FRIENDS = 1000;
@@ -21,7 +22,7 @@ export function parseHead(value: unknown): PersonHead | null {
   const person = parsePerson(value);
   if (!person || !isRow(value)) return null;
   const relation = RELATIONS.includes(value.relation as string) ? (value.relation as Relation) : "none";
-  return { ...person, relation, isAdmin: flag(value.is_admin), line: texts(value.line) };
+  return { ...person, relation, isAdmin: flag(value.is_admin), line: texts(value.line), badges: list(value.badges, parseShownBadge) };
 }
 
 export const parsePeople = (value: unknown): Person[] => list(value, parsePerson);

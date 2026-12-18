@@ -16,6 +16,7 @@ export const PIX_ICONS = {
   amigos: svg(HEAD(5.5, "#5AA86A") + HEAD(10.5, "#4F86CF")),
   comunidades: svg(`<path d="M8 1.500L1.500 7v7.500h13V7z" fill="#F3D9A4" stroke="#A8782A" stroke-width=".7"/><path d="M8 1L.8 7.200h14.400z" fill="#C65B4B" stroke="#8A3427" stroke-width=".6"/><rect x="6.300" y="9.500" width="3.400" height="5" fill="#7A5530"/>`),
   estrela: svg(`${STAR} fill="#FFC82E" stroke="#B5820A" stroke-width=".8"/>`),
+  selos: svg(`<path d="M4.500 1h3l1 4.500-2.500.8zM11.500 1h-3l-1 4.500 2.500.8z" fill="#C6453D"/><circle cx="8" cy="10.500" r="4.800" fill="#FFC82E" stroke="#B5820A" stroke-width=".8"/><path d="M8 7.600l.9 1.800 2 .3-1.450 1.400.35 2L8 12.150l-1.800.95.350-2L5.100 9.700l2-.3z" fill="#fff"/>`),
   estrela_vazia: svg(`${STAR} fill="#fff" stroke="#9AA3AE" stroke-width=".9"/>`),
   confiavel: svg(`${FACE} fill="#FFD43B" stroke="#B5820A" stroke-width=".8"/><circle cx="5.500" cy="6.500" r="1"/><circle cx="10.500" cy="6.500" r="1"/><path d="M4.500 9.500c1.500 2.500 5.500 2.500 7 0" fill="none" stroke="#333"/>`),
   confiavel_vazio: svg(`${FACE} fill="#EEF1F5" stroke="#A9B2BE" stroke-width=".8"/><circle cx="5.500" cy="6.500" r="1" fill="#A9B2BE"/><circle cx="10.500" cy="6.500" r="1" fill="#A9B2BE"/><path d="M4.500 9.500c1.500 2.500 5.500 2.500 7 0" fill="none" stroke="#A9B2BE"/>`),

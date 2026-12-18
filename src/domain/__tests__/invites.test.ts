@@ -18,6 +18,8 @@ describe("convites", () => {
     expect(text).toContain(link);
     expect(text).toContain("cada pessoa só convida 3");
     expect(text).not.toMatch(/habitus|hábito/i);
+    // O WhatsApp no computador troca por "?" os emojis de 4 bytes (como 🙂) que chegam pelo link.
+    expect([...text].every((c) => (c.codePointAt(0) ?? 0) <= 0xffff)).toBe(true);
   });
 
   it("diz quantas pessoas ainda dá para convidar", () => {
