@@ -37,6 +37,8 @@ Tudo em [`src/theme/index.ts`](../src/theme/index.ts).
 
 Use `useLayout()` e `useWide()`. Não meça a janela nas telas.
 
+**Conteúdo e painel.** Tela com uma coisa para ver ou preencher e ações em volta (foto, formulário de comunidade): o conteúdo ocupa o meio e um painel de 272 px, à direita, junta o resto em blocos com título. No tablet os blocos descem lado a lado; no celular, empilhados. A ação que apaga fica sozinha no fim, depois de uma linha.
+
 ## Marca
 
 - Logo "Friend Mesh", com F e M maiúsculos, em rosa: na fonte Paytone One (licença SIL Open Font, livre também para uso comercial), escolhida pelo dono entre as gratuitas, convertida em desenho com fontTools: o site não carrega a fonte. O desenho fica em dois lugares, `src/components/logo.tsx` e `public/index.html`. Os textos legais em HTML copiam o do `index.html`.

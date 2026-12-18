@@ -19,6 +19,8 @@ interface Friend {
 }
 
 interface Props {
+  /** O que a escolha faz: "Nova conversa", "Marcar amigo". */
+  title?: string;
   visible: boolean;
   friends: readonly Friend[];
   onPick: (id: string) => void;
@@ -26,7 +28,7 @@ interface Props {
 }
 
 /** "Nova conversa": every friend, filtered by name or @ as you type; tapping one opens the chat with them. */
-export function FriendPickerModal({ visible, friends, onPick, onClose }: Props) {
+export function FriendPickerModal({ title = "Nova conversa", visible, friends, onPick, onClose }: Props) {
   const { colors } = useTheme();
   const [query, setQuery] = useState("");
   const shown = filterFriends(friends, query);
@@ -41,7 +43,7 @@ export function FriendPickerModal({ visible, friends, onPick, onClose }: Props) 
         <Glass style={[styles.card, { backgroundColor: colors.background }]}>
           <View style={styles.head}>
             <AppText variant="title3" style={styles.grow} accessibilityRole="header">
-              Nova conversa
+              {title}
             </AppText>
             <Pressable onPress={close} accessibilityRole="button" accessibilityLabel="Fechar" hitSlop={8} style={[styles.close, { backgroundColor: colors.accentSoft }]}>
               <Icon ios="xmark" android="close" size={18} color={colors.label} />
