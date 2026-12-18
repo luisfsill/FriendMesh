@@ -9,6 +9,8 @@ export interface Profile {
   name: string;
   email: string;
   role: Role;
+  /** O dono: uma conta só, sempre administradora (supabase/admin.sql). */
+  owner: boolean;
   createdAt: string;
   /** The @ chosen for friends; null until set, undefined when the server has no such column yet (not deployed). */
   username: string | null | undefined;
@@ -34,6 +36,11 @@ export function parseBrDate(text: string): string | null {
 export function displayName(p: Pick<Profile, "name" | "email">): string {
   return p.name.trim() || p.email.split("@")[0];
 }
+
+export const roleLabel = (p: Pick<Profile, "role" | "owner">): string => (p.owner ? "Dono" : p.role === "admin" ? "Administrador" : "Usuário");
+
+/** Se `me` pode mexer na conta `p`. Só esconde o que o servidor recusaria (can_manage, supabase/admin.sql). */
+export const canManage = (me: Profile, p: Profile): boolean => me.role === "admin" && (me.owner || me.id === p.id || p.role !== "admin");
 
 export function firstName(p: Pick<Profile, "name" | "email">): string {
   return displayName(p).split(/\s+/)[0];
@@ -63,7 +70,7 @@ export const photoLink = (v: unknown): string | null => photoUrl(v);
 /** A `profiles` row from Supabase, or null when it is not one. */
 export function parseProfile(row: unknown): Profile | null {
   if (!isRecord(row)) return null;
-  const { id, name, email, role, created_at, username, searchable, avatar_url, chat_status, birth_date, suspended_at } = row;
+  const { id, name, email, role, owner, created_at, username, searchable, avatar_url, chat_status, birth_date, suspended_at } = row;
   if (typeof id !== "string" || typeof email !== "string" || typeof created_at !== "string") return null;
   if (role !== "user" && role !== "admin") return null;
   return {
@@ -71,6 +78,7 @@ export function parseProfile(row: unknown): Profile | null {
     name: typeof name === "string" ? name : "",
     email,
     role,
+    owner: owner === true,
     createdAt: created_at,
     username: typeof username === "string" ? username : username === null ? null : undefined,
     searchable: searchable !== false,
@@ -89,6 +97,7 @@ export function parseCachedProfile(value: unknown): Profile | null {
     name: value.name,
     email: value.email,
     role: value.role,
+    owner: value.owner,
     created_at: value.createdAt,
     username: value.username,
     searchable: value.searchable,

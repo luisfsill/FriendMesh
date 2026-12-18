@@ -1,6 +1,7 @@
 -- Friend Mesh: planos, perfis e administração.
 -- Rode DEPOIS de schema.sql: cole tudo no SQL Editor do Supabase e clique em Run.
--- Pode rodar de novo sem problema.
+-- Ao rodar de novo em um banco já montado, rode convites.sql em seguida: ele troca as regras de convite daqui, e sem isso
+-- o cadastro sem convite volta a ser aceito.
 
 -- Perfis --------------------------------------------------------------------
 
@@ -16,6 +17,14 @@ create table if not exists public.profiles (
 );
 
 alter table public.profiles enable row level security;
+
+-- O dono: uma conta só, sempre administradora. Só muda por SQL (no fim do arquivo), nunca pelo app.
+alter table public.profiles add column if not exists owner boolean not null default false;
+alter table public.profiles drop constraint if exists profiles_owner_is_admin;
+alter table public.profiles add constraint profiles_owner_is_admin check (not owner or role = 'admin');
+create unique index if not exists profiles_one_owner on public.profiles (owner) where owner;
+-- Usada em is_admin; social.sql e moderacao.sql cuidam da suspensão.
+alter table public.profiles add column if not exists suspended_at timestamptz;
 
 -- App liberado: com free_access ligado, toda conta tem acesso, vencida ou não (os planos continuam guardados
 -- para quando a cobrança voltar). Uma linha só; rodar de novo não muda o valor escolhido no painel.
@@ -40,10 +49,25 @@ as $$
   select public.app_is_free();
 $$;
 
+-- Administrador suspenso perde os poderes na hora.
 create or replace function public.is_admin()
 returns boolean language sql stable security definer set search_path = ''
 as $$
-  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin');
+  select exists (select 1 from public.profiles where id = auth.uid() and role = 'admin' and suspended_at is null);
+$$;
+
+create or replace function public.is_owner()
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select exists (select 1 from public.profiles where id = auth.uid() and owner);
+$$;
+
+-- Em que conta quem chama pode mexer: a equipe, nas de usuários e na própria; só o dono, nas de administradores.
+create or replace function public.can_manage(uid uuid)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select public.is_admin()
+    and (uid = auth.uid() or public.is_owner() or not exists (select 1 from public.profiles where id = uid and role = 'admin'));
 $$;
 
 create or replace function public.has_access()
@@ -195,11 +219,23 @@ begin
 end;
 $$;
 
+-- Antes de mexer na conta de alguém ou no que a pessoa publicou.
+create or replace function public.require_manage(uid uuid)
+returns void language plpgsql stable security definer set search_path = ''
+as $$
+begin
+  perform public.require_admin();
+  if not public.can_manage(uid) then
+    raise exception 'Só o dono mexe na conta de um administrador.' using errcode = '42501';
+  end if;
+end;
+$$;
+
 create or replace function public.admin_set_access(uid uuid, until timestamptz, is_unlimited boolean, new_plan text)
 returns void language plpgsql security definer set search_path = ''
 as $$
 begin
-  perform public.require_admin();
+  perform public.require_manage(uid);
   update public.profiles set access_until = until, unlimited = is_unlimited, plan = new_plan where id = uid;
 end;
 $$;
@@ -218,6 +254,9 @@ returns void language plpgsql security definer set search_path = ''
 as $$
 begin
   perform public.require_admin();
+  if not public.is_owner() then
+    raise exception 'Só o dono dá ou tira o cargo de administrador.' using errcode = '42501';
+  end if;
   if uid = auth.uid() then
     raise exception 'Você não pode mudar o seu próprio cargo.' using errcode = '42501';
   end if;
@@ -229,7 +268,7 @@ create or replace function public.admin_update_name(uid uuid, new_name text)
 returns void language plpgsql security definer set search_path = ''
 as $$
 begin
-  perform public.require_admin();
+  perform public.require_manage(uid);
   update public.profiles set name = left(trim(new_name), 80) where id = uid;
 end;
 $$;
@@ -238,7 +277,7 @@ create or replace function public.admin_delete_user(uid uuid)
 returns void language plpgsql security definer set search_path = ''
 as $$
 begin
-  perform public.require_admin();
+  perform public.require_manage(uid);
   if uid = auth.uid() then
     raise exception 'Você não pode excluir a sua própria conta pelo painel.' using errcode = '42501';
   end if;
@@ -339,7 +378,7 @@ do $$
 declare f text;
 begin
   foreach f in array array[
-    'is_admin()', 'has_access()', 'require_admin()', 'app_is_free()', 'free_access(public.profiles)', 'admin_set_free_access(boolean)',
+    'is_admin()', 'is_owner()', 'can_manage(uuid)', 'has_access()', 'require_admin()', 'require_manage(uuid)', 'app_is_free()', 'free_access(public.profiles)', 'admin_set_free_access(boolean)',
     'admin_set_access(uuid, timestamptz, boolean, text)', 'admin_set_role(uuid, text)',
     'admin_update_name(uuid, text)', 'admin_delete_user(uuid)',
     'admin_save_plan(text, text, int, int, boolean, boolean)', 'update_my_name(text)', 'admin_create_invite(int, int)', 'admin_delete_invite(text)',
@@ -355,5 +394,6 @@ $$;
 revoke execute on function public.check_invite(text) from public;
 grant execute on function public.check_invite(text) to anon, authenticated;
 
--- Para virar administrador, troque o e-mail e rode só esta linha:
--- update public.profiles set role = 'admin', unlimited = true where email = 'SEU_EMAIL@gmail.com';
+-- Para virar o dono, troque o e-mail e rode só esta linha. Os outros administradores o dono escolhe no app:
+-- update public.profiles set role = 'admin', owner = true, unlimited = true where email = 'SEU_EMAIL@gmail.com';
+-- Para passar a outra pessoa, antes: update public.profiles set owner = false where owner;

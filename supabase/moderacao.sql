@@ -146,7 +146,7 @@ create or replace function public.admin_suspend(uid uuid, on_suspend boolean)
 returns void language plpgsql security definer set search_path = ''
 as $$
 begin
-  perform public.require_admin();
+  perform public.require_manage(uid);
   if uid = auth.uid() then
     raise exception 'Você não pode suspender a sua própria conta.' using errcode = '42501';
   end if;
@@ -164,6 +164,9 @@ begin
   select * into r from public.reports where id = rid;
   if r.id is null or act not in ('archive', 'delete', 'suspend') then
     raise exception 'Denúncia não encontrada.' using errcode = '42501';
+  end if;
+  if act <> 'archive' then
+    perform public.require_manage(r.target);
   end if;
   if act = 'suspend' then
     if r.target is null then
@@ -194,7 +197,7 @@ create or replace function public.admin_fix_birth(uid uuid, born date)
 returns void language plpgsql security definer set search_path = ''
 as $$
 begin
-  perform public.require_admin();
+  perform public.require_manage(uid);
   if born is null or born > public.today_br() or born < date '1900-01-01' then
     raise exception 'Confira a data de nascimento.' using errcode = '42501';
   end if;
@@ -205,13 +208,22 @@ begin
 end;
 $$;
 
--- Arquivos: a equipe lista e apaga as pastas de uma conta que vai ser excluída e as fotos denunciadas.
+-- Arquivos: a equipe lista e apaga as pastas de uma conta que vai ser excluída e as fotos denunciadas. A primeira
+-- pasta é o id da conta; as de administradores, só o dono apaga.
+create or replace function public.can_manage_folder(folder text)
+returns boolean language sql stable security definer set search_path = ''
+as $$
+  select public.is_admin()
+    and (public.is_owner() or folder = auth.uid()::text or not exists (select 1 from public.profiles where id::text = folder and role = 'admin'));
+$$;
+revoke execute on function public.can_manage_folder(text) from public, anon;
+grant execute on function public.can_manage_folder(text) to authenticated;
 drop policy if exists "admin reads files" on storage.objects;
 create policy "admin reads files" on storage.objects for select to authenticated
   using (bucket_id in ('avatars', 'wall', 'photos') and (select public.is_admin()));
 drop policy if exists "admin deletes files" on storage.objects;
 create policy "admin deletes files" on storage.objects for delete to authenticated
-  using (bucket_id in ('avatars', 'wall', 'photos') and (select public.is_admin()));
+  using (bucket_id in ('avatars', 'wall', 'photos') and public.can_manage_folder((storage.foldername(name))[1]));
 
 do $$
 declare f text;

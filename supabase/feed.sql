@@ -48,6 +48,9 @@ declare
   me uuid := public.require_member();
   photo text;
 begin
+  if public.is_admin() then
+    perform public.require_manage((select author from public.posts where id = post));
+  end if;
   delete from public.posts p where p.id = post and (p.author = me or public.is_admin()) returning p.image_url into photo;
   if not found then
     raise exception 'Post não encontrado.' using errcode = '42501';

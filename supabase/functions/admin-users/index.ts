@@ -42,6 +42,12 @@ Deno.serve(async (req) => {
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const id = typeof body.id === "string" ? body.id : "";
 
+  // Trocar e-mail ou senha é tomar a conta: de um administrador, só o dono (can_manage, admin.sql).
+  if (id) {
+    const { data: allowed, error } = await caller.rpc("can_manage", { uid: id });
+    if (error || allowed !== true) return reply({ error: "Só o dono mexe na conta de um administrador." }, 403);
+  }
+
   switch (body.action) {
     case "create": {
       const name = typeof body.name === "string" ? body.name.trim().slice(0, 80) : "";

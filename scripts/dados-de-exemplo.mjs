@@ -49,7 +49,7 @@ for (const u of antigas.data.users) if (u.email?.endsWith("@exemplo.local")) awa
 const contas = {};
 for (const p of PESSOAS) contas[p[0]] = await conta(p);
 const { marina, bia, rafa, teo, duda, leco, equipe } = contas;
-await admin.from("profiles").update({ role: "admin", unlimited: true }).eq("id", equipe.id);
+await admin.from("profiles").update({ role: "admin", owner: true, unlimited: true }).eq("id", equipe.id);
 
 const amigos = async (a, b) => {
   await a.rpc("send_friend_request", { uid: b.id });

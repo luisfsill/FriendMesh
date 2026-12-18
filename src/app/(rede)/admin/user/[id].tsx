@@ -10,11 +10,11 @@ import { Screen } from "@/components/screen";
 import { Section } from "@/components/section";
 import { StatColumns } from "@/components/stat-columns";
 import { ToggleSwitch } from "@/components/toggle-switch";
-import { displayName, parseBrDate, type Profile } from "@/domain/access";
+import { canManage, displayName, parseBrDate, type Profile, roleLabel } from "@/domain/access";
 import { isValidEmail } from "@/domain/auth-rules";
 import { deleteUser, listProfiles, resetPassword, setRole, updateEmail, updateName } from "@/services/admin";
 import { fixBirthDate, suspendUser } from "@/services/moderation";
-import { useAuth } from "@/state/auth";
+import { useAccess } from "@/state/access";
 import { openWhatsApp } from "@/state/open-whatsapp";
 import { confirm } from "@/state/use-sign-out";
 import { HIT, space, type, useTheme } from "@/theme";
@@ -89,15 +89,40 @@ function NetworkSection({ p, run, report }: { p: Profile; run: (action: () => Pr
   );
 }
 
+/** Só o dono dá ou tira o cargo; para os outros é só informação. */
+function RoleSection({ p, me, run }: { p: Profile; me: Profile; run: (action: () => Promise<unknown>, done: string) => Promise<void> }) {
+  const self = me.id === p.id;
+  const switchable = me.owner && !self;
+  return (
+    <Section title="Cargo">
+      <View style={styles.row}>
+        <AppText variant="body">{switchable ? "Administrador" : roleLabel(p)}</AppText>
+        {switchable && (
+          <ToggleSwitch
+            value={p.role === "admin"}
+            onValueChange={(on) => void run(() => setRole(p.id, on ? "admin" : "user"), on ? "Agora é administrador." : "Agora é usuário comum.")}
+            accessibilityLabel="Administrador"
+          />
+        )}
+      </View>
+      <AppText variant="footnote" color="secondaryLabel">
+        {switchable
+          ? "Administradores veem e editam as contas de usuários, convidam sem limite e cuidam das denúncias. Não mexem na sua conta nem dão este cargo a outras pessoas."
+          : "Só o dono dá ou tira o cargo de administrador."}
+      </AppText>
+    </Section>
+  );
+}
+
 /** Everything about one account: status at a glance, details, role, birth date, suspension and account actions. */
 export default function AdminUserScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { session } = useAuth();
+  const { profile: me } = useAccess();
   const [p, setP] = useState<Profile | null>(null);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<string | null>(null);
-  const self = session?.user.id === id;
+  const self = me?.id === id;
 
   const show = useCallback(
     (list: Profile[]) => {
@@ -127,7 +152,7 @@ export default function AdminUserScreen() {
     }
   };
 
-  if (!p) {
+  if (!p || !me) {
     return (
       <Screen title="Usuário" left={<AdminSide current="users" />}>
         <AppText variant="body" color="secondaryLabel">{status ?? "Carregando…"}</AppText>
@@ -135,6 +160,7 @@ export default function AdminUserScreen() {
     );
   }
 
+  const allowed = canManage(me, p);
   const saveName = () => {
     if (name.trim() && name.trim() !== p.name) void run(() => updateName(p.id, name.trim()), "Nome salvo.");
   };
@@ -150,7 +176,7 @@ export default function AdminUserScreen() {
         stats={[
           { value: p.suspended ? "Suspensa" : "Ativa", label: "situação", color: p.suspended ? "danger" : "successText" },
           { value: p.birthDate ? p.birthDate.split("-").reverse().join("/") : "—", label: "nascimento" },
-          { value: p.role === "admin" ? "Equipe" : "Usuário", label: "cargo" },
+          { value: roleLabel(p), label: "cargo" },
         ]}
       />
       {status && (
@@ -161,36 +187,24 @@ export default function AdminUserScreen() {
 
       <Section title="Dados">
         <View>
-          <FieldRow label="Nome" value={name} onChangeText={setName} onBlur={saveName} onSubmitEditing={saveName} autoCapitalize="words" placeholder="Nome" />
-          <FieldRow label="E-mail" value={email} onChangeText={setEmail} onBlur={saveEmail} onSubmitEditing={saveEmail} keyboardType="email-address" autoCapitalize="none" placeholder="email@exemplo.com" />
+          <FieldRow label="Nome" editable={allowed} value={name} onChangeText={setName} onBlur={saveName} onSubmitEditing={saveName} autoCapitalize="words" placeholder="Nome" />
+          <FieldRow label="E-mail" editable={allowed} value={email} onChangeText={setEmail} onBlur={saveEmail} onSubmitEditing={saveEmail} keyboardType="email-address" autoCapitalize="none" placeholder="email@exemplo.com" />
         </View>
-        <AppText variant="footnote" color="secondaryLabel">As mudanças salvam ao sair do campo.</AppText>
+        <AppText variant="footnote" color="secondaryLabel">{allowed ? "As mudanças salvam ao sair do campo." : "Só o dono mexe na conta de um administrador."}</AppText>
       </Section>
 
-      <Section title="Cargo">
-        <View style={styles.row}>
-          <AppText variant="body">Administrador</AppText>
-          {self ? (
-            <AppText variant="body" color="secondaryLabel">Sim</AppText>
-          ) : (
-            <ToggleSwitch
-              value={p.role === "admin"}
-              onValueChange={(on) => void run(() => setRole(p.id, on ? "admin" : "user"), on ? "Agora é administrador." : "Agora é usuário comum.")}
-              accessibilityLabel="Administrador"
-            />
-          )}
-        </View>
-        <AppText variant="footnote" color="secondaryLabel">{self ? "Você não pode mudar o seu próprio cargo." : "Administradores veem a área da equipe."}</AppText>
-      </Section>
+      <RoleSection p={p} me={me} run={run} />
 
-      {!self && <NetworkSection p={p} run={run} report={setStatus} />}
+      {allowed && !self && <NetworkSection p={p} run={run} report={setStatus} />}
 
-      <Section title="Conta">
-        <View>
-          <ActionRow label="Gerar nova senha provisória" icon={{ ios: "key", android: "key" }} onPress={() => newPassword(p, setStatus)} />
-          {!self && <ActionRow label="Excluir conta" icon={{ ios: "trash", android: "delete" }} destructive onPress={() => removeAccount(p, setStatus)} />}
-        </View>
-      </Section>
+      {allowed && (
+        <Section title="Conta">
+          <View>
+            <ActionRow label="Gerar nova senha provisória" icon={{ ios: "key", android: "key" }} onPress={() => newPassword(p, setStatus)} />
+            {!self && <ActionRow label="Excluir conta" icon={{ ios: "trash", android: "delete" }} destructive onPress={() => removeAccount(p, setStatus)} />}
+          </View>
+        </Section>
+      )}
     </Screen>
   );
 }

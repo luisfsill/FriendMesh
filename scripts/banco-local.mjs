@@ -7,7 +7,7 @@ const CONTAINER = "supabase_db_habitus";
 const ORDER = [
   "schema", "admin", "social", "chat", "push", "selos", "perfil", "recados", "fotos", "comunidades", "moderacao", "feed", "convites", "virada",
 ];
-const TESTS = ["perfil", "recados", "fotos", "comunidades", "moderacao", "feed", "convites", "selos", "virada", "chat"];
+const TESTS = ["perfil", "recados", "fotos", "comunidades", "moderacao", "feed", "dono", "convites", "selos", "virada", "chat"];
 
 const read0 = (name) => readFileSync(new URL(`../supabase/${name}.sql`, import.meta.url), "utf8");
 

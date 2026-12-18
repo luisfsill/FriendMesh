@@ -132,15 +132,17 @@ Os avisos não esperam o agendador: `push.sql` cria `kick_push()`, que chama `pu
 
 Para conferir o agendador: **Integrations → Cron** (ou `select * from cron.job_run_details order by start_time desc limit 5;`) mostra uma execução por minuto. Os registros da função ficam em **Edge Functions → push-send → Logs**.
 
-## 8. Virar administrador
+## 8. Virar o dono
 
 Crie sua conta no app normalmente. Depois, no **SQL Editor**, rode (com o seu e-mail):
 
 ```sql
-update public.profiles set role = 'admin', unlimited = true, searchable = false where email = 'seu_email@gmail.com';
+update public.profiles set role = 'admin', owner = true, unlimited = true, searchable = false where email = 'seu_email@gmail.com';
 ```
 
 Feche e abra o app: **equipe** aparece no menu da esquerda da página inicial. Lá ficam as pessoas e as denúncias. Para convidar alguém, use **convidar**, no mesmo menu. `searchable = false` deixa a conta fora da busca; ligue de novo em Configurações se quiser aparecer.
+
+Existe um dono só. Ele escolhe os administradores em **equipe → pessoas**. Administrador edita, suspende e exclui contas de usuários, convida sem limite e cuida das denúncias, mas não dá nem tira o cargo e não mexe na conta, nos posts nem nas fotos do dono ou de outro administrador. Para passar a outra pessoa, rode antes `update public.profiles set owner = false where owner;`.
 
 ## A virada
 

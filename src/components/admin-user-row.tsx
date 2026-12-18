@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { displayName, type Profile } from "@/domain/access";
+import { displayName, type Profile, roleLabel } from "@/domain/access";
 import { radius, space, useTheme } from "@/theme";
 
 import { AppText } from "./app-text";
@@ -14,7 +14,7 @@ export function formatDate(iso: string | null): string {
 /** One account in the team list: who, whether it is staff or suspended, and the way into its page. */
 export function AdminUserRow({ profile, onOpen }: { profile: Profile; onOpen: () => void }) {
   const { colors } = useTheme();
-  const tag = profile.suspended ? { text: "Suspensa", color: colors.danger, back: "rgba(248,113,113,0.16)" } : profile.role === "admin" ? { text: "Equipe", color: colors.label, back: colors.fill } : null;
+  const tag = profile.suspended ? { text: "Suspensa", color: colors.danger, back: "rgba(248,113,113,0.16)" } : profile.role === "admin" ? { text: roleLabel(profile), color: colors.label, back: colors.fill } : null;
   return (
     <View style={styles.row}>
       <Pressable style={styles.who} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Abrir ${displayName(profile)}`}>
