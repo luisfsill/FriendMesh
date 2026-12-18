@@ -1,7 +1,7 @@
 import { count, isRow, list, str, text } from "./parse";
 
 /** Onde o site está publicado: o link de convite aponta para cá. */
-export const SITE_URL = "https://linkohub.vercel.app";
+export const SITE_URL = "https://friendmeshhub.vercel.app";
 
 /** Códigos têm 10 letras e números (new_invite_code em supabase/convites.sql). */
 export const INVITE_CODE_LENGTH = 10;

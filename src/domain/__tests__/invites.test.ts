@@ -5,7 +5,7 @@ const mine: MyInvite = { code: "AB2CD3EF4G", used: 1, limit: 3, people: [] };
 describe("convites", () => {
   it("lê o código digitado ou de um link colado", () => {
     expect(normalizeInviteCode(" ab2c-d3ef 4g ")).toBe("AB2CD3EF4G");
-    expect(codeFromPaste("https://linkohub.vercel.app/auth/criar?convite=ab2cd3ef4g")).toBe("AB2CD3EF4G");
+    expect(codeFromPaste("https://friendmeshhub.vercel.app/auth/criar?convite=ab2cd3ef4g")).toBe("AB2CD3EF4G");
     expect(codeFromPaste("olha: https://x.app/auth/criar?foo=1&convite=AB2CD3EF4G&y=2")).toBe("AB2CD3EF4G");
     expect(codeFromPaste("AB2CD3EF4G")).toBe("AB2CD3EF4G");
   });
@@ -13,7 +13,7 @@ describe("convites", () => {
   it("monta o link e a mensagem do WhatsApp", () => {
     const link = inviteLink("AB2CD3EF4G", "http://localhost:8081/");
     expect(link).toBe("http://localhost:8081/auth/criar?convite=AB2CD3EF4G");
-    expect(inviteLink("AB2CD3EF4G")).toBe("https://linkohub.vercel.app/auth/criar?convite=AB2CD3EF4G");
+    expect(inviteLink("AB2CD3EF4G")).toBe("https://friendmeshhub.vercel.app/auth/criar?convite=AB2CD3EF4G");
     const text = inviteMessage(link);
     expect(text).toContain(link);
     expect(text).toContain("cada pessoa só convida 3");

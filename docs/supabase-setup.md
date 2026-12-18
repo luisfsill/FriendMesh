@@ -52,7 +52,7 @@ Em **Authentication → Sign In / Providers → Email**:
 - **Email OTP Length**: `6`.
 - **Email OTP Expiration**: `3600` (1 hora) está bom.
 
-Em **Authentication → URL Configuration**, troque o **Site URL** de `http://localhost:3000` para `https://linkohub.vercel.app`. É para lá que o Supabase manda quem clicar em algum link antigo.
+Em **Authentication → URL Configuration**, troque o **Site URL** de `http://localhost:3000` para `https://friendmeshhub.vercel.app`. É para lá que o Supabase manda quem clicar em algum link antigo.
 
 Em **Authentication → Emails → Templates**, troque o conteúdo de dois modelos. O app usa o código, não o link: no iPhone, um link abriria o Safari em vez do app instalado.
 

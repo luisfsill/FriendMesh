@@ -6,7 +6,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { registerHooks } from "node:module";
 
 const DIST = new URL("../dist/", import.meta.url);
-const SITE = "https://linkohub.vercel.app";
+const SITE = "https://friendmeshhub.vercel.app";
 const html = readFileSync(new URL("index.html", DIST), "utf8");
 const TAG = /\s*<script\b[^>]*\bsrc="(\/_expo\/static\/js\/web\/[^"]+)"[^>]*><\/script>/g;
 const files = [...html.matchAll(TAG)].map((m) => m[1]);

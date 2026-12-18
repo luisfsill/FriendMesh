@@ -35,7 +35,7 @@ Rode `npm run check` antes de declarar qualquer tarefa pronta.
 - Defina critério de aceite e comando de verificação antes de implementar. Correções trazem reprodução e teste de regressão quando viável.
 - Toda regra de permissão e privacidade vive no servidor (`supabase/*.sql`), com teste em `supabase/tests`. Regra de apresentação vive em `src/domain` como função pura com teste. Mudou a regra, mudou o teste.
 - Nunca aponte o desenvolvimento para a produção. `.env.development.local` usa o Supabase local; `.env.local` é a produção.
-- O produto se chama **Friend Mesh** (antes Kutuko e Linko). `habitus` só continua em nomes internos (chaves de armazenamento, `habitus-push`, contêiner local): não troque esses, nem use os nomes antigos em texto visível. O site continua em `linkohub.vercel.app` até haver domínio próprio; `habitushub.vercel.app` foi desativado.
+- O produto se chama **Friend Mesh** (antes Kutuko e Linko). `habitus` só continua em nomes internos (chaves de armazenamento, `habitus-push`, contêiner local): não troque esses, nem use os nomes antigos em texto visível. O site fica em `friendmeshhub.vercel.app` até haver domínio próprio; `habitushub.vercel.app` e `linkohub.vercel.app` foram desativados.
 - O nome da rede social que serviu de referência não aparece em `src/`, `public/`, `assets/` nem em metadados. Logo, ícones e frases são próprios.
 - Atualize o documento responsável junto com a mudança (comportamento, comandos, configuração).
 - Expo muda a cada SDK: consulte `https://docs.expo.dev/versions/v58.0.0/` (ou Context7) antes de usar uma API Expo/RN; não confie em memória.
