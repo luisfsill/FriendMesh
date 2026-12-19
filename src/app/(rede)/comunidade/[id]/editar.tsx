@@ -9,8 +9,9 @@ import { CommunityForm } from "@/components/community-form";
 import { CommunityFrame } from "@/components/community-frame";
 import { Crumbs } from "@/components/crumbs";
 import { Empty, ErrorLine, Loading } from "@/components/load";
+import { PersonRow } from "@/components/person-row";
 import { SmallButton } from "@/components/small-button";
-import type { CommunityPage } from "@/domain/community";
+import { type CommunityPage, ROLE_LABEL } from "@/domain/community";
 import { communitiesOf, communityPage, deleteCommunity, saveCommunity, setRelated } from "@/services/communities";
 import { pickImages } from "@/services/images";
 import { useNumber } from "@/state/use-community";
@@ -55,6 +56,24 @@ function Related({ c }: { c: CommunityPage }) {
   );
 }
 
+/** Quem modera hoje e o caminho para nomear e transferir, que ficam ao lado de cada nome na página de membros. */
+function Team({ c }: { c: CommunityPage }) {
+  const alone = c.members <= 1;
+  return (
+    <Card title="moderadores e transferência" more={alone ? undefined : { label: "escolher na página de membros", href: `/comunidade/${c.id}/membros` }}>
+      <AppText variant="body">Moderadores aprovam e expulsam membros e cuidam do fórum. Se você transferir a comunidade, a outra pessoa passa a ser o dono na hora, e você fica como moderador.</AppText>
+      {alone && <Empty>Por enquanto, só você participa. Quando alguém entrar, dá para escolher a pessoa na página de membros.</Empty>}
+      {c.moderators.length > 0 && (
+        <View>
+          {c.moderators.map((m, i) => (
+            <PersonRow key={m.id} person={m} index={i} detail={ROLE_LABEL.moderator} />
+          ))}
+        </View>
+      )}
+    </Card>
+  );
+}
+
 export default function EditCommunityScreen() {
   const params = useLocalSearchParams<{ id: string }>();
   const id = useNumber(params.id);
@@ -87,6 +106,7 @@ export default function EditCommunityScreen() {
           }
         />
       </Card>
+      <Team c={c} />
       <Related c={c} />
       <Card title="excluir comunidade">
         <AppText variant="body">Tópicos, enquetes e eventos somem para todos. Para só sair, transfira a comunidade para outra pessoa na página de membros.</AppText>

@@ -129,7 +129,21 @@ begin
   perform teste.falha(format('select public.leave_community(%s)', outra), 'Transfira');
   perform teste.como(duda);
   perform public.join_community(outra);
+
+  -- Transferir: só o dono, só para membro. Quem transfere vira moderador e perde os poderes de dono.
+  perform teste.falha(format('select public.manage_member(%s, %L, %L)', outra, duda, 'transfer'), 'Só o dono da comunidade');
   perform teste.como(ana);
+  perform teste.falha(format('select public.manage_member(%s, %L, %L)', outra, bia, 'transfer'), 'Atualize a página');
+  perform public.manage_member(outra, duda, 'transfer');
+  p := public.community_page(outra);
+  perform teste.ok(p -> 'owner' ->> 'name' = 'Duda' and p ->> 'role' = 'moderator' and p -> 'moderators' -> 0 ->> 'name' = 'Ana', 'transferida: nova dona, e a antiga modera');
+  perform teste.falha(format('select public.manage_member(%s, %L, %L)', outra, caio, 'promote'), 'Só o dono da comunidade');
+  perform teste.como(duda);
+  perform public.manage_member(outra, ana, 'transfer');
+  perform teste.como(ana);
+  perform public.manage_member(outra, duda, 'demote');
+  perform teste.ok(public.community_page(outra) ->> 'role' = 'owner' and jsonb_array_length(public.community_page(outra) -> 'moderators') = 0, 'devolvida, e a moderadora volta a ser membro');
+
   perform public.manage_member(outra, duda, 'promote');
   perform public.manage_member(c, duda, 'kick');
   reset role;
