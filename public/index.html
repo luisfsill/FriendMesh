@@ -28,10 +28,12 @@
     <script>
       // Quem ainda não tem conta aberta vê a entrada em HTML na hora; o app carrega no primeiro toque (scripts/pos-build.mjs).
       (function () {
-        var signed = false;
-        try {
-          signed = Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k); });
-        } catch (e) {}
+        var hasAccount = function () {
+          try {
+            return Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k); });
+          } catch (e) { return false; }
+        };
+        var signed = hasAccount();
         var path = location.pathname.replace(/\/$/, "");
         var signup = path === "/auth/criar", classes = document.documentElement.classList;
         // Com ?convite=, o app carrega logo; enquanto isso, o HTML já conta o que é o Friend Mesh.
@@ -48,7 +50,8 @@
           window.va = function () { (window.vaq = window.vaq || []).push(arguments); };
           window.va("beforeSend", function (event) {
             var url = new URL(event.url);
-            return url.pathname === "/" || url.pathname.indexOf("/auth/criar") === 0 ? Object.assign({}, event, { url: url.origin + url.pathname }) : null;
+            // Confere a conta de novo: quem acabou de entrar segue na mesma aba.
+            return !hasAccount() && (url.pathname === "/" || url.pathname.indexOf("/auth/criar") === 0) ? Object.assign({}, event, { url: url.origin + url.pathname }) : null;
           });
           window.addEventListener("load", function () {
             var s = document.createElement("script");
