@@ -110,7 +110,7 @@ begin
       insert into public.friendships (requester, addressee) values (inviter, new.id);
       update public.friendships set status = 'accepted' where requester = inviter and addressee = new.id;
     exception when others then
-      -- Lista de quem convidou lotada (1000 amigos): a conta nasce mesmo assim, só sem a amizade.
+      -- Se a amizade falhar, a conta nasce mesmo assim, só sem ela.
       null;
     end;
   end if;

@@ -1,6 +1,6 @@
 import { type CommunityCard, parseCards } from "./community";
 import { count, flag, isRow, list, num, numOrNull, oneOf, photoUrl, type Row, row, text, textOrNull, texts } from "./parse";
-import { MAX_FRIENDS, parseHead, parsePeople, parsePerson, type Person, type PersonHead } from "./person";
+import { parseHead, parsePeople, parsePerson, type Person, type PersonHead } from "./person";
 import type { Visibility } from "./profile-fields";
 
 export interface Counts { scraps: number; photos: number; photosWith: number; videos: number; fans: number; friends: number; communities: number; testimonials: number; messages: number }
@@ -23,7 +23,6 @@ export interface ProfilePage {
   communities: CommunityCard[];
   testimonials: Testimonial[];
   canRequest: boolean;
-  full: boolean;
 }
 
 export type UpdateKind = "friend" | "photo" | "video" | "community" | "testimonial" | "avatar" | "post";
@@ -78,10 +77,9 @@ export function parseProfilePage(v: unknown): ProfilePage | null {
   const head = parseHead(r.head);
   if (!head) return null;
   const mine = row(r.mine);
-  const counts = parseCounts(r.counts);
   return {
     head,
-    counts,
+    counts: parseCounts(r.counts),
     ratings: parseRatings(r.ratings),
     details: texts(r.details),
     birthday: textOrNull(r.birthday),
@@ -95,7 +93,6 @@ export function parseProfilePage(v: unknown): ProfilePage | null {
     communities: parseCards(r.communities),
     testimonials: list(r.testimonials, parseTestimonial),
     canRequest: flag(r.can_request),
-    full: counts.friends >= MAX_FRIENDS,
   };
 }
 

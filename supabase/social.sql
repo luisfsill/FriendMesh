@@ -419,7 +419,7 @@ begin
   if public.invisible_to(uid, me) then
     raise exception 'Perfil não encontrado.' using errcode = '42501';
   end if;
-  if (select count(*) from public.friend_request_log where requester = me and sent_at > now() - interval '24 hours') >= 30 then
+  if (select count(*) from public.friend_request_log where requester = me and sent_at > now() - interval '24 hours') >= 1000 then
     raise exception 'Você atingiu o limite de pedidos de hoje.' using errcode = '42501';
   end if;
   if exists (

@@ -16,9 +16,9 @@ describe("amigos", () => {
 });
 
 describe("páginas do servidor", () => {
-  it("perfil: campos que faltam viram vazio e a lista lotada é percebida", () => {
-    const page = parseProfilePage({ head, counts: { friends: 1000 }, ratings: { trusty: 67, cool: null }, mine: { fan: true, groups: ["escola", 3] } });
-    expect(page).toMatchObject({ full: true, ratings: { trusty: 67, cool: null, sexy: null }, mine: { fan: true, crush: false, groups: ["escola"] }, testimonials: [] });
+  it("perfil: campos que faltam viram vazio", () => {
+    const page = parseProfilePage({ head, ratings: { trusty: 67, cool: null }, mine: { fan: true, groups: ["escola", 3] } });
+    expect(page).toMatchObject({ ratings: { trusty: 67, cool: null, sexy: null }, mine: { fan: true, crush: false, groups: ["escola"] }, testimonials: [] });
     expect(parseProfilePage({ counts: {} })).toBeNull();
   });
   it("início: visitantes desligados são diferentes de nenhum visitante", () => {

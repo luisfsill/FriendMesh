@@ -131,11 +131,6 @@ export default function ProfileScreen() {
   const mine = head.id === me;
   const right = [
     <Card key="a" title="amigos" count={counts.friends} more={counts.friends ? { label: "ver todos", href: `/amigos/${id}` } : undefined}>
-      {data.full && (
-        <AppText variant="headline" color="pinkText">
-          LOTADO
-        </AppText>
-      )}
       {data.friends.length === 0 ? <Empty>Nenhum amigo ainda.</Empty> : <Cells cells={data.friends.map(personCell)} />}
     </Card>,
     <Card key="c" title="comunidades" count={counts.communities} more={counts.communities ? { label: "ver todas", href: `/comunidades/${id}` } : undefined}>

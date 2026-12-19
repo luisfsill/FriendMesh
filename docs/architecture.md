@@ -83,7 +83,7 @@ Buckets públicos `avatars`, `wall` (fotos de recados) e `photos`, em `<id da co
 
 - Só entra quem tem convite. A regra mora em `handle_new_user` (`supabase/convites.sql`), o gatilho que cria o perfil: quando a conta chega pelo Auth (`session_user = 'supabase_auth_admin'`), sem convite válido a conta não nasce. SQL direto no banco (cópias, testes) não passa por ali.
 - O convite vem no cadastro em `raw_user_meta_data.invite`. Cada conta tem um link só, sem validade, que `my_invite()` cria na primeira vez. No total, 3 pessoas entram pelos convites de uma conta (`invite_uses()`, contadas em `invited_count`, que soma também links antigos); sem vaga, `my_invite()` não devolve link. `claim_invite` trava o convite e a conta de quem convidou, então cadastros ao mesmo tempo não passam do limite. Convite de quem foi suspenso deixa de valer.
-- Quem entrou por convite de um membro já vira amigo dele. Se a lista de quem convidou estiver lotada, a conta nasce sem a amizade.
+- Quem entrou por convite de um membro já vira amigo dele. Se a amizade falhar, a conta nasce sem ela.
 - A equipe (administradores, `unlimited_inviter`) convida sem limite pelo próprio link. Para criar usuário pelo painel, `admin-users` pede um convite de uso único a `staff_invite()`, que só a chave de serviço chama. Os dados de exemplo fazem o mesmo.
 - Os convites de licença antigos (sem `created_by`) continuam valendo até vencer.
 

@@ -7,6 +7,7 @@ declare
   dino uuid := teste.conta('Dino');
   nova uuid := teste.conta('Nova', null);
   menor uuid := teste.conta('Menor', (now() - interval '15 years')::date);
+  extras uuid[];
   p jsonb;
 begin
   perform teste.amigos(ana, bia);
@@ -132,6 +133,19 @@ begin
   update public.profiles set suspended_at = now() where id = nova;
   set local role authenticated;
   perform teste.ok((public.home_page() -> 'pending' ->> 'requests')::int = 0 and jsonb_array_length(public.my_friends() -> 'incoming') = 0, 'pedido de suspensa some');
+
+  -- Sem limite de amigos; até 1000 pedidos a cada 24 horas.
+  reset role;
+  select array_agg(teste.conta('Extra ' || i)) into extras from generate_series(1, 1003) i;
+  insert into public.friendships (requester, addressee, status) select ana, x, 'accepted' from unnest(extras[1:1000]) x;
+  perform teste.amigos(ana, extras[1001]);
+  insert into public.friend_request_log (requester, addressee) select dino, x from unnest(extras[1:999]) x;
+  set local role authenticated;
+  perform teste.como(bia);
+  perform teste.ok((public.profile_page(ana) -> 'counts' ->> 'friends')::int = 1002, 'passa de 1000 amigos');
+  perform teste.como(dino);
+  perform teste.ok(public.send_friend_request(extras[1002]) = 'sent', 'o pedido 1000 do dia sai');
+  perform teste.falha(format('select public.send_friend_request(%L)', extras[1003]), 'limite de pedidos de hoje');
 
   -- Nada de leitura direta nem de funções internas.
   perform teste.ok((select count(*) from public.ratings) = 0 and (select count(*) from public.crushes) = 0, 'sem leitura direta');

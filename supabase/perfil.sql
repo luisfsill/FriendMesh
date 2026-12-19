@@ -260,7 +260,7 @@ as $$
   from public.ratings where target = uid;
 $$;
 
--- Amizade: limite de 1000, atualização ao aceitar e limpeza ao desfazer ------------
+-- Amizade: atualização ao aceitar e limpeza ao desfazer ----------------------------
 
 create or replace function public.friendship_changed()
 returns trigger language plpgsql security definer set search_path = ''
@@ -276,9 +276,6 @@ begin
     return old;
   end if;
   if new.status = 'accepted' and old.status is distinct from 'accepted' then
-    if (select count(*) from public.friend_ids(new.requester)) > 1000 or (select count(*) from public.friend_ids(new.addressee)) > 1000 then
-      raise exception 'Lista de amigos lotada: o limite é de 1000 amigos.' using errcode = '42501';
-    end if;
     perform public.add_update(new.requester, 'friend', new.addressee);
     perform public.add_update(new.addressee, 'friend', new.requester);
   end if;

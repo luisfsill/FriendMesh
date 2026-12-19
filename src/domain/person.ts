@@ -10,7 +10,6 @@ export interface Person { id: string; name: string; username: string; avatarUrl:
 export interface PersonHead extends Person { relation: Relation; isAdmin: boolean; line: Record<string, string>; badges: ShownBadge[] }
 
 export const ADULT = 18;
-export const MAX_FRIENDS = 1000;
 const RELATIONS: readonly string[] = ["none", "outgoing", "incoming", "friends"];
 
 export function parsePerson(value: unknown): Person | null {

@@ -89,7 +89,7 @@ Cada regra vale no servidor. O app só mostra o resultado.
 
 ### 5.5 Amigos
 
-- O pedido com aceite, recusa e bloqueio já existe e fica. Limite de 1000 amigos, com "LOTADO" no perfil.
+- O pedido com aceite, recusa e bloqueio já existe e fica. Sem limite de amigos. Cada conta manda até 1000 pedidos a cada 24 horas.
 - Grupos particulares: melhores amigos, amigos, conhecidos, família, escola e trabalho. Um amigo pode estar em mais de um.
 - Amigos em comum no perfil dos outros, e sugestões de amigos (amigos de amigos, até 6) na página inicial.
 - Paqueras: lista particular. Se os dois se marcarem, os dois recebem o aviso. Senão, ninguém fica sabendo.
