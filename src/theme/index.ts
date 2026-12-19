@@ -116,6 +116,10 @@ export const radius = { sm: 3, md: 4, lg: 6, pill: 999 } as const;
 export const BIG_CORNER = 40;
 /** Alvo mínimo de toque. */
 export const HIT = 44;
+/** Altura do menu de baixo, no celular, sem a margem do aparelho. */
+export const BOTTOM_BAR = 54;
+/** O azul da barra do computador e do menu de baixo. */
+export const barFill = { backgroundColor: colors.barDeep, experimental_backgroundImage: `linear-gradient(${colors.barTop}, ${colors.barDeep})` } as ViewStyle;
 
 /** A sombra de 1 px dos cartões. */
 export const cardShadow: ViewStyle = { boxShadow: "0 1px 2px rgba(50,90,140,0.28)" };

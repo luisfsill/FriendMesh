@@ -50,7 +50,7 @@ export function Page({ title, left, right, children }: Props) {
       )}
     </View>
   );
-  const body = <View style={[styles.body, { paddingBottom: insets.bottom + space.xxl }]}>{columns}</View>;
+  const body = <View style={[styles.body, { paddingBottom: (layout === "phone" ? 0 : insets.bottom) + space.xxl }]}>{columns}</View>;
   if (Platform.OS === "web") {
     return (
       <View role="main">

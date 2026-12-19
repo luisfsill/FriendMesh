@@ -6,8 +6,8 @@ import { space, useTheme } from "@/theme";
 import { AppText } from "./app-text";
 import { TextLink } from "./text-link";
 
-/** Barra em cima, página no meio e rodapé. Na web o documento rola inteiro, com a barra junto, como era. */
-export function AppFrame({ bar, children, footer = true }: { bar: ReactNode; children: ReactNode; footer?: boolean }) {
+/** Barra em cima, página no meio, rodapé e, no celular, o menu de baixo. Na web o documento rola inteiro, com a barra de cima junto, como era. */
+export function AppFrame({ bar, children, footer = true, bottom }: { bar: ReactNode; children: ReactNode; footer?: boolean; bottom?: ReactNode }) {
   const { colors } = useTheme();
   return (
     <View style={[web ? styles.grow : styles.flex, { backgroundColor: colors.background }]}>
@@ -24,6 +24,7 @@ export function AppFrame({ bar, children, footer = true }: { bar: ReactNode; chi
           </TextLink>
         </View>
       )}
+      {bottom}
     </View>
   );
 }

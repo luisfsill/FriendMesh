@@ -33,7 +33,7 @@ import { useAction, useRemote } from "@/state/use-remote";
 import { askReport } from "@/state/use-report";
 import { readHome } from "@/state/use-scrap-news";
 import { confirm } from "@/state/use-sign-out";
-import { space } from "@/theme";
+import { space, useWide } from "@/theme";
 
 const many = (n: number, one: string, more: string) => `${n} ${n === 1 ? one : more}`;
 
@@ -77,6 +77,7 @@ function Line({ title, children }: { title: string; children: React.ReactNode })
 
 function Welcome({ data }: { data: HomePage }) {
   const { head, counts, views, visitors } = data;
+  const wide = useWide();
   return (
     <Card main>
       <AppText variant="largeTitle" accessibilityRole="header" aria-level={1}>
@@ -87,7 +88,8 @@ function Welcome({ data }: { data: HomePage }) {
         <Stat label="fotos" icon="fotos" value={counts.photos} href={`/fotos/${head.id}`} />
         <Stat label="fotos comigo" icon="fotos" value={counts.photosWith} href={`/fotos-com/${head.id}`} />
         <Stat label="fãs" icon="estrela" value={counts.fans} href={`/fas/${head.id}`} />
-        <Stat label="mensagens" icon="mensagens" value={counts.messages} href="/mensagens" />
+        {/* No celular, o número das mensagens já está no topo da tela. */}
+        {wide && <Stat label="mensagens" icon="mensagens" value={counts.messages} href="/mensagens" />}
         <RatingsRow ratings={data.ratings} />
       </StatLine>
       <News data={data} />

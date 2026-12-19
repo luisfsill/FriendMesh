@@ -12,12 +12,12 @@ import { askReport } from "./use-report";
 
 export type PersonPage = "perfil" | "recados" | "fotos" | "videos" | "depoimentos" | "amigos" | "mensagens" | "paqueras" | "convidar" | "selos" | "configuracoes" | "comunidades" | "fas";
 
-/** Os dois menus da coluna da esquerda de uma pessoa, com o que cada item faz. */
-export function usePersonMenu(head: PersonHead | null, current: PersonPage | null, reload: () => Promise<void>): { actions: MenuItem[]; menu: MenuItem[]; error: string | null } {
+/** Os menus de uma pessoa, com o que cada item faz: as ações, o menu inteiro e, dele, só as páginas dela. `me`: sou eu. */
+export function usePersonMenu(head: PersonHead | null, current: PersonPage | null, reload: () => Promise<void>): { actions: MenuItem[]; menu: MenuItem[]; pages: MenuItem[]; me: boolean; error: string | null } {
   const { profile, isAdmin } = useAccess();
   const action = useAction();
   const alert = useReportAlert(isAdmin && profile?.id === head?.id);
-  if (!head) return { actions: [], menu: [], error: null };
+  if (!head) return { actions: [], menu: [], pages: [], me: false, error: null };
   const { id, name } = head;
   const me = profile?.id === id;
   const act = (work: () => Promise<unknown>) => () =>
@@ -36,7 +36,9 @@ export function usePersonMenu(head: PersonHead | null, current: PersonPage | nul
   if (me) {
     return {
       error: action.error,
-      actions: [{ label: "editar perfil", icon: "editar", href: "/editar" }],
+      me,
+      pages,
+      actions: [{ label: "editar perfil", icon: "editar", href: "/editar", main: true }],
       menu: [
         ...pages,
         { label: "mensagens", icon: "mensagens", href: "/mensagens", on: current === "mensagens" },
@@ -65,8 +67,10 @@ export function usePersonMenu(head: PersonHead | null, current: PersonPage | nul
   };
   return {
     error: action.error,
+    me,
+    pages,
     actions: [
-      ...friendship,
+      ...friendship.map((item) => ({ ...item, main: true })),
       ...(head.relation === "friends" ? [unfriend] : []),
       {
         label: "bloquear",

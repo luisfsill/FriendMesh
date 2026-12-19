@@ -32,11 +32,19 @@ Tudo em [`src/theme/index.ts`](../src/theme/index.ts).
 
 | Largura | Estrutura |
 |---|---|
-| até 639 px | Uma coluna. O menu da esquerda vira uma faixa com quebra de linha |
+| até 639 px | Uma coluna, com o menu principal embaixo (veja "Celular") |
 | 640 a 959 px | Menu à esquerda e miolo. Amigos e comunidades descem, lado a lado |
 | a partir de 960 px | Três colunas na largura toda da janela. Entrada, conta e textos legais também ocupam a janela toda |
 
 Use `useLayout()` e `useWide()`. Não meça a janela nas telas.
+
+**Celular.** Escolha do dono em 18/12/2026, no lugar do menu que ocupava metade da tela antes do conteúdo:
+
+- **Topo:** uma linha branca com a logo, a lupa (abre `/busca`, onde fica o campo), as mensagens e a minha foto. A foto abre `/menu`, com o menu da conta em duas colunas iguais e "sair da conta" separado no fim.
+- **Embaixo:** Início, Scraps, Amigos e Comunidades (`BottomBar`), sempre à vista. Some na conversa e com o teclado aberto. Os ícones são de traço branco (`LineIcon`): os coloridos somem no azul.
+- **Pessoa e comunidade:** `PhoneHead`, com foto, nome, a ação principal (`main` no item do menu), "mais" com as outras e as páginas em abas. As minhas páginas sem aba (Início, mensagens, configurações) abrem direto no conteúdo.
+- **Números do cabeçalho:** quatro colunas iguais. O das mensagens não aparece: já está no topo.
+- **App instalado no iPhone:** o topo respeita `env(safe-area-inset-top)` mais 10 px, porque o iOS 26 desfoca um pouco abaixo do relógio (`src/state/web-safe-area.tsx`).
 
 **Conteúdo e painel.** Tela com uma coisa para ver ou preencher e ações em volta (foto, formulário de comunidade): o conteúdo ocupa o meio e um painel de 272 px, à direita, junta o resto em blocos com título. No tablet os blocos descem lado a lado; no celular, empilhados. A ação que apaga fica sozinha no fim, depois de uma linha.
 
@@ -48,7 +56,7 @@ Use `useLayout()` e `useWide()`. Não meça a janela nas telas.
 
 ## Componentes de base
 
-`Page` (título, colunas, carregamento), `Card`, `SideMenu`, `Cells` (quadrinhos de 3 por 3), `SmallButton`, `Select` (na web, o `<select>` do navegador), `TextLink`, `SegmentedTabs`, `Pager`, `RichView` e `RichEditor`, `ConfirmDialog`, `ReportDialog`. Antes de criar um componente, veja se um destes resolve.
+`Page` (título, colunas, carregamento), `Card`, `SideMenu`, `PhoneHead`, `BottomBar`, `Cells` (quadrinhos de 3 por 3), `SmallButton`, `Select` (na web, o `<select>` do navegador), `TextLink`, `SegmentedTabs`, `Pager`, `RichView` e `RichEditor`, `ConfirmDialog`, `ReportDialog`. Antes de criar um componente, veja se um destes resolve.
 
 ## Página pública
 

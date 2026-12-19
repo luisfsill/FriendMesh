@@ -23,13 +23,13 @@ export function useCommunityMenu(head: CommunityHead, current: CommunityTab | nu
   const leave = () => confirm("Sair da comunidade?", `Você deixa de participar de “${name}”.`, "Sair", act(() => leaveCommunity(id)));
   const entry: MenuItem[] =
     standing === ""
-      ? [{ label: head.entry === "moderated" ? "pedir para participar" : "participar", icon: "mais_amigo", onPress: act(() => joinCommunity(id)) }]
+      ? [{ label: head.entry === "moderated" ? "pedir para participar" : "participar", icon: "mais_amigo", main: true, onPress: act(() => joinCommunity(id)) }]
       : standing === "pending"
-        ? [{ label: "cancelar pedido", icon: "mais_amigo", onPress: act(() => leaveCommunity(id)) }]
+        ? [{ label: "cancelar pedido", icon: "mais_amigo", main: true, onPress: act(() => leaveCommunity(id)) }]
         : [];
   const actions: MenuItem[] = [
     ...entry,
-    ...(standing === "owner" ? [{ label: "editar", icon: "editar" as const, href: `/comunidade/${id}/editar` as const, on: current === "editar" }] : []),
+    ...(standing === "owner" ? [{ label: "editar", icon: "editar" as const, main: true, href: `/comunidade/${id}/editar` as const, on: current === "editar" }] : []),
     ...(standing === "member" || standing === "moderator" ? [{ label: "sair", icon: "sair" as const, onPress: leave }] : []),
     ...(standing !== "owner" ? [{ label: "denunciar abuso", icon: "denunciar" as const, onPress: () => askReport("community", id, "esta comunidade") }] : []),
   ];

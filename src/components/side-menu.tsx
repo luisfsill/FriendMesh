@@ -18,14 +18,16 @@ export interface MenuItem {
   alert?: string;
   /** Página atual. */
   on?: boolean;
+  /** No celular: botão à vista no alto da página; as outras ações ficam atrás de "mais". */
+  main?: boolean;
 }
 
-/** Menu com ícones da coluna da esquerda. No celular vira uma faixa com quebra de linha. */
-export function SideMenu({ items }: { items: readonly MenuItem[] }) {
+/** Menu com ícones da coluna da esquerda. No celular, duas colunas iguais. `label`: nome para o leitor de tela quando há mais de um na página. */
+export function SideMenu({ items, label = "Menu da página" }: { items: readonly MenuItem[]; label?: string }) {
   const { colors } = useTheme();
   const wide = useWide();
   return (
-    <View role="navigation" aria-label="Menu da página" style={wide ? undefined : styles.grid}>
+    <View role="navigation" aria-label={label} style={wide ? undefined : styles.grid}>
       {items.map((item) => {
         // O Link com asChild só aceita um estilo simples: nem lista nem função.
         const row = (
@@ -37,7 +39,7 @@ export function SideMenu({ items }: { items: readonly MenuItem[] }) {
               <>
                 <PixIcon name={item.icon} />
                 {/* Os links já ganham o sublinhado de public/index.html; as ações são botões. */}
-                <AppText variant={wide ? "body" : "footnote"} color="accentText" numberOfLines={1} style={[styles.label, item.on && styles.on, !item.href && (state as { hovered?: boolean }).hovered && styles.hover]}>
+                <AppText variant={wide ? "body" : "footnote"} color="accentText" numberOfLines={wide ? 1 : 2} style={[styles.label, item.on && styles.on, !item.href && (state as { hovered?: boolean }).hovered && styles.hover]}>
                   {item.label}
                 </AppText>
                 {item.alert && <View role="img" aria-label={item.alert} style={[styles.dot, { backgroundColor: colors.danger }]} />}
@@ -68,8 +70,8 @@ export function SideMenu({ items }: { items: readonly MenuItem[] }) {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", margin: -2 },
-  // Cada item tem a largura do seu nome e divide a sobra da linha: nada fica cortado.
-  slot: { flexGrow: 1, padding: 2 },
+  // Um item sozinho na última linha ocupa a largura toda.
+  slot: { flexGrow: 1, flexBasis: "50%", padding: 2 },
   row: { flexDirection: "row", alignItems: "center", gap: 7 },
   wide: { minHeight: 25, paddingHorizontal: 6, borderBottomWidth: 1, borderColor: "#FFFFFF" },
   phone: { minHeight: HIT, paddingHorizontal: space.sm },

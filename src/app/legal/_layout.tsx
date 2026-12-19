@@ -6,7 +6,7 @@ import { TopBar } from "@/components/top-bar";
 /** Termos e privacidade abrem com ou sem conta. */
 export default function LegalLayout() {
   return (
-    <AppFrame bar={<TopBar links={[{ label: "Início", href: "/" }]} path="/legal" onSignOut={() => router.replace("/")} bare />}>
+    <AppFrame bar={<TopBar links={[{ label: "Início", icon: "inicio", href: "/" }]} path="/legal" onSignOut={() => router.replace("/")} bare />}>
       <Slot />
     </AppFrame>
   );

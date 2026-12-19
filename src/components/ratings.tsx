@@ -6,6 +6,7 @@ import { HIT, space, useTheme, useWide } from "@/theme";
 import { AppText } from "./app-text";
 import { PixIcon } from "./pix-icon";
 import type { PixIconName } from "./pix-icons";
+import { useStatSlot } from "./stat-line";
 
 const KINDS: readonly { key: RatingKey; label: string; full: PixIconName; empty: PixIconName }[] = [
   { key: "trusty", label: "confiável", full: "confiavel", empty: "confiavel_vazio" },
@@ -34,12 +35,13 @@ function Meter({ percent, full, empty, size }: { percent: number; full: PixIconN
 
 /** Médias de confiável, legal e sexy. Sem voto, os ícones ficam apagados. */
 export function RatingsRow({ ratings }: { ratings: Ratings }) {
+  const slot = useStatSlot();
   return (
     <>
       {KINDS.map((k) => {
         const percent = ratings[k.key];
         return (
-          <View key={k.key} accessible accessibilityLabel={percent === null ? `${k.label}: sem votos` : `${k.label}: ${percent}%`}>
+          <View key={k.key} style={slot} accessible accessibilityLabel={percent === null ? `${k.label}: sem votos` : `${k.label}: ${percent}%`}>
             <AppText variant="caption" color="secondaryLabel">
               {k.label}
             </AppText>

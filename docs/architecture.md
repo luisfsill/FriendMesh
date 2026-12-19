@@ -64,7 +64,7 @@ Buckets públicos `avatars`, `wall` (fotos de recados) e `photos`, em `<id da co
 
 - **Rotas.** `useHome` (`src/app/_layout.tsx`) decide onde a pessoa pode estar: `/auth` sem sessão, `/boas-vindas` (data de nascimento, `@`, conta suspensa ou menor de 18), `/renovar` sem acesso e o resto com tudo em ordem. `legal/*` abre sempre.
 - **Dados de página.** `useRemote(key, load)` lê ao abrir e ao voltar para a tela, guarda a última resposta em memória e ignora respostas atrasadas. `useAction` trava a ação enquanto roda e guarda o erro. Trocar de conta limpa a memória.
-- **Casca.** `Page` e `AppFrame` desenham a barra do topo, as colunas e o rodapé. `useLayout` escolhe celular (até 639 px), tablet (até 959 px) ou computador.
+- **Casca.** `Page` e `AppFrame` desenham a barra do topo, as colunas e o rodapé e, no celular, o menu de baixo (`BottomBar`); o menu da conta é a rota `/menu`, que só existe no celular. `useLayout` escolhe celular (até 639 px), tablet (até 959 px) ou computador.
 - **Texto com formatação.** `src/domain/rich-text.ts` lê uma marcação simples (`[b]`, `[i]`, `[u]`, `[cor=...]`, `[link=...]`) e devolve uma lista de trechos. Nada vira HTML, e link só aceita `http` e `https`.
 - **Mensagens.** Realtime nas tabelas `messages` e `chat_reads`; "digitando" e presença vão por um canal privado do par.
 

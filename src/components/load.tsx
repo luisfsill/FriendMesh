@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
 import { space, useTheme } from "@/theme";
@@ -9,25 +9,32 @@ import { Page } from "./page";
 import { SmallButton } from "./small-button";
 
 /** Enquanto a página não chega: um giro; se falhou, a mensagem e "tentar de novo". */
-export function Loading({ error, onRetry }: { error: string | null; onRetry: () => void }) {
-  const { colors } = useTheme();
+export function Loading(props: ComponentProps<typeof LoadingCard>) {
   return (
     <Page>
-      <Card main style={styles.card}>
-        {error ? (
-          <>
-            <AppText variant="body" accessibilityLiveRegion="polite">
-              {error}
-            </AppText>
-            <SmallButton label="tentar de novo" onPress={onRetry} />
-          </>
-        ) : (
-          <View accessibilityLabel="Carregando" accessibilityRole="progressbar">
-            <ActivityIndicator color={colors.accent} />
-          </View>
-        )}
-      </Card>
+      <LoadingCard {...props} />
     </Page>
+  );
+}
+
+/** O mesmo, só o cartão, para dentro de uma página. */
+export function LoadingCard({ error, onRetry }: { error: string | null; onRetry: () => void }) {
+  const { colors } = useTheme();
+  return (
+    <Card main style={styles.card}>
+      {error ? (
+        <>
+          <AppText variant="body" accessibilityLiveRegion="polite">
+            {error}
+          </AppText>
+          <SmallButton label="tentar de novo" onPress={onRetry} />
+        </>
+      ) : (
+        <View accessibilityLabel="Carregando" accessibilityRole="progressbar">
+          <ActivityIndicator color={colors.accent} />
+        </View>
+      )}
+    </Card>
   );
 }
 

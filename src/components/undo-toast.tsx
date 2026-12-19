@@ -3,7 +3,7 @@ import { Pressable, StyleSheet } from "react-native";
 import Animated, { FadeInDown, FadeOutDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { pinned, radius, space, useTheme } from "@/theme";
+import { BOTTOM_BAR, pinned, radius, space, useTheme, useWide } from "@/theme";
 
 import { AppText } from "./app-text";
 
@@ -13,6 +13,8 @@ const VISIBLE_MS = 7000;
 export function UndoToast({ message, onUndo, onHide }: { message: string; onUndo?: () => void; onHide: () => void }) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  // No celular, acima do menu de baixo.
+  const bar = useWide() ? 0 : BOTTOM_BAR;
   useEffect(() => {
     const timer = setTimeout(onHide, VISIBLE_MS);
     return () => clearTimeout(timer);
@@ -22,7 +24,7 @@ export function UndoToast({ message, onUndo, onHide }: { message: string; onUndo
       entering={FadeInDown.springify()}
       exiting={FadeOutDown}
       accessibilityLiveRegion="polite"
-      style={[styles.toast, pinned, { bottom: insets.bottom + space.xl, left: space.lg, right: space.lg, backgroundColor: colors.surface, borderColor: colors.successText }]}>
+      style={[styles.toast, pinned, { bottom: insets.bottom + bar + space.xl, left: space.lg, right: space.lg, backgroundColor: colors.surface, borderColor: colors.successText }]}>
       <AppText variant="subheadline" style={styles.text}>
         ✓ {message}
       </AppText>

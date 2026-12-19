@@ -170,23 +170,23 @@ COMPUTADOR (a partir de 960 px, miolo de até 1000 px)
 TABLET (640 a 959 px): esquerda + miolo; amigos e comunidades
 descem lado a lado para baixo do miolo.
 
-CELULAR (até 639 px)
+CELULAR (até 639 px), revisto em 18/12/2026
 ┌───────────────────────────┐
-│ habitus            🔍  ☰  │
-│ Início Recados Amigos Com.│
+│ Friend Mesh    🔍  ✉  [eu]│ a minha foto abre o menu da conta
 ├───────────────────────────┤
-│ [foto] Nome, cidade       │
-│        + amigo   mais »   │
-│ perfil recados fotos ...  │ menu vira faixa com quebra de linha
+│ [foto] Nome, cidade       │ nas minhas páginas sem aba, não aparece
+│ [ação principal] [mais]   │
+│ perfil scraps fotos ...   │ páginas em abas
 ├───────────────────────────┤
 │ confiável legal sexy      │
 │ abas e linhas listradas   │
 │ depoimentos               │
-│ amigos ▢▢▢   comunidades  │
+├───────────────────────────┤
+│ Início Scraps Amigos Com. │ sempre embaixo da janela
 └───────────────────────────┘
 ```
 
-Não há barra de abas embaixo, vidro, água nem animação de entrada.
+O menu de baixo entrou no celular por escolha do dono, entre ele e a barra azul em cima: fica ao alcance do polegar e não some ao rolar. Detalhes em [design.md](../../design.md). Não há vidro, água nem animação de entrada.
 
 ### 6.2 Cores, medidas em capturas reais
 
