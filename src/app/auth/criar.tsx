@@ -41,7 +41,7 @@ const SIGN_IN = (
 function InviteOnly({ checking, error }: { checking: boolean; error?: string }) {
   if (checking) {
     return (
-      <EntryFrame title="Conferindo o convite" aside={SIGN_IN}>
+      <EntryFrame title="Conferindo o convite" aside={SIGN_IN} intro>
         <AppText variant="body" align="center" color="secondaryLabel">
           Conferindo o seu convite...
         </AppText>
@@ -92,7 +92,7 @@ function SignUpForm({ code, from }: { code: string; from: string | null }) {
   };
 
   return (
-    <EntryFrame title="Crie a sua conta" aside={SIGN_IN}>
+    <EntryFrame title="Crie a sua conta" aside={SIGN_IN} intro>
       <AppText variant="subheadline" color="successText">
         {from ? `Convite de ${from}. Vocês já entram como amigos.` : "Convite da equipe do Friend Mesh."}
       </AppText>

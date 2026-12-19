@@ -1,8 +1,7 @@
 import { TERMS_VERSION } from "./auth-rules";
 
-// shortcut: placeholders until the owner provides them; replace before charging anyone.
-export const LEGAL_OWNER = "[nome ou razão social e CNPJ do responsável]";
-export const LEGAL_CONTACT = "[e-mail de contato]";
+export const LEGAL_OWNER = "Luis Felipe";
+export const LEGAL_CONTACT = "luisfelipe.vs@gmail.com";
 
 export interface LegalSection {
   title: string;
@@ -144,6 +143,7 @@ export const PRIVACY: LegalDocument = {
       paragraphs: [
         "No Supabase, o serviço que hospeda o Friend Mesh, que pode guardar os dados fora do Brasil. No seu aparelho ficam a sessão aberta e as suas preferências.",
         "Os vídeos são do YouTube: ao tocar para assistir, o YouTube recebe dados do seu navegador.",
+        "O site fica na Vercel. Na página de entrada e na de convite, ela conta as visitas sem cookies de terceiros: página, data, cidade aproximada, tipo de aparelho e o site de onde a pessoa veio. Quem está com a conta aberta não entra nessa contagem.",
         "Se você ligar os avisos, o navegador recebe as notificações pelo serviço dele (do Google, da Apple ou da Mozilla).",
       ],
     },

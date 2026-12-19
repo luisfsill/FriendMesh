@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Image, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SITE_URL } from "@/domain/invites";
 import { usePageTitle } from "@/state/use-page-title";
 import { cardShadow, radius, space, useTheme, useWide } from "@/theme";
 
@@ -15,16 +16,22 @@ const PITCH = [
   ["Guarde", "fotos, vídeos e depoimentos em um lugar só seu"],
 ] as const;
 
+/** O mesmo texto e a mesma imagem estão em public/index.html. */
+const INTRO = "Recados na página dos amigos, depoimentos, fãs e comunidades, como nas redes sociais de 2008. É gratuito, sem anúncios e para maiores de 18 anos.";
+const SCREEN = { uri: `${Platform.OS === "web" ? "" : SITE_URL}/tela.webp` };
+
 interface Props {
   title: string;
   /** Cartão da direita: o formulário. */
   children: ReactNode;
   /** Segundo cartão da direita, menor ("Ainda não tem conta?"). */
   aside?: ReactNode;
+  /** Quem chega por convite ainda não conhece o Friend Mesh: conta o que é e mostra uma tela, também no celular. */
+  intro?: boolean;
 }
 
 /** Entrada e telas de conta: a marca e três frases de um lado, o formulário do outro. */
-export function EntryFrame({ title, children, aside }: Props) {
+export function EntryFrame({ title, children, aside, intro = false }: Props) {
   const { colors } = useTheme();
   const wide = useWide();
   const insets = useSafeAreaInsets();
@@ -37,7 +44,16 @@ export function EntryFrame({ title, children, aside }: Props) {
           <View style={wide && styles.logo}>
             <Logo height={wide ? 56 : 36} />
           </View>
+          {intro && (
+            <>
+              <AppText variant="body" align="center">
+                {INTRO}
+              </AppText>
+              <Image source={SCREEN} style={[styles.screen, { borderColor: colors.footer }]} accessibilityLabel="Página inicial do Friend Mesh no computador, com visitantes, depoimentos, amigos e comunidades" />
+            </>
+          )}
           {wide &&
+            !intro &&
             PITCH.map(([strong, rest]) => (
               <AppText key={strong} variant="body" align="center">
                 <AppText variant="headline" color="pinkText">
@@ -85,6 +101,7 @@ const styles = StyleSheet.create({
   row: { flexGrow: 1, flexDirection: "row", alignItems: "stretch" },
   pitch: { borderRadius: radius.lg, padding: space.xl, alignItems: "center", justifyContent: "center", gap: space.md },
   pitchWide: { flex: 1, minHeight: 320 },
+  screen: { width: "100%", maxWidth: 900, aspectRatio: 1200 / 844, borderWidth: 1, borderRadius: radius.md },
   side: { gap: 10 },
   sideWide: { width: 290 },
   box: { borderRadius: radius.lg, borderWidth: 2, borderColor: "#FFFFFF", padding: space.lg, gap: space.md },

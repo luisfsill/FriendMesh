@@ -19,7 +19,7 @@ export function removeEntry(): void {
   const label = document.activeElement?.getAttribute("data-campo");
   entry.remove();
   delete (window as { __entradaEnviada?: boolean }).__entradaEnviada;
-  document.documentElement.classList.remove("com-entrada", "com-cadastro");
+  document.documentElement.classList.remove("com-entrada", "com-cadastro", "com-convite");
   if (!label) return;
   const inputs = [...document.querySelectorAll<HTMLInputElement>("#root input")];
   inputs.find((i) => i.getAttribute("aria-label") === label && i.offsetParent !== null)?.focus();

@@ -10,9 +10,12 @@
     <meta property="og:title" content="Friend Mesh: amigos, scraps e comunidades" />
     <meta property="og:description" content="Reencontre os amigos, deixe scraps e depoimentos e participe de comunidades." />
     <meta property="og:url" content="https://friendmeshhub.vercel.app/" />
-    <meta property="og:image" content="https://friendmeshhub.vercel.app/icon-512.png" />
+    <meta property="og:image" content="https://friendmeshhub.vercel.app/previa.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Friend Mesh: recados, depoimentos e comunidades, do jeito que era" />
     <meta property="og:locale" content="pt_BR" />
-    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:card" content="summary_large_image" />
     <!-- Instalável no Android (Chrome) e no iPhone (Safari, "Adicionar à Tela de Início"). -->
     <link rel="manifest" href="/manifest.json" />
     <meta name="theme-color" content="#FFFFFF" />
@@ -30,13 +33,29 @@
           signed = Object.keys(localStorage).some(function (k) { return /^sb-.*-auth-token$/.test(k); });
         } catch (e) {}
         var path = location.pathname.replace(/\/$/, "");
-        // Com ?convite=, o app carrega logo, para mostrar o que o convite dá.
-        var signup = path === "/auth/criar" && !/[?&]convite=/.test(location.search);
-        window.__entrada = !signed && (path === "" || path === "/auth" || signup);
-        if (window.__entrada) document.documentElement.classList.add("com-entrada");
+        var signup = path === "/auth/criar", classes = document.documentElement.classList;
+        // Com ?convite=, o app carrega logo; enquanto isso, o HTML já conta o que é o Friend Mesh.
+        var invited = signup && !signed && /[?&]convite=/.test(location.search);
+        window.__entrada = !signed && !invited && (path === "" || path === "/auth" || signup);
+        if (window.__entrada || invited) classes.add("com-entrada");
+        if (invited) classes.add("com-convite");
         if (signup) {
-          document.documentElement.classList.add("com-cadastro");
+          classes.add("com-cadastro");
           document.title = "Crie a sua conta - Friend Mesh";
+        }
+        // Conta as visitas só da entrada e do cadastro, no site publicado: sem conta aberta e sem o código do convite.
+        if (!signed && (path === "" || signup) && location.hostname === "friendmeshhub.vercel.app") {
+          window.va = function () { (window.vaq = window.vaq || []).push(arguments); };
+          window.va("beforeSend", function (event) {
+            var url = new URL(event.url);
+            return url.pathname === "/" || url.pathname.indexOf("/auth/criar") === 0 ? Object.assign({}, event, { url: url.origin + url.pathname }) : null;
+          });
+          window.addEventListener("load", function () {
+            var s = document.createElement("script");
+            s.src = "/_vercel/insights/script.js";
+            s.defer = true;
+            document.head.appendChild(s);
+          });
         }
         // Enviou antes de o app terminar de carregar: a tela do app assume com o que foi digitado e envia (entry-html.ts).
         document.addEventListener("submit", function (event) {
@@ -135,6 +154,10 @@
       #entrada .marca svg { display: block; height: 36px; width: auto; max-width: 100%; aspect-ratio: 594.5 / 78.7; margin: 0 auto; }
       #entrada .marca p { display: none; margin: 10px 0 0; }
       #entrada .marca b { color: #b8136f; }
+      #entrada .marca img { display: none; width: 100%; max-width: 900px; height: auto; margin: 14px auto 0; border: 1px solid #b9cbe7; border-radius: 4px; }
+      #entrada .marca .convidado, #entrada .convite, .com-convite #entrada .marca p, .com-convite #entrada .aviso { display: none; }
+      .com-convite #entrada .marca .convidado, .com-convite #entrada .marca img, .com-convite #entrada .convite { display: block; }
+      #entrada .convite { min-height: 540px; text-align: center; }
       #entrada .caixa { background: #eaf0fa; border: 2px solid #fff; border-radius: 6px; padding: 14px; box-shadow: 0 1px 2px rgba(50, 90, 140, 0.28); }
       #entrada .caixa + .caixa { margin-top: 10px; text-align: center; }
       #entrada h1 { font-size: 15px; line-height: 20px; margin: 0 0 10px; text-align: center; }
@@ -170,6 +193,8 @@
             <p><b>Reencontre</b> os amigos de sempre e deixe um scrap na página deles</p>
             <p><b>Participe</b> de comunidades sobre tudo o que você gosta</p>
             <p><b>Guarde</b> fotos, vídeos e depoimentos em um lugar só seu</p>
+            <p class="convidado">Recados na página dos amigos, depoimentos, fãs e comunidades, como nas redes sociais de 2008. É gratuito, sem anúncios e para maiores de 18 anos.</p>
+            <img src="/tela.webp" width="1200" height="844" loading="lazy" alt="Página inicial do Friend Mesh no computador, com visitantes, depoimentos, amigos e comunidades" />
           </div>
           <div class="entrar">
             <form class="caixa">
@@ -186,6 +211,10 @@
           </div>
           <!-- O mesmo aviso de src/app/auth/criar.tsx: sem o link do amigo não há formulário. -->
           <div class="cadastrar">
+            <div class="caixa convite">
+              <h1>Conferindo o convite</h1>
+              <p>Conferindo o seu convite...</p>
+            </div>
             <div class="caixa aviso">
               <h1>Só por convite</h1>
               <p>O Friend Mesh é só por convite.</p>

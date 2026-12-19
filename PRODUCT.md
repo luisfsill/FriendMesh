@@ -29,7 +29,7 @@ Este documento diz o que o produto faz hoje. As decisões e os motivos estão no
 
 ## Regras que valem em tudo
 
-- Só entra quem é convidado. Na página **convidar**, cada conta tem um link de convite só, que serve para 3 pessoas, e manda pelo WhatsApp ou copia. Depois que 3 pessoas entram, a conta não convida mais ninguém (a equipe convida sem limite). Quem entra pelo link já vira amigo de quem convidou.
+- Só entra quem é convidado. Na página **convidar**, cada conta tem um link de convite só, que serve para 3 pessoas, e manda pelo WhatsApp ou copia. Depois que 3 pessoas entram, a conta não convida mais ninguém (a equipe convida sem limite). Quem entra pelo link já vira amigo de quem convidou. A página do convite conta o que é o Friend Mesh e mostra uma tela antes do formulário.
 - Conta obrigatória, com e-mail confirmado por código de 6 dígitos.
 - Só para maiores de 18 anos.
 - Bloqueio vale nos dois sentidos e em todas as telas. O que a pessoa bloqueada deixou na página, nas fotos ou nos depoimentos de quem bloqueou some para todo mundo. Há duas exceções, nas comunidades: a mensagem anônima continua visível, porque sumir com ela revelaria o autor, e quem modera continua vendo quem o bloqueou.
@@ -43,7 +43,7 @@ Este documento diz o que o produto faz hoje. As decisões e os motivos estão no
 - **Idade.** O cadastro pede a data de nascimento e barra menores de 18. Isso é autodeclaração, que a Lei 15.211/2025 (ECA Digital), segundo as reportagens consultadas, não aceita. É preciso escolher uma forma de verificação com orientação jurídica. O campo `profiles.age_verified_at` já existe para guardar o resultado.
 - **Marca.** Nome, logo, ícones e frases são próprios. O nome da rede que serviu de referência não aparece no app nem nas páginas públicas. A semelhança do layout é um risco que só um advogado avalia.
 - **Nome.** Em 17/12/2026 o nome mudou de Kutuko para Linko e, em 18/12/2026, para Friend Mesh: Linko já é marca registrada de outra empresa na classe 38 do INPI. A busca por "friendmesh" e "friend mesh" no INPI, em 17/12/2026, não achou marca igual. `friendmesh.com.br` aparecia livre e `friendmesh.com` tem dono. Falta confirmar com um advogado de marcas e pedir o registro. O site fica em `friendmeshhub.vercel.app`. Quando houver domínio próprio, troque `SITE_URL` (`src/domain/invites.ts`), `SITE` (`scripts/pos-build.mjs`) e o endereço em `public/` (`index.html`, `robots.txt`, `sitemap.xml`).
-- **Responsável legal.** `LEGAL_OWNER` e `LEGAL_CONTACT`, em `src/domain/legal.ts`, precisam dos dados reais.
+- **Responsável legal.** Os termos trazem só nome e e-mail (`LEGAL_OWNER` e `LEGAL_CONTACT`, em `src/domain/legal.ts`). Se houver empresa, troque pela razão social e pelo CNPJ.
 
 ## Fora do escopo
 
